@@ -46,4 +46,4 @@ Làm được bằng cái nào thì **không viết code**: Prefab/Variant/field
 
 ## Sau khi viết
 
-`create_script`/`script_apply_edits` → chờ compile (`editor/state`) → `read_console(types=["error"])` sạch → gắn vào prefab qua MCP → cập nhật ARCHITECTURE mục 5–6 → đổi gameplay thì `run_tests` → `/graphify . --update`.
+`script-update-or-create` → chờ compile (`rql-query` `editor | select isCompiling`) → Console không lỗi (`console | where logType == "Error"`) → gắn vào prefab qua MCP (`rql-mutate` `call AddComponent`) → cập nhật ARCHITECTURE mục 5–6 → đổi gameplay thì `tests-run` → `/graphify . --update`.

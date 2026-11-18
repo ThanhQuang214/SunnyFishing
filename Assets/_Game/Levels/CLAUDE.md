@@ -12,7 +12,7 @@ Mỗi màn là **một prefab** `LV_XX_Name.prefab`, variant của `LV_Base`. C�
 6. Dựng `Frame` vừa cỡ lưới.
 7. Thêm vào `Config/LevelCatalog`.
 
-- Port 12 màn web: đọc tranh và thông số trong `Docs/Reference/levels.js`; sinh cá bằng `manage_gameobject(create, prefab_path)` trong `batch_execute` (≤ 25 lệnh/lô); chụp `manage_camera` screenshot so với tranh. Không viết công cụ Editor chỉ để làm việc này.
+- Port 12 màn web: đọc tranh và thông số trong `Docs/Reference/levels.js`; sinh cá bằng một lệnh `rql-mutate` (danh sách `[prefab, [x, 0, z]]` | `call editor.InstantiatePrefab(...)` vào `Fish/` của prefab màn đang mở); chụp `screenshot-isolated` (`cameraView="Top"`) so với tranh. Không viết công cụ Editor chỉ để làm việc này.
 - Sửa tay: kéo thả / nhân bản cá trong Scene view với grid snapping 1 m (tuỳ chọn Tile Palette + GameObject Brush).
 - `Pictures/PIC_*.png`: ảnh thu nhỏ cho menu (1 px = 1 cá, đúng màu palette), import dạng Sprite, Point filter, không nén.
 

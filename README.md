@@ -2,7 +2,7 @@
 
 Game giải đố casual màn hình dọc: mỗi màn là một tranh pixel làm từ cá; chạm đàn cá để chúng bơi theo hải lưu lên xô trên tàu.
 
-**Unity 2022.3.62f · URP 14 · Blender 5.1+ · Android/iOS.** Làm cùng Claude Code qua **MCP for Unity** (skill `unity-mcp-orchestrator`), **Blender MCP** (chính thức), **graphify**; model chi tiết tạo trên **Meshy web**.
+**Unity 2022.3.62f · URP 14 · Blender 5.1+ · Android/iOS.** Làm cùng Claude Code qua **Unity MCP — AI Game Developer** (truy vấn RQL, skill `unity-rql`), **Blender MCP** (chính thức), **graphify**; model chi tiết tạo trên **Meshy web**.
 
 ## Hướng xây dựng
 
@@ -32,7 +32,7 @@ Game giải đố casual màn hình dọc: mỗi màn là một tranh pixel làm
 3. **Mã tham chiếu:** đặt `engine.js`, `levels.js` vào `Docs/Reference/` (xem README trong đó).
 4. **Git:** `git lfs install` (một lần) → `git add -A` → `git commit -m "Tài liệu Sunny Fishing"`.
 5. **graphify:** trong Claude Code tại gốc project chạy `/graphify .`; nếu chưa làm thì chạy `graphify claude install` ở terminal (giữ một mục graphify trong `CLAUDE.md`).
-6. **Mở Unity + Blender**, mở Claude Code tại gốc project, gõ `/mcp` kiểm tra MCP for Unity và Blender MCP đều connected.
+6. **Mở Unity + Blender**, mở Claude Code tại gốc project, gõ `/mcp` kiểm tra `ai-game-developer` (Unity) và Blender MCP đều connected.
 7. **Bắt đầu** bằng câu lệnh dưới.
 
 ## Bắt đầu

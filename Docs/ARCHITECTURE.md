@@ -1,6 +1,6 @@
 # Sunny Fishing — Kiến trúc Unity
 
-Unity 2022.3.62f · URP 14 · Blender 5.1+ · Claude Code + MCP for Unity + Blender MCP + graphify.
+Unity 2022.3.62f · URP 14 · Blender 5.1+ · Claude Code + Unity MCP (AI Game Developer) + Blender MCP + graphify.
 Luật chơi, màn, hình ảnh: [`GAME_DESIGN.md`](GAME_DESIGN.md). Lộ trình: [`ROADMAP.md`](ROADMAP.md).
 
 ---
@@ -9,7 +9,7 @@ Luật chơi, màn, hình ảnh: [`GAME_DESIGN.md`](GAME_DESIGN.md). Lộ trình
 
 1. **Game nằm trong GameObject & Prefab.** Màn chơi, tàu, xô, cá, vật cản đều là prefab dựng trong Editor. Script chỉ là **component nhỏ** gắn lên chúng, mỗi component một việc.
 2. **Inspector thay code.** Số liệu là field hoặc ScriptableObject. Phản hồi (âm thanh, hạt, animation, rung) nối bằng **UnityEvent** trong Inspector, không viết code gọi qua lại.
-3. **Editor qua MCP for Unity.** Claude tạo/sửa GameObject, prefab, variant, material, gán component và field qua MCP (skill `unity-mcp-orchestrator` + quy ước trong `CLAUDE.md`); không sửa YAML.
+3. **Editor qua Unity MCP (AI Game Developer).** Claude tạo/sửa GameObject, prefab, variant, material, gán component và field qua MCP (`rql-query`/`rql-mutate`, `script-execute` khi cần; quy ước trong `CLAUDE.md`); không sửa YAML.
 4. **Mở rộng bằng kế thừa.** *Loại* mới (cá đặc biệt, vật cản mới) = **class con** của lớp cha có sẵn + **prefab gốc** mới. *Biến thể* (màu, kích thước, số liệu) = **Prefab Variant**, không code. Luật đi qua hàm ảo của lớp cha; `Board` không bao giờ kiểm tra kiểu cụ thể.
 5. **Trạng thái đổi ngay, animation chạy sau.** Chạm → component cập nhật trạng thái tức thì, cá bay bằng coroutine riêng → người chơi chạm liên tục được.
 
@@ -47,16 +47,18 @@ SunnyFishing/
 └─ Assets/_Game/
    ├─ Art/          Models/ · Materials/ · Shaders/ · Textures/ · VFX/ · Animations/ · CLAUDE.md
    ├─ Audio/        Clips/ · MX_Main.mixer
-   ├─ Config/       GameConfig · LevelCatalog · FishColors/ · Events/
+   ├─ Config/       GameConfig · LevelCatalog · FishColors/ · Events/ · Presets/ (import, gắn Preset Manager)
    ├─ Levels/       LV_Base.prefab · LV_01_Heart.prefab … · Pictures/ · CLAUDE.md
    ├─ Prefabs/      Board/ · Boat/ · Obstacles/ · World/ · UI/ · Systems/ · CLAUDE.md
    ├─ Scenes/       Main.unity · Sandbox/
-   ├─ Scripts/      Mechanics/ · Views/ · Data/ · Events/ · UI/ · CLAUDE.md
+   ├─ Scripts/      Mechanics/ · Views/ · Data/ · Events/ · UI/ · Editor/ · CLAUDE.md
    ├─ Timeline/     TL_Win.playable
    └─ Tests/        PlayMode/
 ```
 
-Assembly: `SunnyFishing` (Scripts) và `SunnyFishing.Tests` (Tests). Không chia nhỏ thêm khi chưa cần.
+Assembly: `SunnyFishing` (Scripts; tham chiếu Input System, TextMeshPro, Timeline, Splines, Cinemachine), `SunnyFishing.Editor` (Scripts/Editor, chỉ Editor — custom tool MCP) và `SunnyFishing.Tests` (Tests/PlayMode). Không chia nhỏ thêm khi chưa cần.
+
+Preset (`Config/Presets/`): `PR_Model_Models` → `Art/Models/**` (scale 1, không camera/đèn/material); `PR_Texture_Pictures` → `Levels/Pictures/**` (Sprite, Point, không nén, không mipmap, Read/Write).
 
 ---
 
@@ -64,9 +66,9 @@ Assembly: `SunnyFishing` (Scripts) và `SunnyFishing.Tests` (Tests). Không chia
 
 ```
 Main
-├─ PF_Systems        LevelSession, TapInput, EventSystem, Audio/ (RandomSound + GameEventListener)
-├─ Cameras           Main Camera (ortho, X 47°) + CM vcam + TargetGroup
-├─ World             Water, Seabed, Seagulls (Spline Animate), Ambient VFX, CurrentArrows
+├─ PF_Systems        LevelSession, TapInput, EventSystem (InputSystemUIInputModule), Audio/ (RandomSound + GameEventListener)
+├─ Cameras           Main Camera (ortho, X 47°, nền #42aefb, tắt post-processing) + CM vcam + TargetGroup
+├─ World             Directional Light, Water, Seabed, Seagulls (Spline Animate), Ambient VFX, CurrentArrows
 ├─ BoatRoot          tàu của màn được sinh vào đây
 ├─ LevelRoot         prefab màn được sinh vào đây
 ├─ WinSequence       PlayableDirector (TL_Win) + PF_Rainbow (đặt sau tàu)
@@ -245,7 +247,7 @@ flowchart LR
 ## 10. Kiểm thử
 
 - **PlayMode test `LevelPlaythroughTests`:** với mỗi màn trong `LevelCatalog`, bật chế độ tức thì (bỏ animation), cho bot tham lam chơi qua chính API `LevelSession`; phải thắng. Ghi tỉ lệ thắng bot ngẫu nhiên để so độ khó giữa các màn (số liệu khác bản web).
-- Sau mỗi thay đổi: `read_console`; thay đổi hình: `manage_camera(action="screenshot")`. Test: `run_tests` → `get_test_job`.
+- Sau mỗi thay đổi: `rql-query` `console | where logType == "Error"`; thay đổi hình: `screenshot-game-view` / `screenshot-isolated`. Test: `tests-run` (`testMode="PlayMode"`).
 - Thiết bị thật: Profiler, 60 fps máy tầm trung.
 
 ---
