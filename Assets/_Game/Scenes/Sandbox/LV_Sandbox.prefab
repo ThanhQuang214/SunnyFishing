@@ -686,6 +686,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3497334398973069686, guid: 25ca600fb351e8b47a7bc337a9c5a429,
         type: 3}
+      propertyPath: _counter
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3497334398973069686, guid: 25ca600fb351e8b47a7bc337a9c5a429,
+        type: 3}
       propertyPath: _cells.Array.size
       value: 3
       objectReference: {fileID: 0}
@@ -842,6 +847,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Crate_1x2
       objectReference: {fileID: 0}
+    - target: {fileID: 8642597068775663183, guid: 23cc5dda8d16966418bb964caedd7170,
+        type: 3}
+      propertyPath: _counter
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -935,6 +945,36 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1099622101524577207, guid: b8474b6b3cc709848bd2440807eb1010,
+        type: 3}
+      propertyPath: _displayName
+      value: Sandbox
+      objectReference: {fileID: 0}
+    - target: {fileID: 1427546689204829198, guid: b8474b6b3cc709848bd2440807eb1010,
+        type: 3}
+      propertyPath: _seed
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 1427546689204829198, guid: b8474b6b3cc709848bd2440807eb1010,
+        type: 3}
+      propertyPath: _blind
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1427546689204829198, guid: b8474b6b3cc709848bd2440807eb1010,
+        type: 3}
+      propertyPath: _slack
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1427546689204829198, guid: b8474b6b3cc709848bd2440807eb1010,
+        type: 3}
+      propertyPath: _capMax
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1427546689204829198, guid: b8474b6b3cc709848bd2440807eb1010,
+        type: 3}
+      propertyPath: _capMin
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 3592908811862596919, guid: b8474b6b3cc709848bd2440807eb1010,
         type: 3}
       propertyPath: m_Name

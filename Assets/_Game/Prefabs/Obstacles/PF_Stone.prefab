@@ -73,6 +73,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5667312815241556894}
   - component: {fileID: 3961344782351509396}
+  - component: {fileID: 6342582408820623967}
   m_Layer: 0
   m_Name: PF_Stone
   m_TagString: Untagged
@@ -113,6 +114,20 @@ MonoBehaviour:
   _cells:
   - {x: 0, y: 0}
   _counter: 0
+--- !u!114 &6342582408820623967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2032426624478005300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 517d96b8667b2974583360bcbe98525f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _visual: {fileID: 1024327373309273604}
+  _label: {fileID: 0}
 --- !u!1 &2204807914204489771
 GameObject:
   m_ObjectHideFlags: 0

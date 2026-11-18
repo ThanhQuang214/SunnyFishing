@@ -66,6 +66,9 @@ Bố cục màn hình (trên → dưới): HUD · tàu cá + xô · khung lướ
 
 - Tranh tối đa **13×14** (lưới 15 cột kể cả viền nước). Tổng cá mỗi màn 49–124.
 - **Mốc cân bằng của bản web** (tham khảo độ khó tương đối; bản Unity dùng bot khác nên số sẽ khác — bot 16 ván, đảo seed sinh xô): Monte Carlo thắng 100% mọi màn. Bot ngẫu nhiên thắng (%) theo màn 1→12: `100, 100, 75, 100, 88, 100, 63, 63, 75, 69, 88, 56`.
+- **Bản Unity** (`LevelPlaythroughTests`, 2026-11-18; vị trí vật cản và chuỗi xô khớp bản web vì cùng seed):
+  - Bot tham lam (`MoveSearch`, nhìn trước 2 nước = `bestMove` bản web) thắng 11/12. **Màn 11 thua** (sau 21 nước) — bản web cũng thua; giữ seed 113, ghi là ngoại lệ đã biết, chờ xử lý cùng đợt cân bằng màn 4, 6, 11 (thử trên web: seed 114–123 bot đều thắng).
+  - Bot ngẫu nhiên thắng (%) theo màn 1→12: `100, 100, 50, 94, 88, 94, 38, 31, 94, 62, 94, 62`. Màn 4, 6, 9, 11 dễ so với vị trí; màn 7, 8 khó nhất.
 - Thông số rất nhạy (ví dụ màn 6 với tàu 2 chỗ + xô to thì không giải được) → mọi thay đổi phải chạy lại test cân bằng.
 
 ---

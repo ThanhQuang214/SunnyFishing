@@ -18,6 +18,10 @@ namespace SunnyFishing
         [Tooltip("Material Variant M_Fish_<Mã> áp lên Visual của cá.")]
         [SerializeField] private Material _material;
 
+        [Tooltip("Prefab cá màu này (PF_Fish_<Mã>); giỏ dùng để thả cá ra biển.")]
+        [SerializeField] private Fish _fishPrefab;
+
+        public Fish FishPrefab => _fishPrefab;
         public string Code => _code;
         public string DisplayName => _displayName;
         public Color Color => _color;

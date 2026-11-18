@@ -117,6 +117,8 @@ PF_Boat          [Boat]        → PF_Boat_Small (xoá Slot_2, dời Slot_0/1)
 PF_Whirlpool     [CurrentZone]   PF_TargetCell [TargetCell]   (mở rộng)
 ```
 
+Giỏ (`Baskets/`) tạo sẵn cá ẩn lúc mở màn (prefab lấy từ `FishColor.FishPrefab`) để thả ra biển vẫn hoàn tác được. `PF_Systems` mang `LevelSession` + `TapInput`; tham chiếu `LevelRoot`, `BoatRoot`, camera là override trên instance trong scene.
+
 Thư mục: cá trong `Prefabs/Board/`, vật cản trong `Prefabs/Obstacles/`, tàu + xô + giỏ trong `Prefabs/Boat/`. Màn thử: `Scenes/Sandbox/Sandbox.unity` + `LV_Sandbox.prefab` (variant `LV_Base`, không vào `LevelCatalog`).
 
 Đổi class trong variant: `PF_Basket` **xoá component** `Bucket` kế thừa (Removed Component override) rồi thêm `Basket`. Hình tạm giai đoạn 2: khối ProBuilder + material `Art/Materials/Greybox/M_Temp_*` (URP/Lit), thay ở giai đoạn 3–4.
@@ -144,23 +146,23 @@ Thư mục: cá trong `Prefabs/Board/`, vật cản trong `Prefabs/Obstacles/`, 
 
 ```
 Mechanic ─────────────────────────────────────────────────────────────
-BoardItem (abstract, IUndoable)   ô chiếm (Cells), đăng ký Board, Save/Load mặc định
-│   virtual BlocksCell = true · OnBucketFilled() · OnTurnEnded()
-├─ Fish                           virtual CanTake() · OnTaken()
+BoardItem (abstract, IUndoable)   ô chiếm (Cells), OnBoard, Save/Load vị trí
+│   virtual BlocksCell = true · HasCounter = false · CounterLeft = 0 · LocksFish(fish) = false · OnBucketFilled()
+├─ Fish                           virtual CanTake() · OnTaken() · event Taken(bucket)
 │   └─ (sau) GoldenFish, ShellFish, BigFish …
-├─ Obstacle (abstract)            counter · virtual LocksFish(fish) = false · Break()
-│   ├─ Crate                      chặn ô, vỡ khi counter = 0
-│   ├─ Stone                      chặn ô, không vỡ
-│   └─ Ice                        không chặn ô, khoá cá bên dưới, tan khi counter = 0
-└─ Zone (abstract)                BlocksCell = false
+├─ Obstacle (abstract)            counter, trừ 1 mỗi xô đầy · virtual Break() · event Changed, Broken
+│   ├─ Crate                      chặn ô, vỡ khi counter = 0 (hành vi mặc định)
+│   ├─ Stone                      chặn ô, bỏ qua bộ đếm (HasCounter = false)
+│   └─ Ice                        BlocksCell = false, LocksFish khi counter > 0
+└─ Zone (abstract, sau)           BlocksCell = false
     ├─ CurrentZone                hướng thoát riêng
     └─ TargetCell                 ô cần đổ đúng màu
-PlayerAction (abstract)           virtual CanDo(target) · Do(target) · Score(target)
+PlayerAction (abstract)           CollectMoves · TryBuild(tapped, selected) · TrySelect · Do(move) · Score · MakesProgress
 ├─ TakeSchoolAction               chạm đàn cá
-├─ PourBasketAction               đổ giỏ vào xô / ra biển
+├─ PourBasketAction               chọn giỏ → chạm xô (đổ vào) / đàn cùng màu (thả ra biển)
 └─ Booster (abstract, sau)        → NetBooster, BaitBooster, ExtraRodBooster
-Bucket → Basket                   virtual CanAccept(color) · Receive()
-WinCondition (abstract)           → ClearAllFish, FillTargets
+Bucket (IUndoable) → Basket       virtual SpaceFor(color) · IsDone · CountsAsFilled · Demand · Supply · FishLeft · Badge
+WinCondition (abstract)           IsMet(ctx) → ClearAllFish, FillTargets
 
 View ─────────────────────────────────────────────────────────────────
 ItemView (abstract)               Animator + trigger, Play VFX/âm thanh theo hook của mechanic
@@ -178,14 +180,21 @@ ItemView (abstract)               Animator + trigger, Play VFX/âm thanh theo ho
 
 | Vai trò | File | Việc |
 |---|---|---|
-| Mechanic | `LevelSession` | Sinh màn/tàu; hoàn tác, gợi ý, sao, thắng/thua. Hàm cho Button: `Undo`, `Hint`, `Restart`, `Load`, `Next` |
-| | `Board` | Tra ô (`ItemsAt`), `CanExit`, `GetSchool`; báo `OnBucketFilled`/`OnTurnEnded` cho mọi `BoardItem` |
-| | `Current` | Hướng thoát, đếm lượt, xoay; `DirAt(cell)` |
-| | `Boat`, `BucketSpawner` | Chỗ đậu; sinh xô theo luật GAME_DESIGN mục 2 |
-| | `HintFinder` | Chọn `PlayerAction` có `Score` cao nhất; `HasMove` |
-| | `TapInput` | Input System → raycast → `LevelSession` |
+| Mechanic | `LevelSession` | Nhận chạm, hoàn tác, gợi ý, sao, thắng/thua (`GameEvent`). Hàm cho Button: `Undo`, `Hint`, `Restart`, `Load`, `Next`; `Perform(move)` cho bot test |
+| | `LevelLoader`, `LevelContext` | Sinh màn + tàu, khởi tạo đúng thứ tự (giỏ tạo cá → `Board` → `Current` → action → `BucketSpawner`); căn lưới giữa `LevelRoot`, đặt tàu cách mép trên lưới `_boatGap`; gói tham chiếu truyền đi (không Find); `SeedOffset` cho bot test |
+| | `TurnResolver` | Sau mỗi nước: cất xô đầy, trừ bộ đếm, xoay, nạp xô, lưới an toàn, `LevelStatus` |
+| | `UndoStack`, `IUndoable` | Chụp `Save()` mọi `IUndoable` trong màn + tàu trước mỗi nước |
+| | `Board` | Tra ô (`ItemsAt`, `FishAt`), `IsFree`, `CanExit`, `GetSchool`, `NotifyBucketFilled`, `WeakenAll`, `Bounds` |
+| | `Current`, `Directions` | Hướng thoát, đếm lượt, xoay (sớm 1 lần mỗi màn khi kẹt); `DirAt(cell)`, `FrontKey` |
+| | `Boat` | Chỗ đậu `Slot_*`, `SpaceFor`, `ReceiversFor` (gần đầy trước) |
+| | `BucketSpawner`, `BucketPlanner`, `QueueEntry`, `SeededRandom` | Hàng chờ (giỏ trước, rồi xô); chọn màu + sức chứa = port `genBox`; RNG mulberry32 hoàn tác được; xô dùng lại (không Destroy) |
+| | `SupplyCounter`, `SeaPlacement` | Mô phỏng: số cá lấy được (`Availability`, `NearAvailability`); ô trống bán kính 2 để thả cá |
+| | `HintFinder` | Duyệt mọi `PlayerAction`: `CollectMoves`, `HasMove`, `TryBest` (điểm heuristic một bước) |
+| | `MoveSearch`, `BoardEvaluator` | Gợi ý + bot test: nhìn trước 2 nước (port `bestMove`/`evaluate` bản web), mô phỏng bằng chính `UndoStack` |
+| | `TapInput` | Input System (`<Pointer>/press`) → raycast layer `Fish`, `Bucket` → `LevelSession.OnTap` |
+| Data | `LevelInfo` | Trên gốc màn: tên, `PIC_*`, prefab tàu, mã thẻ hướng dẫn |
 | | Cây 6.1 | `BoardItem`, `Fish`, `Obstacle`…, `PlayerAction`…, `Bucket`, `WinCondition`… |
-| View | Cây 6.1 | `ItemView`, `FishView`, `BucketView`, `ObstacleView` |
+| View | Cây 6.1 | `ItemView`, `FishView` (màu, quay theo hải lưu, ẩn khi vào xô), `BucketView` (màu lòng xô, huy hiệu), `ObstacleView` (số đếm, ẩn khi vỡ) — giai đoạn 2B chưa có animation |
 | | `CurrentView` | Dải mũi tên, `Shader.SetGlobal` hướng hải lưu |
 | | `RandomSound` | AudioSource + nhiều clip + khoảng pitch; `Play()` |
 | | `HudView`, `LevelSelectView`, `LevelButton`, `WinView`, `SafeArea` | UI uGUI |
@@ -213,7 +222,7 @@ flowchart LR
 - **Chạm:** `TakeSchoolAction` kiểm `CanExit`, lấy đàn lớp ngoài trước, **giữ chỗ trong xô ngay**; `Fish` báo `Taken` → `FishView.FlyTo` chạy coroutine. Ô cá đi được coi là trống ngay lập tức.
 - **Không `Destroy` trong màn:** cá, xô, vật cản rời đi thì `SetActive(false)` để hoàn tác bật lại.
 - **Hoàn tác:** trước mỗi nước, `LevelSession` gọi `Save()` của mọi `IUndoable` trong màn; hoàn tác thì dừng animation và `Load()` lại.
-- **Gợi ý:** `HintFinder` ưu tiên đàn lấp đầy được xô ngay, rồi đàn mở khoá nhiều cá nhất. Không có Monte Carlo như bản web (đổi lại không cần bộ mô phỏng C# riêng). Cần gợi ý mạnh hơn → điểm mở rộng: thêm bộ mô phỏng sau.
+- **Gợi ý:** `MoveSearch` thử từng nước (Save → `Do` → `TurnResolver.EndMove` → `BoardEvaluator` → Load), 5 nước tốt nhất được nhìn thêm 1 nước nữa (30% / 70%), như `bestMove` bản web. Không có Monte Carlo (bản web dùng cho nút Gợi ý); không cần bộ mô phỏng riêng vì dùng lại hoàn tác. `PlayerAction.Score` (lấp đầy xô, trống giỏ, mở khoá) là điểm heuristic một bước của `HintFinder.TryBest`.
 - **Thua:** sau mỗi nước, `HintFinder.HasMove()` sai và không có animation nào đang chạy → `LevelLost`.
 
 **Kênh sự kiện** (`Config/Events/`): `LevelStarted`, `FishTaken`, `BucketArrived`, `BucketFilled`, `ObstacleHit`, `ObstacleBroken`, `CurrentChanged`, `Combo`, `LevelWon`, `LevelLost`. Thêm hiệu ứng = thêm listener trên prefab, không sửa code.
@@ -252,7 +261,7 @@ flowchart LR
 
 ## 10. Kiểm thử
 
-- **PlayMode test `LevelPlaythroughTests`:** với mỗi màn trong `LevelCatalog`, bật chế độ tức thì (bỏ animation), cho bot tham lam chơi qua chính API `LevelSession`; phải thắng. Ghi tỉ lệ thắng bot ngẫu nhiên để so độ khó giữa các màn (số liệu khác bản web).
+- **PlayMode test `LevelPlaythroughTests`:** nạp scene `Main`, bật `GameConfig.InstantMode`; với mỗi màn trong `LevelCatalog` cho bot tham lam (`LevelSession.Search`) chơi qua `LevelSession.Perform`; phải thắng. Bot ngẫu nhiên 16 ván mỗi màn (`SeedOffset` = ván × 1000) ghi tỉ lệ thắng vào Console để so độ khó (số liệu: GAME_DESIGN mục 3).
 - Sau mỗi thay đổi: `rql-query` `console | where logType == "Error"`; thay đổi hình: `screenshot-game-view` / `screenshot-isolated`. Test: `tests-run` (`testMode="PlayMode"`).
 - Thiết bị thật: Profiler, 60 fps máy tầm trung.
 

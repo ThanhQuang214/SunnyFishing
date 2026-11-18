@@ -130,6 +130,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 521504243978097775}
+  - component: {fileID: 2085956796378917513}
+  - component: {fileID: 2193294304207196568}
   m_Layer: 0
   m_Name: PF_Systems
   m_TagString: Untagged
@@ -154,3 +156,58 @@ Transform:
   - {fileID: 2321575814231287090}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2085956796378917513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445460768428584421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2bee2f32c53eb47b06ebebdf954a1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _catalog: {fileID: 11400000, guid: 291b6a78914c1d44a9fcd992e2fe32f6, type: 2}
+  _startLevel: {fileID: 0}
+  _levelRoot: {fileID: 0}
+  _boatRoot: {fileID: 0}
+  _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
+  _levelStarted: {fileID: 11400000, guid: 2eb907c164b5de044ba00bdf37b236d3, type: 2}
+  _levelWon: {fileID: 11400000, guid: 9f8af62c5be7d534f927141a1f2b686c, type: 2}
+  _levelLost: {fileID: 11400000, guid: f48b92566311f564795a53115fb91fc7, type: 2}
+--- !u!114 &2193294304207196568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445460768428584421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 153d7f4cab7a1524e9a645084d92ae52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _camera: {fileID: 0}
+  _session: {fileID: 2085956796378917513}
+  _layers:
+    serializedVersion: 2
+    m_Bits: 768
+  _tap:
+    m_Name: Tap
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: e1061fdc-2c0a-45a9-a48d-e76c027babe4
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 5e9f4bb3-fbeb-4c77-ab43-28ead3ce655a
+      m_Path: <Pointer>/press
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Tap
+      m_Flags: 0
+    m_Flags: 0
+  _maxDistance: 200

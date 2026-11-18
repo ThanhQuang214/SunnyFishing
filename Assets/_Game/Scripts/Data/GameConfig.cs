@@ -44,6 +44,12 @@ namespace SunnyFishing
         [Tooltip("Dùng ≤ số này → 2 sao; nhiều hơn → 1 sao.")]
         [SerializeField, Min(0)] private int _twoStarMaxUndo = 3;
 
+        [Header("Kiểm thử")]
+        [Tooltip("Bỏ mọi animation: View đặt trạng thái cuối ngay (test, bot).")]
+        [SerializeField] private bool _instantMode;
+
+        [System.NonSerialized] private bool _instantRuntime;
+
         [Header("Kích thước")]
         [Tooltip("Độ cao cá trên mặt nước (m).")]
         [SerializeField] private float _fishHeight = 0.25f;
@@ -61,5 +67,12 @@ namespace SunnyFishing
         public int ThreeStarMaxUndo => _threeStarMaxUndo;
         public int TwoStarMaxUndo => _twoStarMaxUndo;
         public float FishHeight => _fishHeight;
+
+        /// <summary>Chế độ tức thì: bật trong Inspector, hoặc lúc chạy (test) — giá trị lúc chạy không lưu vào asset.</summary>
+        public bool InstantMode
+        {
+            get => _instantMode || _instantRuntime;
+            set => _instantRuntime = value;
+        }
     }
 }

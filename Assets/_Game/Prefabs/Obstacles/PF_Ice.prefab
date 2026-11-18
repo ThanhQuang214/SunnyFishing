@@ -405,6 +405,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7208374861740496201}
   - component: {fileID: 3497334398973069686}
+  - component: {fileID: 1500979475300437937}
   m_Layer: 0
   m_Name: PF_Ice
   m_TagString: Untagged
@@ -446,6 +447,20 @@ MonoBehaviour:
   _cells:
   - {x: 0, y: 0}
   _counter: 3
+--- !u!114 &1500979475300437937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6153218061277338921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 517d96b8667b2974583360bcbe98525f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _visual: {fileID: 1589783207143092266}
+  _label: {fileID: 8050717148549000540}
 --- !u!1 &8193354052526305462
 GameObject:
   m_ObjectHideFlags: 0
@@ -503,7 +518,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -548,7 +563,7 @@ MonoBehaviour:
   m_text: 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 0}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

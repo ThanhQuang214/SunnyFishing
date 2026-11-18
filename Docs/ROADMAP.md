@@ -38,7 +38,7 @@ Trạng thái: xong 2026-11-18
 
 ## 2. Greybox
 
-Trạng thái: 2A xong 2026-11-18 · 2B chưa bắt đầu
+Trạng thái: 2A, 2B xong 2026-11-18 · 2C gần xong 2026-11-18 (màn 11: bot thua, chờ xử lý), chờ 👀
 
 ### 2A. Prefab tạm (ProBuilder)
 
@@ -51,22 +51,22 @@ Ghi chú: class khung (`BoardItem`, `Fish`, `Obstacle`→`Crate`/`Stone`/`Ice`, 
 - [x] `LV_Base` (cấu trúc ARCHITECTURE mục 5.1) + một màn thử trong `Scenes/Sandbox/`
 
 ### 2B. Gameplay (theo thứ tự, mỗi bước thử ngay trên màn thử)
-- [ ] `BoardItem` (lớp cha) → `Fish`; `Board` (tra ô, `CanExit`, `GetSchool`); `Current` (`DirAt`); `ItemView` + `FishView` tối giản (đặt vị trí ngay, chưa animation)
-- [ ] `Boat`, `Bucket`, `BucketSpawner` (luật sinh xô GAME_DESIGN mục 2; tham khảo `genBox`, `refill` trong `engine.js`)
-- [ ] `PlayerAction` → `TakeSchoolAction`; `TapInput`, `LevelSession`: chạm → cá lên xô → xô đầy → xô mới
-- [ ] `Obstacle` (lớp cha) → `Crate`, `Stone`, `Ice`; `Board` gọi `OnBucketFilled` khi xô đầy
-- [ ] `Basket` + `PourBasketAction`: đổ vào xô, thả ra biển, giỏ `seaOnly`
-- [ ] Xoay hướng sau N lượt + lưới an toàn (GAME_DESIGN mục 2, luật 8)
-- [ ] Hoàn tác (`Save`/`Load`); `HintFinder` (duyệt `PlayerAction`); `ClearAllFish`; thua khi hết nước; tính sao
+- [x] `BoardItem` (lớp cha) → `Fish`; `Board` (tra ô, `CanExit`, `GetSchool`); `Current` (`DirAt`); `ItemView` + `FishView` tối giản (đặt vị trí ngay, chưa animation)
+- [x] `Boat`, `Bucket`, `BucketSpawner` (luật sinh xô GAME_DESIGN mục 2; tham khảo `genBox`, `refill` trong `engine.js`)
+- [x] `PlayerAction` → `TakeSchoolAction`; `TapInput`, `LevelSession`: chạm → cá lên xô → xô đầy → xô mới
+- [x] `Obstacle` (lớp cha) → `Crate`, `Stone`, `Ice`; `Board` gọi `OnBucketFilled` khi xô đầy
+- [x] `Basket` + `PourBasketAction`: đổ vào xô, thả ra biển, giỏ `seaOnly`
+- [x] Xoay hướng sau N lượt + lưới an toàn (GAME_DESIGN mục 2, luật 8)
+- [x] Hoàn tác (`Save`/`Load`); `HintFinder` (duyệt `PlayerAction`); `ClearAllFish`; thua khi hết nước; tính sao
 
 👀 Người dùng chơi thử màn thử: đúng luật chưa?
 
-**Kiểm tra kế thừa:** thử thêm một loại giả (ví dụ class con `Fish` không lấy được 1 lượt) mà không sửa `Board` — làm được là kiến trúc đạt, xong thì xoá.
+**Kiểm tra kế thừa:** thử thêm một loại giả (ví dụ class con `Fish` không lấy được 1 lượt) mà không sửa `Board` — làm được là kiến trúc đạt, xong thì xoá. ✅ 2026-11-18: `StubbornFish` (override `CanTake`, `OnBucketFilled`) chạy đúng, không sửa `Board`; đã xoá.
 
 ### 2C. 12 màn + test
-- [ ] Dựng `LV_01`→`LV_12` từ `Docs/Reference/levels.js`; thêm vào `LevelCatalog`
-- [ ] Chế độ tức thì (bỏ animation) cho test
-- [ ] `LevelPlaythroughTests`: bot tham lam thắng mọi màn; ghi tỉ lệ thắng bot ngẫu nhiên vào GAME_DESIGN mục 3
+- [x] Dựng `LV_01`→`LV_12` từ `Docs/Reference/levels.js`; thêm vào `LevelCatalog`
+- [x] Chế độ tức thì (bỏ animation) cho test
+- [ ] `LevelPlaythroughTests`: bot tham lam thắng mọi màn; ghi tỉ lệ thắng bot ngẫu nhiên vào GAME_DESIGN mục 3 — đã viết test và ghi tỉ lệ; bot thắng 11/12, **màn 11 thua** (bản web cũng thua). Người dùng chọn giữ seed 113, xử lý cùng đợt cân bằng màn 4, 6, 11.
 
 **Xong khi:** chơi hết 12 màn bằng hình tạm; test xanh; mọi file ≤ 300 dòng, Mechanic không chứa code hình.
 

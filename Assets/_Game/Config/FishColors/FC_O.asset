@@ -16,3 +16,5 @@ MonoBehaviour:
   _displayName: Cam
   _color: {r: 1, g: 0.5411765, b: 0.10980392, a: 1}
   _material: {fileID: 2100000, guid: bd1b94e29a78c21489035f188c21cafc, type: 2}
+  _fishPrefab: {fileID: 939591108669107642, guid: da4ea0fb54bee094bb3565ed4412409c,
+    type: 3}

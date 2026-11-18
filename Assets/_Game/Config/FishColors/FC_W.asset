@@ -16,3 +16,5 @@ MonoBehaviour:
   _displayName: Kem
   _color: {r: 1, g: 0.9411765, b: 0.7019608, a: 1}
   _material: {fileID: 2100000, guid: c55dba2cc93e9a6419ad40b9473d62cd, type: 2}
+  _fishPrefab: {fileID: 2431311801052437350, guid: aec6d4d982d68824d8bdeed0df6f7f0c,
+    type: 3}

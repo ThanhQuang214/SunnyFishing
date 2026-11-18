@@ -2,11 +2,29 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Hình của cá. Khung giai đoạn 2A: áp material theo FishColor lên Visual để thấy ngay trong Editor.</summary>
+    /// <summary>Hình của cá: màu theo FishColor (thấy ngay trong Editor), quay theo hải lưu, ẩn khi vào xô.
+    /// Giai đoạn 2B: chưa có animation bay (giai đoạn 4).</summary>
     [RequireComponent(typeof(Fish))]
     public class FishView : ItemView
     {
         private Fish _fish;
+        private Current _current;
+
+        private void Awake()
+        {
+            _fish = GetComponent<Fish>();
+            _current = GetComponentInParent<Current>();
+            _fish.Taken += OnTaken;
+            if (_current != null) _current.Rotated += Face;
+        }
+
+        private void OnDestroy()
+        {
+            if (_fish != null) _fish.Taken -= OnTaken;
+            if (_current != null) _current.Rotated -= Face;
+        }
+
+        private void OnEnable() => Face();
 
         private void OnValidate()
         {
@@ -14,6 +32,15 @@ namespace SunnyFishing
             _fish.ColorChanged -= ApplyColor;
             _fish.ColorChanged += ApplyColor;
             ApplyColor();
+        }
+
+        private void OnTaken(Bucket bucket) => gameObject.SetActive(false);
+
+        private void Face()
+        {
+            if (_current == null || Visual == null) return;
+            var d = _current.DirAt(_fish.Origin);
+            Visual.localRotation = Quaternion.LookRotation(new Vector3(d.x, 0f, d.y));
         }
 
         private void ApplyColor()
