@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 458d75ffd2760d14f848b7599c03b5b2, type: 3}
+  m_Name: FC_G
+  m_EditorClassIdentifier: 
+  _code: G
+  _displayName: "Xanh l\xE1"
+  _color: {r: 0.13333334, g: 0.76862746, b: 0.3529412, a: 1}
+  _material: {fileID: 2100000, guid: 16cc74897db29164e8b4f4f9e5e9e49d, type: 2}

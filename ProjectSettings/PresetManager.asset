@@ -4,4 +4,22 @@
 PresetManager:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_DefaultPresets: {}
+  m_DefaultPresets:
+  - first:
+      m_NativeTypeID: 1006
+      m_ManagedTypePPtr: {fileID: 0}
+      m_ManagedTypeFallback: 
+    second:
+    - m_Preset: {fileID: 2655988077585873504, guid: 8e5cbde9ada5ddf4c84452dbe68ce149,
+        type: 2}
+      m_Filter: glob:"Assets/_Game/Levels/Pictures/**"
+      m_Disabled: 0
+  - first:
+      m_NativeTypeID: 1041
+      m_ManagedTypePPtr: {fileID: 0}
+      m_ManagedTypeFallback: 
+    second:
+    - m_Preset: {fileID: 2655988077585873504, guid: da77370559af32a4690163e408d5bddb,
+        type: 2}
+      m_Filter: glob:"Assets/_Game/Art/Models/**"
+      m_Disabled: 0

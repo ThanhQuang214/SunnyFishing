@@ -19,16 +19,16 @@ Thiết kế: [`GAME_DESIGN.md`](GAME_DESIGN.md) · Kỹ thuật: [`ARCHITECTURE
 
 ## 1. Khung
 
-Trạng thái: chưa bắt đầu
+Trạng thái: xong 2026-11-18
 
-- [ ] Bật nhóm công cụ MCP for Unity theo `CLAUDE.md` (không bật `asset_gen`)
-- [ ] Thư mục theo ARCHITECTURE mục 3; assembly `SunnyFishing` và `SunnyFishing.Tests` (PlayMode)
-- [ ] Layer `Fish`, `Bucket`
-- [ ] Preset import: FBX cho `Art/Models/`, Sprite (Point, không nén) cho `Levels/Pictures/`; gắn vào Preset Manager
-- [ ] `GameEvent`, `GameEventListener`; tạo các asset `EV_*` ở ARCHITECTURE mục 7
-- [ ] `FishColor` + 10 asset `FC_*` (bảng màu GAME_DESIGN mục 4); `GameConfig`; `LevelCatalog` rỗng
-- [ ] `M_Fish` tạm + 10 Material Variant `M_Fish_<Mã>`
-- [ ] `Main.unity` với cây GameObject ARCHITECTURE mục 4 (rỗng); camera ortho nghiêng 47°; prefab `PF_Systems`, `PF_UI` rỗng
+- [x] Kiểm tra công cụ Unity MCP (AI Game Developer) theo `CLAUDE.md` (không dùng công cụ sinh asset bằng AI)
+- [x] Thư mục theo ARCHITECTURE mục 3; assembly `SunnyFishing` và `SunnyFishing.Tests` (PlayMode)
+- [x] Layer `Fish`, `Bucket`
+- [x] Preset import: FBX cho `Art/Models/`, Sprite (Point, không nén) cho `Levels/Pictures/`; gắn vào Preset Manager
+- [x] `GameEvent`, `GameEventListener`; tạo các asset `EV_*` ở ARCHITECTURE mục 7
+- [x] `FishColor` + 10 asset `FC_*` (bảng màu GAME_DESIGN mục 4); `GameConfig`; `LevelCatalog` rỗng
+- [x] `M_Fish` tạm + 10 Material Variant `M_Fish_<Mã>`
+- [x] `Main.unity` với cây GameObject ARCHITECTURE mục 4 (rỗng); camera ortho nghiêng 47°; prefab `PF_Systems`, `PF_UI` rỗng
 
 **Xong khi:** Play không lỗi, Console sạch, ảnh chụp Hierarchy khớp mục 4.
 
