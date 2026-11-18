@@ -78,13 +78,22 @@ Ghi chú: class khung (`BoardItem`, `Fish`, `Obstacle`→`Crate`/`Stone`/`Ice`, 
 
 ## 3. Model
 
-Trạng thái: đang làm 2026-11-18 (file nguồn cá: `Blender/Fish.blend`)
+Trạng thái: 3.1 xong 2026-11-18 · 3.2 chưa bắt đầu (làm sau)
 
-Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/_Previews/` → 👀 duyệt → xuất → thay `Visual` trong prefab (không đổi cấu trúc prefab).
+Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/_Previews/` (camera ở phía +Y Blender = góc game) → 👀 duyệt → xuất → thay `Visual` trong prefab (không đổi cấu trúc prefab).
+
+### 3.1 Cá, xô, giỏ — xong 2026-11-18
+
+File nguồn: `Blender/Fish.blend` (`SK_Fish`, `SM_FishMini`), `Blender/Props.blend` (`SM_Bucket`, `SM_Basket`).
 
 - [x] Kiểm tra hướng xuất lần đầu bằng khối có mũi tên (+Z, scale 1) — đạt sau khi tắt `bakeAxisConversion` trong `PR_Model_Models`; ghi ở `Blender/CLAUDE.md`
 - [x] `SK_Fish` + 3 Action (duyệt kỹ nhất: dáng, mặt nạ màu) — 404 tam giác, đuôi ngang (người dùng chọn phương án B), clip `Fish_Idle/Swim/Fly` loop; đã thay vào `PF_FishVisual`. Ảnh: `Blender/_Previews/SK_Fish_*.png`
 - [x] `SM_Bucket`, `SM_Basket`, `SM_FishMini` — xô 744, giỏ 764 (+ huy hiệu sóng 94), cá mini 130 tam giác; nước xanh bên trong + dải băng màu cá (`Visual/Band`) theo góp ý người dùng; thay mesh trong `PF_Bucket`, `PF_Basket`, `PF_BasketSea`; `SM_FishMini` chờ giai đoạn 4 (cá bơi trong xô, hạt thắng). Nguồn: `Blender/Props.blend`, `Blender/Fish.blend`
+- [x] (làm sớm từ giai đoạn 4) `SG_Fish` bản 1: đọc mặt nạ `Col` — vây sáng hơn, mắt trắng, con ngươi tối, ánh sáng giả; `M_Fish` + 10 variant đã dùng
+- [x] Console sạch, PlayMode 23/24 (màn 11 thua — lỗi đã biết, chờ cân bằng màn), tài liệu + graphify cập nhật
+
+### 3.2 Vật cản, khung, tàu, hải âu — làm sau
+
 - [ ] `SM_Crate_*`, `SM_Stone_*`, `SM_IceCell`
 - [ ] `SM_GridFrame_Rail` + `SM_GridFrame_Corner` (mảnh ghép, mọi cỡ lưới), `SM_Bobber`, `SM_Rainbow`
 - [ ] `SM_Boat` — người dùng tạo trên Meshy web, đặt GLB vào `Blender/_Imports/Boat/`
@@ -92,7 +101,7 @@ Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/
 
 **Xong khi:** không còn khối ProBuilder trong prefab; tổng < 100k tam giác.
 
-> Câu lệnh: *Làm giai đoạn 3, bắt đầu với `SK_Fish`; gửi ảnh render cho mình duyệt trước khi xuất.*
+> Câu lệnh: *Làm giai đoạn 3.2 trong `Docs/ROADMAP.md` qua Unity MCP, bắt đầu với `SM_Crate_*`; gửi ảnh render cho mình duyệt trước khi xuất.*
 
 ---
 
