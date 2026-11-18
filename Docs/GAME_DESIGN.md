@@ -1,0 +1,121 @@
+# Sunny Fishing — Thiết kế game
+
+Nguồn sự thật cho **luật chơi, màn chơi và định hướng hình ảnh**. Luật đã chốt từ bản prototype web v5; các component gameplay phải khớp tài liệu này. Đổi luật → sửa file này trước, rồi sửa component + PlayMode test.
+
+---
+
+## 1. Tóm tắt
+
+Giải đố casual, **màn hình dọc 9:16**, góc nhìn 2.5D (camera trực giao nghiêng 47°).
+Mỗi màn là một **tranh pixel**, mỗi ô của tranh là **một chú cá**. Người chơi chạm vào đàn cá → cá bơi theo **hải lưu** lên **xô** cùng màu trên **tàu cá**. Đưa hết cá lên tàu là thắng.
+
+Bố cục màn hình (trên → dưới): HUD · tàu cá + xô · khung lưới gỗ nổi chứa cá · 3 nút trợ giúp.
+
+---
+
+## 2. Luật chơi
+
+1. **Hải lưu (hướng thoát chung):** trái / trên / phải / dưới. Cá chỉ ra được khi ô *ngay trước* nó theo hướng đó trống hoặc nằm ngoài lưới.
+2. **Chạm lấy cả đàn:** chạm một cá → cả đàn cùng màu liền nhau (4 hướng) đi ra, **lớp ngoài trước**, tới khi hết chỗ trong các xô cùng màu trên tàu hoặc con kế tiếp bị chặn.
+3. **Tàu và xô:** tàu có **3 chỗ** (màn "tàu nhỏ": 2). Xô tự lên tàu từ hàng đợi (hiện 2 xô kế tiếp dạng chấm màu ở mũi tàu). Xô đầy → cất đi, xô kế tiếp vào thay. Hàng đợi chỉ dịch khi xô trước đã lên tàu xong.
+4. **Giỏ cá đổ (pre-filled):** chiếm một chỗ trên tàu tới khi hết cá. Chạm giỏ rồi:
+   - chạm xô cùng màu → đổ vào xô, hoặc
+   - chạm một đàn cùng màu đang thoát được → **thả ra biển**: cá rơi vào ô trống trong bán kính 2.
+   - Giỏ `sea` (biểu tượng sóng) không có xô riêng: phải thả ra biển (hoặc đổ vào xô cùng màu đang có).
+5. **Màn xoay:** sau `rot` lượt, hướng hải lưu xoay theo chiều kim đồng hồ.
+6. **Vật cản** (lưới = tranh + 1 ô nước viền quanh; vật cản đặt trên ô nước, ưu tiên ngay trước cá):
+   - **Thùng gỗ:** khối chữ nhật (1×2, 2×2…), vỡ không để lại gì.
+   - **Đá:** thanh 1×2 / 1×3, **không phá được**, chỉ có ở màn xoay.
+   - **Băng:** phủ 3–6 cá cùng màu; tan thì mở khoá cả nhóm.
+   - Mỗi xô đầy trừ 1 vào bộ đếm của **mọi** thùng/băng; về 0 thì vỡ/tan.
+7. **Thắng / thua:** thắng khi hết cá trên lưới và trong giỏ. Thua khi không còn nước đi nào tạo tiến triển.
+8. **Lưới an toàn:**
+   - Màn xoay bị kẹt khi còn ≤ 2 lượt nữa mới đổi hướng → đổi luôn (1 lần mỗi màn).
+   - Bàn bị vật cản khoá hết, hoặc tàu còn chỗ mà không sinh được xô → mọi bộ đếm vật cản giảm 1.
+9. **Trợ giúp mỗi màn:** 5 lần hoàn tác, 3 gợi ý. **Sao:** dùng hoàn tác ≤ 1 → 3 sao; ≤ 3 → 2 sao; còn lại 1 sao.
+
+### Bộ sinh xô (theo trạng thái bàn, seed cố định — hoàn tác giữ nguyên rng)
+
+| Tham số | Ý nghĩa |
+|---|---|
+| (luật nền) | Chỉ chọn màu còn ≥ 1 cá lấy được ngay (trừ xô "mù"). |
+| `slack` | Tổng "thiếu hụt" cho phép: số cá mà các xô trên tàu + hàng đợi cần nhưng chưa lấy được. |
+| `blind` | Trọng số chọn màu chưa lấy được ngay nhưng nằm trong `depth` lớp phía trước. |
+| `depth` | Số lớp nhìn trước cho xô mù (mặc định 1). |
+| `maxDef` | Số xô thiếu hụt cùng lúc; lúc mở màn luôn ≤ slots − 1. |
+| `cap` | Khoảng sức chứa xô; phần dư nhỏ được gộp vào xô cuối. |
+
+---
+
+## 3. Mười hai màn
+
+| # | Tranh | Hướng | Xoay | Tàu | Cap | slack/blind/maxDef | Vật cản / đặc biệt | Hướng dẫn |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Trái tim | ← | – | 3 | 8–12 | 3/0/1 | | tap, boat |
+| 2 | Cây nấm | ← | – | 3 | 10–14 | 1/0/2 | | queue |
+| 3 | Dưa hấu | → | – | 3 | 11–16 | 4/4/3 | 2 thùng | crate |
+| 4 | Vịt vàng | ↑ | – | 3 | 12–18 | 7/6/3 | 3 thùng, 3 băng | ice |
+| 5 | Bông hoa | ← | – | 3 | 12–17 | 5/6/3 | giỏ hồng 7, 2 thùng | pre |
+| 6 | Mèo mướp | ↓ | – | 3 | 11–16 | 4/4/3 | 3 thùng, 3 băng | |
+| 7 | Cầu vồng | ← | 8 | 3 | 11–17 | 2/2/2 | 3 đá | rot |
+| 8 | Cá voi | → | – | 2 | 12–18 | 6/6/2 | giỏ xanh dương 8 + giỏ ngọc 7 (chỉ ra biển), băng, 2 thùng | small, sea |
+| 9 | Thuyền buồm | ↑ | 7 | 3 | 13–19 | 8/9/3 | 3 đá, 2 thùng | |
+| 10 | Bạch tuộc | ← | – | 3 | 14–20 | 8/9/3 | giỏ tím 9, 2 thùng, 2 băng | |
+| 11 | Rùa biển | ↓ | 4 | 2 | 15–21 | 12/12/2, depth 2 | 3 đá, 1 thùng, 3 băng | |
+| 12 | Hải đăng | ← | 6 | 3 | 14–21 | 8/8/3 | 3 đá, 2 thùng, 2 băng, giỏ đỏ 8 | |
+
+- Tranh tối đa **13×14** (lưới 15 cột kể cả viền nước). Tổng cá mỗi màn 49–124.
+- **Mốc cân bằng của bản web** (tham khảo độ khó tương đối; bản Unity dùng bot khác nên số sẽ khác — bot 16 ván, đảo seed sinh xô): Monte Carlo thắng 100% mọi màn. Bot ngẫu nhiên thắng (%) theo màn 1→12: `100, 100, 75, 100, 88, 100, 63, 63, 75, 69, 88, 56`.
+- Thông số rất nhạy (ví dụ màn 6 với tàu 2 chỗ + xô to thì không giải được) → mọi thay đổi phải chạy lại test cân bằng.
+
+---
+
+## 4. Định hướng hình ảnh
+
+**Đã chốt:** tươi, sáng, rõ nét. Nền nước xanh da trời. **Không** tối, không nhợt/bệch, không nâu hay màu "bẩn"; các màu cá phải tách bạch. Đã thử và loại: tông ấm cam đậm, pastel nhợt, rim light, clearcoat.
+
+### Bảng màu cá
+
+| Mã | Màu | Hex |
+|---|---|---|
+| R | Đỏ | `#ff3346` |
+| O | Cam | `#ff8a1c` |
+| Y | Vàng | `#ffcf0a` |
+| G | Xanh lá | `#22c45a` |
+| B | Xanh dương | `#1f7dff` |
+| P | Tím | `#8b4dff` |
+| K | Hồng | `#ff8fd8` |
+| W | Kem | `#fff0b3` |
+| N | Xanh nõn chuối | `#a8e01a` |
+| C | Ngọc | `#00cfc1` |
+
+Nước: gradient `#42aefb → #92dff5`.
+
+### Đối tượng
+
+| Đối tượng | Mô tả |
+|---|---|
+| **Nước** | Sóng nhẹ, vân sáng đáy (caustics), vệt hải lưu chạy theo hướng thoát, bóng mây trôi, lấp lánh. Không tone mapping, độ đục ~0.86. |
+| **Cá** | Thân bầu dục thon (0.84 × 0.44 × 0.56 ô), cuống đuôi thon, đuôi chẻ chúc xuống, vây lưng + vây ngực, có mắt. Bụng sáng nhẹ, lưng đậm nhẹ cùng tông, vảy vòng cung, vây sáng hơn. Giữ ~85% màu gốc, nổi trên mặt nước (cao 0.25 ô). |
+| **Cá thoát được** | Bơi tại chỗ, vẫy nhanh, nghiêng mình, có gợn tròn dưới thân. Cá bị chặn: động nhẹ, giữ nguyên màu. |
+| **Cá bay vào xô** | Bơi 1 ô → lặn nhẹ (gợn 2 vòng + bắn nước) → bật lên (tia nước theo hướng bay) → bay vòng lên tàu, nhỏ dần. Vệt bay: giọt nước màu biển nhạt dần + sao 4 cánh nhỏ. |
+| **Xô** | Thành bạc kim loại, lòng xô màu cá, nước xanh có gợn, cá nhỏ bơi vòng. Huy hiệu = **số cá còn cần** (nảy khi đổi, nhịp khi ≤ 2, ✓ khi đầy). Nhận cá: rung/nhún + toé nước. Đầy: nảy, toả sao, chữ "Đầy!", bay lên biến mất. |
+| **Giỏ cá** | Như xô, có số cá bên trong; giỏ `sea` có biểu tượng sóng. |
+| **Thùng gỗ** | Gỗ có đai, số đếm. |
+| **Đá** | Xám có rêu. |
+| **Băng** | Xanh `#86cfff`, độ đục 0.8, vết nứt, viền trắng, vệt loá, sao lấp lánh; cá bên trong ngả xanh ~30%. |
+| **Tàu** | Đỏ–trắng–sọc xanh, cabin mái xanh, cờ bay theo gió, 2 cần câu có phao (thỉnh thoảng chìm tạo gợn), lắc theo sóng, vệt sóng quanh thân. |
+| **Bối cảnh** | 6 hải âu (vỗ cánh / lượn), vệt gió, dải mũi tên ở mép thoát. |
+| **Thắng** | Cầu vồng hiện dần từ chân phải sang chân trái, 18 cá nhảy khỏi mặt biển có gợn → ~3.8 s sau hiện bảng thắng (ruy-băng theo số sao, sao bật lần lượt, ảnh tranh kiểu polaroid, thống kê, pháo giấy). Cầu vồng **không được che thân tàu**. |
+| **UI** | Font Nunito. HUD: menu, tên màn, số cá còn lại; banner hải lưu + đếm lượt xoay; 3 nút Hoàn tác / Gợi ý / Chơi lại. Menu chọn màn có ảnh thu nhỏ + sao. Thẻ hướng dẫn = hình minh hoạ + một dòng chữ. |
+
+---
+
+## 5. Hướng phát triển (thứ tự đề xuất: C → A → B → chỉnh màn 4, 6, 11 → D)
+
+- **C. Game feel trước tiên:** chạm liên tục không chờ cá bay; đường bay ngắn hơn; combo khi đầy xô liên tiếp (tiếng cao dần); rung (haptics); "xô đầy" là khoảnh khắc mạnh nhất về âm thanh/rung.
+- **A. Hải lưu thành chữ ký:** "bánh lái" cho người chơi tự xoay hướng (giới hạn số lần); xoáy nước cục bộ (vùng có hướng thoát riêng).
+- **B. Giỏ đổ ra biển thành trụ cột:** màn có ô mục tiêu phải đổ đúng màu; đổ cá để nối hai đàn cùng màu.
+- **D. Meta biển:** bộ sưu tập tranh = "thủy cung"; xu; booster: lưới quăng (lấy một đàn bị chặn), mồi câu (gọi xô màu tự chọn), thêm cần câu (+1 chỗ trên tàu); ô ẩn, khoá–chìa.
+- **Cân bằng:** màn 4, 6, 11 đang dễ so với vị trí.
+- **Cần kiểm tra trên điện thoại thật:** FPS, cỡ cá ở lưới 15 cột, độ rõ hướng hải lưu, độ đậm màu.

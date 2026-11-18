@@ -1,0 +1,281 @@
+# Sunny Fishing — Kiến trúc Unity
+
+Unity 2022.3.62f · URP 14 · Blender 5.1+ · Claude Code + MCP for Unity + Blender MCP + graphify.
+Luật chơi, màn, hình ảnh: [`GAME_DESIGN.md`](GAME_DESIGN.md). Lộ trình: [`ROADMAP.md`](ROADMAP.md).
+
+---
+
+## 1. Nguyên tắc
+
+1. **Game nằm trong GameObject & Prefab.** Màn chơi, tàu, xô, cá, vật cản đều là prefab dựng trong Editor. Script chỉ là **component nhỏ** gắn lên chúng, mỗi component một việc.
+2. **Inspector thay code.** Số liệu là field hoặc ScriptableObject. Phản hồi (âm thanh, hạt, animation, rung) nối bằng **UnityEvent** trong Inspector, không viết code gọi qua lại.
+3. **Editor qua MCP for Unity.** Claude tạo/sửa GameObject, prefab, variant, material, gán component và field qua MCP (skill `unity-mcp-orchestrator` + quy ước trong `CLAUDE.md`); không sửa YAML.
+4. **Mở rộng bằng kế thừa.** *Loại* mới (cá đặc biệt, vật cản mới) = **class con** của lớp cha có sẵn + **prefab gốc** mới. *Biến thể* (màu, kích thước, số liệu) = **Prefab Variant**, không code. Luật đi qua hàm ảo của lớp cha; `Board` không bao giờ kiểm tra kiểu cụ thể.
+5. **Trạng thái đổi ngay, animation chạy sau.** Chạm → component cập nhật trạng thái tức thì, cá bay bằng coroutine riêng → người chơi chạm liên tục được.
+
+| Việc | Dùng |
+|---|---|
+| Dựng màn | Prefab màn + kéo thả prefab cá/vật cản, Scene grid snapping 1 m (tuỳ chọn: Tile Palette + GameObject Brush của 2D Tilemap Extras) |
+| Biến thể (màu cá, tàu 2 chỗ, giỏ biển) | **Prefab Variant** |
+| Bật hiệu ứng khi có sự kiện | `GameEventListener` + UnityEvent → `ParticleSystem.Play`, `Animator.SetTrigger`, `RandomSound.Play` |
+| Chuyển động lặp, nảy, nhún | Animator + Animation Clip (clip sinh vật từ Blender) |
+| Chuỗi thắng màn | Timeline + Signal |
+| Đường bay hải âu | Splines + Spline Animate |
+| Nước, cá, băng, cờ, cầu vồng | Shader Graph + Material Variant |
+| Chọn đối tượng khi chạm | Collider + Layer + `Physics.Raycast` |
+| Giao diện | **uGUI** (Canvas prefab, Button OnClick nối trong Inspector) + TextMeshPro |
+| Camera vừa màn | Cinemachine + Target Group |
+| Khối tạm giai đoạn greybox | ProBuilder (qua MCP) |
+
+---
+
+## 2. Thiết lập (đã cài)
+
+- Packages: URP 14 (Shader Graph), Input System, Cinemachine, Timeline, Splines, TextMeshPro, Test Framework, ProBuilder; tuỳ chọn 2D Tilemap Extras.
+- Portrait · Linear · HDR tắt · MSAA 4× · Post-processing tắt · Force Text · Visible Meta Files · target 60 fps.
+- **Không dùng API Unity 2023+/6:** `Awaitable`, Audio Random Container, UI Toolkit runtime binding, GPU Resident Drawer. C# 9, tránh `record`/`init`.
+
+---
+
+## 3. Thư mục
+
+```
+SunnyFishing/
+├─ README.md · CLAUDE.md · .gitignore · .gitattributes · .graphifyignore
+├─ Docs/            GAME_DESIGN.md · ARCHITECTURE.md · Reference/ (engine.js, levels.js — chỉ đọc)
+├─ Blender/         Fish/Props/Boat/World.blend · _Imports/ (GLB Meshy) · _Previews/ · CLAUDE.md
+└─ Assets/_Game/
+   ├─ Art/          Models/ · Materials/ · Shaders/ · Textures/ · VFX/ · Animations/ · CLAUDE.md
+   ├─ Audio/        Clips/ · MX_Main.mixer
+   ├─ Config/       GameConfig · LevelCatalog · FishColors/ · Events/
+   ├─ Levels/       LV_Base.prefab · LV_01_Heart.prefab … · Pictures/ · CLAUDE.md
+   ├─ Prefabs/      Board/ · Boat/ · Obstacles/ · World/ · UI/ · Systems/ · CLAUDE.md
+   ├─ Scenes/       Main.unity · Sandbox/
+   ├─ Scripts/      Mechanics/ · Views/ · Data/ · Events/ · UI/ · CLAUDE.md
+   ├─ Timeline/     TL_Win.playable
+   └─ Tests/        PlayMode/
+```
+
+Assembly: `SunnyFishing` (Scripts) và `SunnyFishing.Tests` (Tests). Không chia nhỏ thêm khi chưa cần.
+
+---
+
+## 4. Scene `Main.unity`
+
+```
+Main
+├─ PF_Systems        LevelSession, TapInput, EventSystem, Audio/ (RandomSound + GameEventListener)
+├─ Cameras           Main Camera (ortho, X 47°) + CM vcam + TargetGroup
+├─ World             Water, Seabed, Seagulls (Spline Animate), Ambient VFX, CurrentArrows
+├─ BoatRoot          tàu của màn được sinh vào đây
+├─ LevelRoot         prefab màn được sinh vào đây
+├─ WinSequence       PlayableDirector (TL_Win) + PF_Rainbow (đặt sau tàu)
+└─ PF_UI             Canvas: Hud, LevelSelect, Win, Lose, Tutorial
+```
+
+Đổi màn không đổi scene: `LevelSession` huỷ `LevelRoot`/`BoatRoot` cũ, sinh prefab mới.
+
+---
+
+## 5. Prefab
+
+### 5.1 Prefab màn (`Levels/LV_XX_Name.prefab`, variant của `LV_Base`)
+
+```
+LV_08_Whale            LevelInfo · Board · Current · BucketSpawner · ClearAllFish
+├─ Fish/               PF_Fish_<Màu> đặt trên ô (x, z nguyên), tranh + 1 ô nước viền
+├─ Obstacles/          PF_Crate_2x1, PF_Ice, PF_Stone_1x3 …
+├─ Baskets/            PF_Basket / PF_BasketSea — thứ tự con = thứ tự vào tàu
+├─ Zones/              (mở rộng) PF_Whirlpool, PF_TargetCell
+└─ Frame               khung gỗ dựng sẵn theo cỡ lưới
+```
+
+| Component trên gốc | Field chính |
+|---|---|
+| `LevelInfo` | tên tranh, ảnh thu nhỏ (`PIC_*`), prefab tàu (`PF_Boat` / `PF_Boat_Small`), hướng dẫn hiển thị |
+| `Current` | hướng thoát, số lượt mỗi lần xoay (0 = không xoay) |
+| `BucketSpawner` | seed, khoảng sức chứa, slack, blind, maxDeficit, depth |
+| `ClearAllFish` | (điều kiện thắng mặc định) |
+
+### 5.2 Prefab chính
+
+Mỗi **loại** có một prefab gốc; mỗi **biến thể** là Prefab Variant (tối đa 2 tầng variant). Phần hình dùng chung là **nested prefab** → sửa một chỗ, mọi loại cập nhật.
+
+```
+PF_FishVisual (nested: mesh, Animator AC_Fish, Ripple, Trail)
+PF_Fish          [Fish]        → PF_Fish_R, PF_Fish_O … (chỉ đổi FishColor)
+PF_FishGolden    [GoldenFish]  → … (ví dụ loại mới sau này)
+
+PF_Crate         [Crate]       → PF_Crate_1x2, PF_Crate_2x2 …   (đổi size, counter, mesh)
+PF_Stone         [Stone]       → PF_Stone_1x2, PF_Stone_1x3
+PF_Ice           [Ice]
+
+PF_Bucket        [Bucket]      → PF_Basket [Basket] → PF_BasketSea (seaOnly)
+PF_Boat          [Boat]        → PF_Boat_Small (2 Slot_*)
+PF_Whirlpool     [CurrentZone]   PF_TargetCell [TargetCell]   (mở rộng)
+```
+
+| Quy ước | |
+|---|---|
+| Con chuẩn của mọi prefab gốc | `Visual` (nested), `VFX/`, `Audio/`, `Label` (TMP) |
+| Collider + Layer | Cá: `Fish`; xô/giỏ: `Bucket` |
+| Animator | Cá: `Energy`, `Fly`, `Hint` · Xô: `Arrive`, `Receive`, `Pulse`, `Full` · Vật cản: `Hit`, `Break` |
+| Màu cá | `FishView` áp `FishColor.material` lên `Visual` trong `OnValidate` (thấy ngay trong Editor) |
+| Component trên gốc | Mechanic + View cùng cặp (`Fish` + `FishView`, `Crate` + `ObstacleView`) |
+| Số chỗ trên tàu | = số con `Slot_*` |
+
+---
+
+## 6. Component
+
+**Mỗi file một vai trò:** **Mechanic** (luật, trạng thái) · **View** (animation, hạt, âm thanh, hình) · **Data** (ScriptableObject). Mechanic không chạm Animator/ParticleSystem/tween; View không đổi trạng thái; Data không có logic. Mỗi đối tượng có mechanic + view riêng trên cùng prefab (`Fish` + `FishView`).
+
+**Giới hạn:** file ≤ 300 dòng (mục tiêu ~150), hàm ≤ 30 dòng, lồng ≤ 2 cấp, ≤ 3 tham số. Vượt → tách file theo vai trò hoặc tách lớp con.
+
+### 6.1 Cây kế thừa
+
+```
+Mechanic ─────────────────────────────────────────────────────────────
+BoardItem (abstract, IUndoable)   ô chiếm, đăng ký Board, Save/Load mặc định
+│   virtual BlocksCell = true · OnBucketFilled() · OnTurnEnded()
+├─ Fish                           virtual CanTake() · OnTaken()
+│   └─ (sau) GoldenFish, ShellFish, BigFish …
+├─ Obstacle (abstract)            counter · virtual LocksFish(fish) = false · Break()
+│   ├─ Crate                      chặn ô, vỡ khi counter = 0
+│   ├─ Stone                      chặn ô, không vỡ
+│   └─ Ice                        không chặn ô, khoá cá bên dưới, tan khi counter = 0
+└─ Zone (abstract)                BlocksCell = false
+    ├─ CurrentZone                hướng thoát riêng
+    └─ TargetCell                 ô cần đổ đúng màu
+PlayerAction (abstract)           virtual CanDo(target) · Do(target) · Score(target)
+├─ TakeSchoolAction               chạm đàn cá
+├─ PourBasketAction               đổ giỏ vào xô / ra biển
+└─ Booster (abstract, sau)        → NetBooster, BaitBooster, ExtraRodBooster
+Bucket → Basket                   virtual CanAccept(color) · Receive()
+WinCondition (abstract)           → ClearAllFish, FillTargets
+
+View ─────────────────────────────────────────────────────────────────
+ItemView (abstract)               Animator + trigger, Play VFX/âm thanh theo hook của mechanic
+├─ FishView                       Energy, FlyTo (bơi → lặn → bay), Hint
+├─ BucketView                     Arrive, Receive, Pulse, Full, huy hiệu số
+└─ ObstacleView                   Hit, Break, số đếm
+```
+
+- `Board`, `LevelSession`, `HintFinder` chỉ gọi hàm của lớp cha. **Không `is`/`as`/`switch` theo kiểu cụ thể.**
+- Kế thừa tối đa 2 tầng dưới lớp cha; lớp con override 1–3 hàm.
+- Mechanic báo View qua C# event trên chính nó (`Taken`, `Hit`, `Broken`…); View đăng ký trong `Awake`. Phản hồi toàn cục (âm thanh chung, rung camera, UI) đi qua `GameEvent`.
+- `HintFinder`, `HasMove` và bot test duyệt mọi `PlayerAction` → booster mới tự được gợi ý và test hiểu.
+
+### 6.2 Danh sách file
+
+| Vai trò | File | Việc |
+|---|---|---|
+| Mechanic | `LevelSession` | Sinh màn/tàu; hoàn tác, gợi ý, sao, thắng/thua. Hàm cho Button: `Undo`, `Hint`, `Restart`, `Load`, `Next` |
+| | `Board` | Tra ô (`ItemsAt`), `CanExit`, `GetSchool`; báo `OnBucketFilled`/`OnTurnEnded` cho mọi `BoardItem` |
+| | `Current` | Hướng thoát, đếm lượt, xoay; `DirAt(cell)` |
+| | `Boat`, `BucketSpawner` | Chỗ đậu; sinh xô theo luật GAME_DESIGN mục 2 |
+| | `HintFinder` | Chọn `PlayerAction` có `Score` cao nhất; `HasMove` |
+| | `TapInput` | Input System → raycast → `LevelSession` |
+| | Cây 6.1 | `BoardItem`, `Fish`, `Obstacle`…, `PlayerAction`…, `Bucket`, `WinCondition`… |
+| View | Cây 6.1 | `ItemView`, `FishView`, `BucketView`, `ObstacleView` |
+| | `CurrentView` | Dải mũi tên, `Shader.SetGlobal` hướng hải lưu |
+| | `RandomSound` | AudioSource + nhiều clip + khoảng pitch; `Play()` |
+| | `HudView`, `LevelSelectView`, `LevelButton`, `WinView`, `SafeArea` | UI uGUI |
+| Data | `FishColor`, `GameConfig`, `LevelCatalog`, `GameEvent` (SO); `SaveData` | Mục 8 |
+| Events | `GameEventListener` | UnityEvent nối trong Inspector |
+
+---
+
+## 7. Luồng chơi
+
+```mermaid
+flowchart LR
+  T[TapInput] --> S[LevelSession] --> B[Board]
+  B -->|giữ chỗ ngay| K[Bucket]
+  B -->|Fish.Taken| F[FishView.FlyTo]
+  F --> K
+  K -->|xô đầy| B
+  B -->|OnBucketFilled| O[BoardItem: Obstacle trừ đếm …]
+  B --> P[BucketSpawner nạp xô]
+  B --> C[Current đếm lượt]
+  K -.->|GameEvent| FX[VFX · Sound · Camera shake<br/>nối trong Inspector]
+  S -->|WinCondition đạt| W[TL_Win → WinView]
+```
+
+- **Chạm:** `TakeSchoolAction` kiểm `CanExit`, lấy đàn lớp ngoài trước, **giữ chỗ trong xô ngay**; `Fish` báo `Taken` → `FishView.FlyTo` chạy coroutine. Ô cá đi được coi là trống ngay lập tức.
+- **Không `Destroy` trong màn:** cá, xô, vật cản rời đi thì `SetActive(false)` để hoàn tác bật lại.
+- **Hoàn tác:** trước mỗi nước, `LevelSession` gọi `Save()` của mọi `IUndoable` trong màn; hoàn tác thì dừng animation và `Load()` lại.
+- **Gợi ý:** `HintFinder` ưu tiên đàn lấp đầy được xô ngay, rồi đàn mở khoá nhiều cá nhất. Không có Monte Carlo như bản web (đổi lại không cần bộ mô phỏng C# riêng). Cần gợi ý mạnh hơn → điểm mở rộng: thêm bộ mô phỏng sau.
+- **Thua:** sau mỗi nước, `HintFinder.HasMove()` sai và không có animation nào đang chạy → `LevelLost`.
+
+**Kênh sự kiện** (`Config/Events/`): `LevelStarted`, `FishTaken`, `BucketArrived`, `BucketFilled`, `ObstacleHit`, `ObstacleBroken`, `CurrentChanged`, `Combo`, `LevelWon`, `LevelLost`. Thêm hiệu ứng = thêm listener trên prefab, không sửa code.
+
+---
+
+## 8. Dữ liệu
+
+| Asset | Nội dung |
+|---|---|
+| `FishColors/FC_R.asset` … | mã, tên, màu (bảng GAME_DESIGN mục 4), material |
+| `GameConfig` | thời gian bơi/bay/xô đầy, đường cong bay, số hoàn tác 5, gợi ý 3, ngưỡng sao, độ cao cá 0.25 |
+| `LevelCatalog` | danh sách prefab màn theo thứ tự |
+| `SaveData` | màn đã mở, sao, hướng dẫn đã xem → JSON trong `PlayerPrefs` |
+
+---
+
+## 9. Model & hình
+
+| Asset | Nguồn | Ghi chú | Tam giác |
+|---|---|---|---|
+| SK_Fish | Tự dựng | 3 bone, `Fish_Idle/Swim/Fly`, mặt nạ màu | ≤ 600 |
+| SM_FishMini | Tự dựng | cá trong xô, hạt khi thắng | ≤ 200 |
+| SM_Bucket, SM_Basket | Tự dựng | | ≤ 800 |
+| SM_Crate_*, SM_Stone_*, SM_IceCell | Tự dựng | mỗi kích thước một mesh | ≤ 300 |
+| SM_GridFrame_*, SM_Bobber, SM_Rainbow | Tự dựng | | ≤ 500 |
+| SM_Boat | Meshy web | dọn trong Blender | ≤ 5 000 |
+| SK_Gull | Meshy web | rig trong Blender, `Gull_Flap/Glide` | ≤ 400 |
+
+- Tự dựng qua Blender MCP; Meshy: người dùng tạo trên web, tải GLB vào `Blender/_Imports/<Tên>/`, Claude dọn và bake màu. Chi tiết: `Blender/CLAUDE.md`.
+- Xuất bằng Collection Exporters → `Art/Models/`; Preset Manager áp import settings.
+- Shader Graph: `SG_Water`, `SG_Seabed`, `SG_Fish`, `SG_Ice`, `SG_Flag`, `SG_Ripple`, `SG_Rainbow`. VFX (Particle System): Splash, Dive, Jet, Trail, Stars, Confetti, IceBreak, CrateBreak, WinFish.
+- Tổng < 100k tam giác, < 100 draw call.
+
+---
+
+## 10. Kiểm thử
+
+- **PlayMode test `LevelPlaythroughTests`:** với mỗi màn trong `LevelCatalog`, bật chế độ tức thì (bỏ animation), cho bot tham lam chơi qua chính API `LevelSession`; phải thắng. Ghi tỉ lệ thắng bot ngẫu nhiên để so độ khó giữa các màn (số liệu khác bản web).
+- Sau mỗi thay đổi: `read_console`; thay đổi hình: `manage_camera(action="screenshot")`. Test: `run_tests` → `get_test_job`.
+- Thiết bị thật: Profiler, 60 fps máy tầm trung.
+
+---
+
+## 11. Mở rộng
+
+| Muốn | Làm | Code |
+|---|---|---|
+| Màn mới | Variant `LV_Base` → đặt cá/vật cản/giỏ → điền field → thêm vào `LevelCatalog` → PlayMode test | Không |
+| Màu cá mới | `FishColor` + Material Variant + variant `PF_Fish_<Mã>` | Không |
+| Vật cản cùng loại, khác cỡ/số | Variant của `PF_Crate`/`PF_Stone`/`PF_Ice` | Không |
+| **Loại cá mới** (vàng, vỏ cứng, cá lớn 2×2…) | Class con của `Fish` (+ `FishView` con nếu cần hình riêng) → prefab gốc mới chứa nested `PF_FishVisual` → variant màu | 1–2 class nhỏ |
+| **Vật cản mới** (khoá–chìa, ô ẩn, xích…) | Class con của `Obstacle` (override `BlocksCell`/`LocksFish`/`OnBucketFilled`) (+ `ObstacleView` con nếu cần) → prefab gốc mới → variant cỡ | 1–2 class nhỏ |
+| Xoáy nước, ô mục tiêu | Thả `PF_Whirlpool` / `PF_TargetCell` vào `Zones/`; màn ô mục tiêu thêm `FillTargets` | Không (đã có) |
+| Điều kiện thắng mới | Class con `WinCondition`, gắn lên màn | 1 class nhỏ |
+| Booster | Class con `Booster` (là `PlayerAction`) + prefab nút | 1 class nhỏ |
+| Bánh lái | Nút UI → `Current.RotateClockwise()` + giới hạn lần trên `Current` | Rất ít |
+| Hiệu ứng / âm thanh | `GameEventListener` trên prefab | Không |
+| Thủy cung, xu | Panel UI prefab mới đọc `SaveData` | Ít |
+
+Mỗi loại mới: cập nhật cây 6.1, bảng 5.2, GAME_DESIGN (luật), thêm vào một màn thử và PlayMode test.
+
+---
+
+## 12. Đặt tên
+
+`SM_/SK_` mesh · `M_` material · `SG_` shader · `T_` texture · `PIC_` tranh · `AC_/A_` animator/clip · `PF_` prefab · `VFX_` hạt · `LV_` màn · `FC_` màu cá · `EV_` sự kiện · `TL_` timeline · `SFX_` âm thanh. Code: namespace `SunnyFishing`, PascalCase, field `_camelCase`.
+
+---
+
+## 13. Lộ trình
+
+Chi tiết từng giai đoạn, việc cần làm, tiêu chí xong và điểm duyệt: [`ROADMAP.md`](ROADMAP.md).

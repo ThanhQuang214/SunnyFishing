@@ -1,0 +1,37 @@
+# Quy tắc Art trong Unity
+
+## Màu (đã chốt — GAME_DESIGN mục 4)
+
+- Tươi, sáng, rõ nét; nước xanh da trời; không tối, nhợt, nâu, "bẩn". Màu cá tách bạch.
+- Màu cá lấy từ `FishColor`; không gõ hex trong shader/material khác.
+- Không tone mapping, bloom, rim light, clearcoat. Shader cá/nước: Unlit + ánh sáng giả trong Shader Graph.
+
+## Model
+
+- FBX trong `Models/` là sản phẩm xuất từ `Blender/`; sửa ở Blender rồi xuất lại. Import settings do **Preset Manager** áp theo thư mục.
+- Không import material/camera/light từ FBX; material gán trong prefab.
+
+## Material & Shader
+
+- Chỉ **Shader Graph** (`SG_*`). Thuộc tính `_PascalCase`.
+- Cá: `M_Fish` gốc → **Material Variant** `M_Fish_<Mã>` mỗi màu. Sửa chung ở gốc.
+- Giá trị toàn cục (hướng hải lưu) đặt bằng `Shader.SetGlobal*` chỉ trong `Current`.
+- Không tạo material bằng code lúc chạy (giữ SRP Batcher). Vật ít (xô) mới dùng `MaterialPropertyBlock`.
+
+## Animation
+
+- Code điều khiển animation chỉ nằm trong file **View** (`FishView`, `BucketView`…), không trong Mechanic.
+
+- Sinh vật (cá, hải âu): Action Blender → clip trong FBX. Đồ vật (tàu lắc, phao, xô nhún, huy hiệu nảy, "Đầy!"): clip tạo trong Unity, `Animations/A_*`.
+- Animator ít tham số: `Energy` (float) + trigger động từ (`Fly`, `Arrive`, `Receive`, `Full`, `Hit`, `Break`, `Hint`, `Show`, `Hide`). Thêm tham số → ghi vào ARCHITECTURE mục 5.2.
+- Clip được phép bật/tắt GameObject con và đổi thuộc tính material — dùng thay code.
+- Chuỗi thắng: `Timeline/TL_Win`; mốc hiện bảng thắng là Signal.
+
+## VFX
+
+- **Particle System** (không VFX Graph). Prefab `VFX_*`, Play On Awake tắt; gọi `Play()` từ UnityEvent.
+- ≤ ~200 hạt mỗi hiệu ứng; atlas nhỏ chung (sao 4 cánh, giọt nước, gợn). Vệt bay cá: giọt màu biển + sao nhỏ.
+
+## Hiệu năng
+
+< 100k tam giác, < 100 draw call, texture ≤ 512, nén ASTC. Kiểm bằng Frame Debugger khi thêm shader/material.

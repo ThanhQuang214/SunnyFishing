@@ -1,0 +1,159 @@
+# Sunny Fishing — Lộ trình
+
+Làm **lần lượt từng giai đoạn**. Claude đánh dấu `[x]` khi xong một việc, ghi ngày vào dòng "Trạng thái" của giai đoạn, và dừng ở các điểm 👀 để người dùng duyệt.
+Thiết kế: [`GAME_DESIGN.md`](GAME_DESIGN.md) · Kỹ thuật: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+**Cuối mỗi giai đoạn:** Console sạch → không file script nào > 300 dòng → `/graphify . --update` → tóm tắt việc đã làm cho người dùng → đề xuất commit.
+
+| # | Giai đoạn | Kết quả |
+|---|---|---|
+| 1 | Khung | Project có thư mục, dữ liệu, scene rỗng |
+| 2 | Greybox | Chơi hết 12 màn bằng hình tạm |
+| 3 | Model | Mesh thật thay hình tạm |
+| 4 | Hình & phản hồi | Đúng định hướng hình ảnh, có hiệu ứng |
+| 5 | UI | Vòng chơi đầy đủ từ menu |
+| 6 | Game feel & thiết bị | Mượt, "đã tay" trên điện thoại |
+| 7 | Mở rộng | Cơ chế mới, meta |
+
+---
+
+## 1. Khung
+
+Trạng thái: chưa bắt đầu
+
+- [ ] Bật nhóm công cụ MCP for Unity theo `CLAUDE.md` (không bật `asset_gen`)
+- [ ] Thư mục theo ARCHITECTURE mục 3; assembly `SunnyFishing` và `SunnyFishing.Tests` (PlayMode)
+- [ ] Layer `Fish`, `Bucket`
+- [ ] Preset import: FBX cho `Art/Models/`, Sprite (Point, không nén) cho `Levels/Pictures/`; gắn vào Preset Manager
+- [ ] `GameEvent`, `GameEventListener`; tạo các asset `EV_*` ở ARCHITECTURE mục 7
+- [ ] `FishColor` + 10 asset `FC_*` (bảng màu GAME_DESIGN mục 4); `GameConfig`; `LevelCatalog` rỗng
+- [ ] `M_Fish` tạm + 10 Material Variant `M_Fish_<Mã>`
+- [ ] `Main.unity` với cây GameObject ARCHITECTURE mục 4 (rỗng); camera ortho nghiêng 47°; prefab `PF_Systems`, `PF_UI` rỗng
+
+**Xong khi:** Play không lỗi, Console sạch, ảnh chụp Hierarchy khớp mục 4.
+
+> Câu lệnh: *Làm giai đoạn 1 trong `Docs/ROADMAP.md` qua Unity MCP. Mỗi việc xong thì đánh dấu.*
+
+---
+
+## 2. Greybox
+
+Trạng thái: chưa bắt đầu
+
+### 2A. Prefab tạm (ProBuilder)
+- [ ] `PF_FishVisual` (nested, khối tạm) → `PF_Fish` (collider, `Fish`) + 10 variant màu
+- [ ] `PF_Bucket` → `PF_Basket` → `PF_BasketSea`
+- [ ] `PF_Boat` (3 `Slot_*`) → `PF_Boat_Small` (2 `Slot_*`)
+- [ ] `PF_Crate` → variant các cỡ dùng trong 12 màn; `PF_Stone` → `_1x2`, `_1x3`; `PF_Ice`
+- [ ] `LV_Base` (cấu trúc ARCHITECTURE mục 5.1) + một màn thử trong `Scenes/Sandbox/`
+
+### 2B. Gameplay (theo thứ tự, mỗi bước thử ngay trên màn thử)
+- [ ] `BoardItem` (lớp cha) → `Fish`; `Board` (tra ô, `CanExit`, `GetSchool`); `Current` (`DirAt`); `ItemView` + `FishView` tối giản (đặt vị trí ngay, chưa animation)
+- [ ] `Boat`, `Bucket`, `BucketSpawner` (luật sinh xô GAME_DESIGN mục 2; tham khảo `genBox`, `refill` trong `engine.js`)
+- [ ] `PlayerAction` → `TakeSchoolAction`; `TapInput`, `LevelSession`: chạm → cá lên xô → xô đầy → xô mới
+- [ ] `Obstacle` (lớp cha) → `Crate`, `Stone`, `Ice`; `Board` gọi `OnBucketFilled` khi xô đầy
+- [ ] `Basket` + `PourBasketAction`: đổ vào xô, thả ra biển, giỏ `seaOnly`
+- [ ] Xoay hướng sau N lượt + lưới an toàn (GAME_DESIGN mục 2, luật 8)
+- [ ] Hoàn tác (`Save`/`Load`); `HintFinder` (duyệt `PlayerAction`); `ClearAllFish`; thua khi hết nước; tính sao
+
+👀 Người dùng chơi thử màn thử: đúng luật chưa?
+
+**Kiểm tra kế thừa:** thử thêm một loại giả (ví dụ class con `Fish` không lấy được 1 lượt) mà không sửa `Board` — làm được là kiến trúc đạt, xong thì xoá.
+
+### 2C. 12 màn + test
+- [ ] Dựng `LV_01`→`LV_12` từ `Docs/Reference/levels.js`; thêm vào `LevelCatalog`
+- [ ] Chế độ tức thì (bỏ animation) cho test
+- [ ] `LevelPlaythroughTests`: bot tham lam thắng mọi màn; ghi tỉ lệ thắng bot ngẫu nhiên vào GAME_DESIGN mục 3
+
+**Xong khi:** chơi hết 12 màn bằng hình tạm; test xanh; mọi file ≤ 300 dòng, Mechanic không chứa code hình.
+
+👀 Người dùng chơi màn 1, 4, 5, 7, 8 (mỗi màn giới thiệu một cơ chế).
+
+> Câu lệnh: *Làm giai đoạn 2A, rồi 2B từng bước; dừng ở mỗi 👀.*
+
+---
+
+## 3. Model
+
+Trạng thái: chưa bắt đầu
+
+Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/_Previews/` → 👀 duyệt → xuất → thay `Visual` trong prefab (không đổi cấu trúc prefab).
+
+- [ ] Kiểm tra hướng xuất lần đầu bằng khối có mũi tên (+Z, scale 1)
+- [ ] `SK_Fish` + 3 Action (duyệt kỹ nhất: dáng, mặt nạ màu)
+- [ ] `SM_Bucket`, `SM_Basket`, `SM_FishMini`
+- [ ] `SM_Crate_*`, `SM_Stone_*`, `SM_IceCell`
+- [ ] `SM_GridFrame_*`, `SM_Bobber`, `SM_Rainbow`
+- [ ] `SM_Boat` — người dùng tạo trên Meshy web, đặt GLB vào `Blender/_Imports/Boat/`
+- [ ] `SK_Gull` — Meshy web + rig trong Blender
+
+**Xong khi:** không còn khối ProBuilder trong prefab; tổng < 100k tam giác.
+
+> Câu lệnh: *Làm giai đoạn 3, bắt đầu với `SK_Fish`; gửi ảnh render cho mình duyệt trước khi xuất.*
+
+---
+
+## 4. Hình & phản hồi
+
+Trạng thái: chưa bắt đầu
+
+- [ ] Shader Graph: `SG_Fish` (mặt nạ màu), `SG_Water`, `SG_Seabed`, `SG_Ice`, `SG_Flag`, `SG_Ripple`, `SG_Rainbow`
+- [ ] Animator: `AC_Fish`, `AC_Bucket`, `AC_Obstacle`; clip Unity cho tàu lắc, phao, xô nhún, huy hiệu, "Đầy!"
+- [ ] `FishView.FlyTo` hoàn chỉnh: bơi 1 ô → lặn → bật lên → bay vòng vào xô; `BucketView`, `ObstacleView`, `CurrentView`
+- [ ] VFX: Splash, Dive, Jet, Trail, Stars, IceBreak, CrateBreak, Confetti, WinFish
+- [ ] Nối `GameEventListener` trên prefab (âm thanh tạm, hạt, animation, rung camera)
+- [ ] Hải âu + Spline Animate; dải mũi tên hải lưu; vệt gió
+- [ ] Cinemachine + Target Group vừa mọi cỡ lưới; `TL_Win` (cầu vồng sau tàu, cá nhảy, Signal → thắng)
+
+**Xong khi:** ảnh Game view khớp GAME_DESIGN mục 4.
+
+👀 Người dùng duyệt màu và cảm giác qua ảnh chụp màn 1, 8, 12.
+
+---
+
+## 5. UI
+
+Trạng thái: chưa bắt đầu
+
+- [ ] `Hud`: menu, tên màn, cá còn lại, banner hải lưu + đếm lượt, Hoàn tác / Gợi ý / Chơi lại
+- [ ] `LevelSelect`: `LevelButton` theo `LevelCatalog`, ảnh `PIC_*`, sao, khoá
+- [ ] `Win` (ruy-băng, sao bật lần lượt, ảnh tranh, thống kê), `Lose`, `Tutorial` (theo `LevelInfo`)
+- [ ] `SaveData`: mở khoá, sao, hướng dẫn đã xem
+- [ ] `SafeArea`, font Nunito đủ dấu, Animator Show/Hide cho panel
+
+**Xong khi:** menu → chơi → thắng → màn sau; tắt mở lại vẫn giữ tiến độ.
+
+👀 Người dùng duyệt bố cục trên Game view 1080×1920 và một máy tai thỏ.
+
+---
+
+## 6. Game feel & thiết bị
+
+Trạng thái: chưa bắt đầu
+
+- [ ] Chạm liên tục khi cá đang bay; rút ngắn đường bay
+- [ ] Combo xô đầy liên tiếp: `EV_Combo`, tiếng cao dần, hiệu ứng mạnh dần
+- [ ] Âm thanh thật cho mọi sự kiện (`RandomSound`), Audio Mixer
+- [ ] Rung khi xô đầy / vật cản vỡ
+- [ ] Build Android development; Profiler; đạt 60 fps máy tầm trung
+- [ ] Chỉnh cỡ cá ở lưới 15 cột, độ rõ hướng hải lưu, độ đậm màu trên máy thật
+
+**Xong khi:** 60 fps trên máy thật.
+
+👀 Người dùng chơi trên điện thoại.
+
+---
+
+## 7. Mở rộng
+
+Trạng thái: chưa bắt đầu · Thứ tự theo GAME_DESIGN mục 5 · Cách làm: ARCHITECTURE mục 11
+
+- [ ] A. Bánh lái (người chơi xoay hướng, giới hạn lần)
+- [ ] A. Xoáy nước cục bộ (`PF_Whirlpool`)
+- [ ] B. Màn ô mục tiêu đổ đúng màu (`PF_TargetCell` + `FillTargets`)
+- [ ] Cân bằng lại màn 4, 6, 11
+- [ ] D. Booster: lưới quăng, mồi câu, thêm cần câu
+- [ ] D. Thủy cung sưu tầm tranh, xu
+- [ ] D. Ô ẩn, khoá–chìa
+
+Mỗi mục: 👀 người dùng chốt thiết kế (cập nhật GAME_DESIGN) trước khi làm.
