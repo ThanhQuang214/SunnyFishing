@@ -14,10 +14,10 @@ Danh sách prefab: ARCHITECTURE mục 5.
 
 ## Sửa qua Unity MCP
 
-- Công cụ: sinh instance `manage_gameobject(create, prefab_path)`; component `manage_components`; asset prefab `manage_prefabs`; lặp nhiều → `batch_execute` (≤ 25 lệnh/lô); tạo variant hoặc nối UnityEvent mà công cụ chưa hỗ trợ → `execute_code` (chạy một lần, không lưu code).
+- Công cụ (`rql-mutate`): sinh instance `editor | call InstantiatePrefab(path, {...})`; component `call AddComponent("Type")` rồi `set`; sửa asset prefab `editor | call OpenPrefab(path)` → `prefab | recurse children | ...` → `ClosePrefab()`; lưu thành prefab `call SaveAsPrefab(path)` (trên instance = Prefab Variant); lặp nhiều → một lệnh với `range(...)` hoặc danh sách literal. Nối UnityEvent mà RQL chưa làm được → `script-execute` (chạy một lần, không lưu code).
 - Sửa asset prefab (prefab mode), không sửa instance trong scene rồi quên Apply.
 - Override trên instance chỉ khi có chủ đích (ví dụ vị trí cá trong prefab màn); không override field logic ở instance.
-- Sau khi sửa: `manage_camera(action="screenshot", include_image=True)` kiểm tra, `read_console`.
+- Sau khi sửa: `screenshot-isolated` / `screenshot-game-view` kiểm tra, `rql-query` `console | where logType == "Error"`.
 - Đổi cấu trúc con của prefab gốc → kiểm tra mọi variant còn đúng.
 
 ## UI (uGUI)

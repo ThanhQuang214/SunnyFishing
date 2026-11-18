@@ -1,0 +1,65 @@
+using UnityEngine;
+
+namespace SunnyFishing
+{
+    /// <summary>Số liệu chung của game: thời gian animation, trợ giúp, ngưỡng sao, kích thước.</summary>
+    [CreateAssetMenu(menuName = "SunnyFishing/Game Config", fileName = "GameConfig")]
+    public class GameConfig : ScriptableObject
+    {
+        [Header("Thời gian (giây)")]
+        [Tooltip("Cá bơi 1 ô trước khi lặn.")]
+        [SerializeField, Min(0f)] private float _swimTime = 0.15f;
+
+        [Tooltip("Cá lặn nhẹ rồi bật lên.")]
+        [SerializeField, Min(0f)] private float _diveTime = 0.12f;
+
+        [Tooltip("Cá bay vòng từ mặt biển lên xô.")]
+        [SerializeField, Min(0f)] private float _flyTime = 0.45f;
+
+        [Tooltip("Xô đầy: nảy, toả sao, bay đi.")]
+        [SerializeField, Min(0f)] private float _bucketFullTime = 0.5f;
+
+        [Tooltip("Từ lúc thắng tới khi hiện bảng thắng.")]
+        [SerializeField, Min(0f)] private float _winDelay = 3.8f;
+
+        [Header("Đường bay")]
+        [Tooltip("Độ cao theo tiến độ bay (0→1).")]
+        [SerializeField] private AnimationCurve _flyHeight = new AnimationCurve(
+            new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
+
+        [Tooltip("Tỉ lệ thu nhỏ theo tiến độ bay (0→1).")]
+        [SerializeField] private AnimationCurve _flyScale = AnimationCurve.Linear(0f, 1f, 1f, 0.5f);
+
+        [Tooltip("Độ cao đỉnh đường bay (m).")]
+        [SerializeField, Min(0f)] private float _flyPeak = 2f;
+
+        [Header("Trợ giúp mỗi màn")]
+        [SerializeField, Min(0)] private int _undoCount = 5;
+        [SerializeField, Min(0)] private int _hintCount = 3;
+
+        [Header("Sao (theo số lần hoàn tác đã dùng)")]
+        [Tooltip("Dùng ≤ số này → 3 sao.")]
+        [SerializeField, Min(0)] private int _threeStarMaxUndo = 1;
+
+        [Tooltip("Dùng ≤ số này → 2 sao; nhiều hơn → 1 sao.")]
+        [SerializeField, Min(0)] private int _twoStarMaxUndo = 3;
+
+        [Header("Kích thước")]
+        [Tooltip("Độ cao cá trên mặt nước (m).")]
+        [SerializeField] private float _fishHeight = 0.25f;
+
+        public float SwimTime => _swimTime;
+        public float DiveTime => _diveTime;
+        public float FlyTime => _flyTime;
+        public float BucketFullTime => _bucketFullTime;
+        public float WinDelay => _winDelay;
+        public AnimationCurve FlyHeight => _flyHeight;
+        public AnimationCurve FlyScale => _flyScale;
+        public float FlyPeak => _flyPeak;
+        public int UndoCount => _undoCount;
+        public int HintCount => _hintCount;
+        public int ThreeStarMaxUndo => _threeStarMaxUndo;
+        public int TwoStarMaxUndo => _twoStarMaxUndo;
+        public float FishHeight => _fishHeight;
+    }
+}

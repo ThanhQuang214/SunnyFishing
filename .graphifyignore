@@ -49,3 +49,12 @@ Blender/_Imports/
 *.glb
 *.gltf
 *.bin
+
+# Bên thứ ba và file do plugin MCP sinh (không phải code dự án)
+.claude/
+.mcp.json
+Assets/Plugins/
+
+# Tài liệu đổi liên tục hoặc trùng nội dung: không đưa vào đồ thị (đọc trực tiếp khi cần)
+Docs/ROADMAP.md
+README.md
