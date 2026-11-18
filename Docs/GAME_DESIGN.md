@@ -102,8 +102,8 @@ Nước: gradient `#42aefb → #92dff5`.
 | **Cá** | Thân bầu dục thon (0.84 × 0.44 × 0.56 ô), cuống đuôi thon, đuôi chẻ chúc xuống, vây lưng + vây ngực, có mắt. Bụng sáng nhẹ, lưng đậm nhẹ cùng tông, vảy vòng cung, vây sáng hơn. Giữ ~85% màu gốc, nổi trên mặt nước (cao 0.25 ô). |
 | **Cá thoát được** | Bơi tại chỗ, vẫy nhanh, nghiêng mình, có gợn tròn dưới thân. Cá bị chặn: động nhẹ, giữ nguyên màu. |
 | **Cá bay vào xô** | Bơi 1 ô → lặn nhẹ (gợn 2 vòng + bắn nước) → bật lên (tia nước theo hướng bay) → bay vòng lên tàu, nhỏ dần. Vệt bay: giọt nước màu biển nhạt dần + sao 4 cánh nhỏ. |
-| **Xô** | Thành bạc kim loại, lòng xô màu cá, nước xanh có gợn, cá nhỏ bơi vòng. Huy hiệu = **số cá còn cần** (nảy khi đổi, nhịp khi ≤ 2, ✓ khi đầy). Nhận cá: rung/nhún + toé nước. Đầy: nảy, toả sao, chữ "Đầy!", bay lên biến mất. |
-| **Giỏ cá** | Như xô, có số cá bên trong; giỏ `sea` có biểu tượng sóng. |
+| **Xô** | Thành bạc kim loại, **dải băng màu cá** quấn quanh thân (màu của xô); bên trong là **nước xanh biển** có gợn (không mang màu cá), cá nhỏ màu cá bơi vòng. Huy hiệu = **số cá còn cần** (nảy khi đổi, nhịp khi ≤ 2, ✓ khi đầy). Nhận cá: rung/nhún + toé nước. Đầy: nảy, toả sao, chữ "Đầy!", bay lên biến mất. |
+| **Giỏ cá** | Như xô (dải băng màu cá quanh giỏ đan, nước xanh bên trong), có số cá bên trong; giỏ `sea` có biểu tượng sóng dưới dải băng. |
 | **Thùng gỗ** | Gỗ có đai, số đếm. |
 | **Đá** | Xám có rêu. |
 | **Băng** | Xanh `#86cfff`, độ đục 0.8, vết nứt, viền trắng, vệt loá, sao lấp lánh; cá bên trong ngả xanh ~30%. |

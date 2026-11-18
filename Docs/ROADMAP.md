@@ -78,15 +78,15 @@ Ghi chú: class khung (`BoardItem`, `Fish`, `Obstacle`→`Crate`/`Stone`/`Ice`, 
 
 ## 3. Model
 
-Trạng thái: chưa bắt đầu
+Trạng thái: đang làm 2026-11-18 (file nguồn cá: `Blender/Fish.blend`)
 
 Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/_Previews/` → 👀 duyệt → xuất → thay `Visual` trong prefab (không đổi cấu trúc prefab).
 
-- [ ] Kiểm tra hướng xuất lần đầu bằng khối có mũi tên (+Z, scale 1)
-- [ ] `SK_Fish` + 3 Action (duyệt kỹ nhất: dáng, mặt nạ màu)
-- [ ] `SM_Bucket`, `SM_Basket`, `SM_FishMini`
+- [x] Kiểm tra hướng xuất lần đầu bằng khối có mũi tên (+Z, scale 1) — đạt sau khi tắt `bakeAxisConversion` trong `PR_Model_Models`; ghi ở `Blender/CLAUDE.md`
+- [x] `SK_Fish` + 3 Action (duyệt kỹ nhất: dáng, mặt nạ màu) — 404 tam giác, đuôi ngang (người dùng chọn phương án B), clip `Fish_Idle/Swim/Fly` loop; đã thay vào `PF_FishVisual`. Ảnh: `Blender/_Previews/SK_Fish_*.png`
+- [x] `SM_Bucket`, `SM_Basket`, `SM_FishMini` — xô 744, giỏ 764 (+ huy hiệu sóng 94), cá mini 130 tam giác; nước xanh bên trong + dải băng màu cá (`Visual/Band`) theo góp ý người dùng; thay mesh trong `PF_Bucket`, `PF_Basket`, `PF_BasketSea`; `SM_FishMini` chờ giai đoạn 4 (cá bơi trong xô, hạt thắng). Nguồn: `Blender/Props.blend`, `Blender/Fish.blend`
 - [ ] `SM_Crate_*`, `SM_Stone_*`, `SM_IceCell`
-- [ ] `SM_GridFrame_*`, `SM_Bobber`, `SM_Rainbow`
+- [ ] `SM_GridFrame_Rail` + `SM_GridFrame_Corner` (mảnh ghép, mọi cỡ lưới), `SM_Bobber`, `SM_Rainbow`
 - [ ] `SM_Boat` — người dùng tạo trên Meshy web, đặt GLB vào `Blender/_Imports/Boat/`
 - [ ] `SK_Gull` — Meshy web + rig trong Blender
 
@@ -100,7 +100,7 @@ Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/
 
 Trạng thái: chưa bắt đầu
 
-- [ ] Shader Graph: `SG_Fish` (mặt nạ màu), `SG_Water`, `SG_Seabed`, `SG_Ice`, `SG_Flag`, `SG_Ripple`, `SG_Rainbow`
+- [ ] Shader Graph: `SG_Fish` (mặt nạ màu — **bản 1 xong sớm 2026-11-18** ở giai đoạn 3: vây/mắt/con ngươi + ánh sáng giả; còn bụng sáng, lưng đậm, vảy), `SG_Water`, `SG_Seabed`, `SG_Ice`, `SG_Flag`, `SG_Ripple`, `SG_Rainbow`
 - [ ] Animator: `AC_Fish`, `AC_Bucket`, `AC_Obstacle`; clip Unity cho tàu lắc, phao, xô nhún, huy hiệu, "Đầy!"
 - [ ] `FishView.FlyTo` hoàn chỉnh: bơi 1 ô → lặn → bật lên → bay vòng vào xô; `BucketView`, `ObstacleView`, `CurrentView`
 - [ ] VFX: Splash, Dive, Jet, Trail, Stars, IceBreak, CrateBreak, Confetti, WinFish

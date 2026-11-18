@@ -7,6 +7,7 @@ File nguồn model. Unity chỉ thấy FBX xuất ra `Assets/_Game/Art/Models/`.
 - Blender 5.1+ (Blender MCP chính thức yêu cầu 5.1+). Đơn vị Metric, Unit Scale 1.0. **1 m = 1 ô lưới.**
 - Kích thước tham chiếu: cá 0.84 × 0.44 × 0.56 (dài × cao × rộng), đặt gốc ở tâm thân. Xô, vật cản, khung đặt gốc ở **tâm đáy**.
 - Hướng: mặt trước của vật nhìn về **−Y** (Front View, Numpad 1) → vào Unity nhìn về +Z. Cá: đầu hướng −Y.
+- **Camera game nhìn về +Z nên thấy mặt −Z của vật = phía +Y trong Blender.** Chi tiết cần quay về người chơi (huy hiệu, nhãn) đặt ở +Y; chi tiết không được che (quai xô) đặt ở −Y. Ảnh duyệt góc game: camera ở phía +Y, nghiêng 47°, nhìn về −Y.
 - Apply toàn bộ Rotation & Scale trước khi xuất (Ctrl+A).
 - Low-poly, shading mượt bằng Shade Auto Smooth; bo cạnh bằng Bevel modifier (apply khi xuất). Không subdivision nặng.
 
@@ -25,7 +26,9 @@ File nguồn model. Unity chỉ thấy FBX xuất ra `Assets/_Game/Art/Models/`.
 
 - Mỗi asset một Collection, tên = tên asset Unity (`SK_Fish`, `SM_Crate_2x2`). Mỗi asset một đối tượng gốc tên giống Collection.
 - Mỗi Collection có **Collection Exporter → FBX**, đường dẫn `//../Assets/_Game/Art/Models/<Nhóm>/<Tên>.fbx`.
-- Cài đặt FBX: Selected Objects off (exporter tự lấy Collection), Apply Scalings = FBX All, Forward = −Z, Up = Y, **Apply Transform** bật, Mesh + Armature, Add Leaf Bones tắt, Bake Animation bật, All Actions bật.
+- Cài đặt FBX: Selected Objects off (exporter tự lấy Collection), Apply Scalings = FBX All, Forward = −Z, Up = Y, **Apply Transform** bật, Mesh + Armature, Add Leaf Bones tắt, Bake Animation bật, All Actions bật, NLA Strips tắt (tránh clip trùng).
+- Thêm exporter bằng code: `bpy.ops.collection.exporter_add(name="IO_FH_fbx")` trong `context.temp_override(collection=...)`. Cảnh báo `does not support blend relative "//"` khi gán `filepath` là vô hại — Collection Exporter vẫn giải đường dẫn tương đối đúng.
+- **Đã kiểm (2026-11-18, Blender 5.2.3):** với cài đặt trên, preset Unity `PR_Model_Models` phải **tắt `bakeAxisConversion`** (Blender đã đổi trục trong dữ liệu; bật thêm ở Unity sẽ lật thành −Z). Kết quả: mặt −Y trong Blender → +Z trong Unity, rotation (0,0,0), scale (1,1,1).
 - Xuất bằng `File → Export All Collections`. Không dùng script Python để xuất.
 - Không để camera, light, object nháp trong Collection xuất. Đồ nháp để trong Collection `_WIP` (không có exporter).
 

@@ -14,7 +14,7 @@
 ## Material & Shader
 
 - Chỉ **Shader Graph** (`SG_*`). Thuộc tính `_PascalCase`.
-- Cá: `M_Fish` gốc → **Material Variant** `M_Fish_<Mã>` mỗi màu. Sửa chung ở gốc.
+- Cá: `M_Fish` gốc (`SG_Fish`) → **Material Variant** `M_Fish_<Mã>` mỗi màu (chỉ override `_BaseColor`). Sửa chung ở gốc. Variant lưu shader riêng: đổi shader của `M_Fish` thì gán lại shader cho cả 10 variant.
 - Giá trị toàn cục (hướng hải lưu) đặt bằng `Shader.SetGlobal*` chỉ trong `Current`.
 - Không tạo material bằng code lúc chạy (giữ SRP Batcher). Vật ít (xô) mới dùng `MaterialPropertyBlock`.
 

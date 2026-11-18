@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Hình của xô/giỏ: lòng xô màu cá, huy hiệu số cá còn cần (giỏ: số cá bên trong).
+    /// <summary>Hình của xô/giỏ: dải băng (Visual/Band) mang màu cá, nước bên trong luôn xanh biển;
+    /// huy hiệu số cá còn cần (giỏ: số cá bên trong).
     /// Giai đoạn 2B: chưa có animation nhún/đầy (giai đoạn 4).</summary>
     [RequireComponent(typeof(Bucket))]
     public class BucketView : ItemView
@@ -13,7 +14,7 @@ namespace SunnyFishing
         [Tooltip("Huy hiệu số.")]
         [SerializeField] private TMP_Text _label;
 
-        [Tooltip("Phần mang màu cá (lòng xô).")]
+        [Tooltip("Phần mang màu cá (dải băng Visual/Band quanh thân).")]
         [SerializeField] private Renderer[] _colorRenderers = new Renderer[0];
 
         private Bucket _bucket;
