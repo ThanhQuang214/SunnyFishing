@@ -811,7 +811,25 @@ PlayerSettings:
   webGLMemoryGeometricGrowthStep: 0.2
   webGLMemoryGeometricGrowthCap: 96
   webGLPowerPreference: 2
-  scriptingDefineSymbols: {}
+  scriptingDefineSymbols:
+    Android: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    EmbeddedLinux: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    GameCoreScarlett: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    GameCoreXboxOne: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    LinuxHeadlessSimulation: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    Nintendo Switch: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    PS4: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    PS5: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    QNX: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    Server: UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    Stadia: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    Standalone: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    VisionOS: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    WebGL: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    Windows Store Apps: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    XboxOne: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    iPhone: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
+    tvOS: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_41
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend: {}
@@ -918,7 +936,7 @@ PlayerSettings:
   hmiLogStartupTiming: 0
   hmiCpuConfiguration: 
   apiCompatibilityLevel: 6
-  activeInputHandler: 0
+  activeInputHandler: 2
   windowsGamepadBackendHint: 0
   cloudProjectId: 
   framebufferDepthMemorylessMode: 0
