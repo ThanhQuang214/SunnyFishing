@@ -32,7 +32,7 @@ Game giải đố casual màn hình dọc: mỗi màn là một tranh pixel làm
 3. **Mã tham chiếu:** đặt `engine.js`, `levels.js` vào `Docs/Reference/` (xem README trong đó).
 4. **Git:** `git lfs install` (một lần) → `git add -A` → `git commit -m "Tài liệu Sunny Fishing"`.
 5. **graphify:** trong Claude Code tại gốc project chạy `/graphify .`; nếu chưa làm thì chạy `graphify claude install` ở terminal (giữ một mục graphify trong `CLAUDE.md`).
-6. **Mở Unity + Blender**, mở Claude Code tại gốc project, gõ `/mcp` kiểm tra `ai-game-developer` (Unity) và Blender MCP đều connected.
+6. **Mở Unity + Blender**, mở Claude Code tại gốc project, gõ `/mcp` kiểm tra `ai-game-developer` (Unity) và Blender MCP đều connected. `.mcp.json` không nằm trong git (URL riêng từng máy): máy mới thì cấu hình lại trong Unity *Window > AI Game Dev* (skill `unity-initial-setup`).
 7. **Bắt đầu** bằng câu lệnh dưới.
 
 ## Bắt đầu

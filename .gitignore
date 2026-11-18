@@ -36,3 +36,6 @@ graphify-out/
 
 # Claude Code: cấu hình cá nhân
 .claude/settings.local.json
+
+# Unity MCP: URL server riêng từng máy, plugin tự sinh lại (skill unity-initial-setup)
+.mcp.json
