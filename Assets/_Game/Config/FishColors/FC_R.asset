@@ -16,3 +16,5 @@ MonoBehaviour:
   _displayName: "\u0110\u1ECF"
   _color: {r: 1, g: 0.2, b: 0.27450982, a: 1}
   _material: {fileID: 2100000, guid: 552d01eddb8f71d4c8d68fb0aa856b4c, type: 2}
+  _fishPrefab: {fileID: 7914322147116570640, guid: c876f1a432244cf4781388cb8f395832,
+    type: 3}

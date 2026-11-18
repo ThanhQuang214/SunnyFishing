@@ -10,7 +10,7 @@ Danh sách prefab: ARCHITECTURE mục 5.
 - Loại mới: tạo prefab gốc mới theo đúng con chuẩn trên, không làm variant của loại khác (variant không đổi được class).
 - Collider đặt đúng Layer (`Fish`, `Bucket`) để `TapInput` raycast; không dùng collider cho thứ không chạm được.
 - Phản hồi của prefab nối bằng `GameEventListener` / UnityEvent ngay trên prefab (ví dụ `PF_Bucket` nghe `Full` → `VFX/Stars.Play`, `Audio/Full.Play`).
-- Pivot: cá ở tâm thân; xô, vật cản, khung ở tâm đáy. 1 ô lưới = 1 m.
+- Pivot: cá ở tâm thân; xô, vật cản, khung ở tâm đáy. 1 ô lưới = 1 m. Vật nhiều ô: gốc ở tâm đáy ô gốc (x, z nhỏ nhất), `Cells` trải theo +x, +z.
 
 ## Sửa qua Unity MCP
 

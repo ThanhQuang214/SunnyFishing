@@ -16,3 +16,5 @@ MonoBehaviour:
   _displayName: "Ng\u1ECDc"
   _color: {r: 0, g: 0.8117647, b: 0.75686276, a: 1}
   _material: {fileID: 2100000, guid: c1feac4c1f5e96e4db8daf1d1fbf40c5, type: 2}
+  _fishPrefab: {fileID: 715581732118965722, guid: d1b073833be77ea44adc080b011f5419,
+    type: 3}

@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SunnyFishing
+{
+    /// <summary>Phiên chơi: sinh màn/tàu, nhận chạm, hoàn tác, gợi ý, sao, thắng/thua. Hàm public cho Button.</summary>
+    public class LevelSession : MonoBehaviour
+    {
+        [Header("Màn")]
+        [SerializeField] private LevelCatalog _catalog;
+        [Tooltip("Thử một màn lẻ (Sandbox). Có giá trị thì bỏ qua catalog lúc bắt đầu.")]
+        [SerializeField] private GameObject _startLevel;
+        [SerializeField] private Transform _levelRoot;
+        [SerializeField] private Transform _boatRoot;
+        [SerializeField] private GameConfig _config;
+        [Tooltip("Khoảng cách từ mép trên lưới tới tàu (m).")]
+        [SerializeField, Min(0f)] private float _boatGap = 1.5f;
+
+        [Header("Sự kiện toàn cục")]
+        [SerializeField] private GameEvent _levelStarted;
+        [SerializeField] private GameEvent _levelWon;
+        [SerializeField] private GameEvent _levelLost;
+
+        private readonly List<PlayerAction> _actions = new List<PlayerAction>();
+        private readonly UndoStack _undo = new UndoStack();
+        private LevelLoader _loader;
+        private LevelContext _ctx;
+        private HintFinder _hints;
+        private TurnResolver _turns;
+        private MoveSearch _search;
+        private GameObject _levelPrefab;
+        private Component _selected;
+        private int _index;
+        private int _undoLeft, _hintLeft, _undoUsed;
+
+        public LevelContext Context => _ctx;
+        public GameConfig Config => _config;
+        public int LevelCount => _catalog != null ? _catalog.Count : 0;
+        public HintFinder Hints => _hints;
+        public MoveSearch Search => _search;
+        public LevelStatus Status { get; private set; }
+        public int Moves { get; private set; }
+        public int UndoLeft => _undoLeft;
+        public int HintLeft => _hintLeft;
+        public Component Selected => _selected;
+
+        /// <summary>Cộng vào seed sinh xô ở lần sinh màn kế tiếp (bot test đảo seed).</summary>
+        public int SeedOffset { get; set; }
+
+        /// <summary>Trạng thái đổi sau mỗi nước / hoàn tác / sinh màn; UI và test nghe.</summary>
+        public event Action Changed;
+
+        /// <summary>Gợi ý một nước; View làm nổi bật mục tiêu.</summary>
+        public event Action<Move> Hinted;
+
+        public int Stars
+        {
+            get
+            {
+                if (_undoUsed <= _config.ThreeStarMaxUndo) return 3;
+                return _undoUsed <= _config.TwoStarMaxUndo ? 2 : 1;
+            }
+        }
+
+        private void Start()
+        {
+            if (_startLevel != null) Spawn(_startLevel);
+            else if (_catalog != null && _catalog.Count > 0) Load(0);
+        }
+
+        public void Load(int index)
+        {
+            _index = index;
+            Spawn(_catalog.Get(index));
+        }
+
+        [ContextMenu("Chơi lại")]
+        public void Restart() => Spawn(_levelPrefab);
+
+        [ContextMenu("Màn kế tiếp")]
+        public void Next()
+        {
+            if (_catalog != null && _index + 1 < _catalog.Count) Load(_index + 1);
+        }
+
+        [ContextMenu("Hoàn tác")]
+        public void Undo()
+        {
+            if (_undoLeft <= 0 || !_undo.CanUndo || Status == LevelStatus.Won) return;
+            _undo.Pop();
+            _ctx.Board.Refresh();
+            _undoLeft--;
+            _undoUsed++;
+            _selected = null;
+            Status = LevelStatus.Playing;
+            Changed?.Invoke();
+        }
+
+        [ContextMenu("Gợi ý")]
+        public void Hint()
+        {
+            if (_hintLeft <= 0 || Status != LevelStatus.Playing) return;
+            if (!_search.TryBest(out var move)) return;
+            _hintLeft--;
+            // Chưa có hình gợi ý (giai đoạn 4): ghi Console để thử luật.
+            Debug.Log($"Gợi ý: {move.Action.GetType().Name} → {move.Target.name}", move.Target);
+            Hinted?.Invoke(move);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Gọi từ TapInput; `hit` null = chạm vào chỗ trống (bỏ chọn).</summary>
+        public void OnTap(Component hit)
+        {
+            if (_ctx == null || Status != LevelStatus.Playing) return;
+            if (TryBuildMove(hit, out var move))
+            {
+                Perform(move);
+                return;
+            }
+            _selected = SelectFrom(hit);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Thực hiện một nước (người chơi hoặc bot test).</summary>
+        public void Perform(Move move)
+        {
+            _undo.Push(_ctx.Level, _ctx.Boat.gameObject);
+            move.Action.Do(move);
+            _selected = null;
+            Moves++;
+            SetStatus(_turns.EndMove());
+        }
+
+        private void Spawn(GameObject levelPrefab)
+        {
+            _levelPrefab = levelPrefab;
+            _loader ??= new LevelLoader(_levelRoot, _boatRoot, _boatGap);
+            _ctx = _loader.Spawn(levelPrefab, _actions, SeedOffset);
+            if (_ctx == null) return;
+            _hints = new HintFinder(_actions);
+            _turns = new TurnResolver(_ctx, _hints);
+            _search = new MoveSearch(_ctx, _hints, _turns);
+            ResetCounters();
+            if (_levelStarted != null) _levelStarted.Raise();
+            SetStatus(_turns.Begin());
+        }
+
+        private void ResetCounters()
+        {
+            _undo.Clear();
+            _undoLeft = _config.UndoCount;
+            _hintLeft = _config.HintCount;
+            _undoUsed = 0;
+            Moves = 0;
+            _selected = null;
+        }
+
+        private bool TryBuildMove(Component hit, out Move move)
+        {
+            foreach (var a in _actions)
+                if (a.TryBuild(hit, _selected, out move)) return true;
+            move = default;
+            return false;
+        }
+
+        private Component SelectFrom(Component hit)
+        {
+            foreach (var a in _actions)
+                if (a.TrySelect(hit)) return hit;
+            return null;
+        }
+
+        private void SetStatus(LevelStatus status)
+        {
+            Status = status;
+            if (status != LevelStatus.Playing) Debug.Log($"Kết thúc màn: {status}, {Moves} nước, {Stars} sao", this);
+            if (status == LevelStatus.Won && _levelWon != null) _levelWon.Raise();
+            if (status == LevelStatus.Lost && _levelLost != null) _levelLost.Raise();
+            Changed?.Invoke();
+        }
+    }
+}

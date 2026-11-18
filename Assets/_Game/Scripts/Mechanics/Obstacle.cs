@@ -1,0 +1,64 @@
+using System;
+using UnityEngine;
+
+namespace SunnyFishing
+{
+    /// <summary>Lớp cha vật cản: bộ đếm giảm 1 mỗi xô đầy, về 0 thì vỡ/tan (rời bàn).</summary>
+    public abstract class Obstacle : BoardItem
+    {
+        [Tooltip("Số xô đầy cần để vỡ/tan. 0 = không vỡ.")]
+        [SerializeField, Min(0)] private int _counter = 3;
+
+        private int _count;
+
+        public int Count => _count;
+
+        /// <summary>Bộ đếm đổi (trúng hoặc hoàn tác); View cập nhật số.</summary>
+        public event Action Changed;
+
+        /// <summary>Vỡ/tan; View chạy hiệu ứng rồi ẩn.</summary>
+        public event Action Broken;
+
+        public override bool HasCounter => OnBoard && _count > 0;
+        public override int CounterLeft => OnBoard ? _count : 0;
+
+        private void Awake() => _count = _counter;
+
+        public override void OnBucketFilled()
+        {
+            if (_count <= 0) return;
+            _count--;
+            Changed?.Invoke();
+            if (_count == 0) Break();
+        }
+
+        /// <summary>Gọi khi bộ đếm về 0.</summary>
+        protected virtual void Break()
+        {
+            Leave();
+            Broken?.Invoke();
+        }
+
+        public override object Save() => new ObstacleState(base.Save(), _count);
+
+        public override void Load(object state)
+        {
+            var s = (ObstacleState)state;
+            base.Load(s.Item);
+            _count = s.Count;
+            Changed?.Invoke();
+        }
+
+        private sealed class ObstacleState
+        {
+            public readonly object Item;
+            public readonly int Count;
+
+            public ObstacleState(object item, int count)
+            {
+                Item = item;
+                Count = count;
+            }
+        }
+    }
+}

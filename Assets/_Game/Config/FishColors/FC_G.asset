@@ -16,3 +16,5 @@ MonoBehaviour:
   _displayName: "Xanh l\xE1"
   _color: {r: 0.13333334, g: 0.76862746, b: 0.3529412, a: 1}
   _material: {fileID: 2100000, guid: 16cc74897db29164e8b4f4f9e5e9e49d, type: 2}
+  _fishPrefab: {fileID: 6247728820792987127, guid: c88b14a921dcc214eae19d3c40950ade,
+    type: 3}
