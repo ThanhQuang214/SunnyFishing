@@ -108,18 +108,24 @@ PF_FishVisual (nested: mesh, Animator AC_Fish, Ripple, Trail)
 PF_Fish          [Fish]        → PF_Fish_R, PF_Fish_O … (chỉ đổi FishColor)
 PF_FishGolden    [GoldenFish]  → … (ví dụ loại mới sau này)
 
-PF_Crate         [Crate]       → PF_Crate_1x2, PF_Crate_2x2 …   (đổi size, counter, mesh)
-PF_Stone         [Stone]       → PF_Stone_1x2, PF_Stone_1x3
-PF_Ice           [Ice]
+PF_Crate         [Crate]       → PF_Crate_1x2, _2x1, _1x3, _3x1, _2x2, _2x3, _3x2   (đổi Cells, mesh; = CRATE_SHAPES)
+PF_Stone         [Stone]       → PF_Stone_1x2, _2x1, _1x3, _3x1   (= STONE_SHAPES; counter 0)
+PF_Ice           [Ice]           1 ô; trong màn: override Cells + nhân bản Visual/Block cho từng ô phủ
 
-PF_Bucket        [Bucket]      → PF_Basket [Basket] → PF_BasketSea (seaOnly)
-PF_Boat          [Boat]        → PF_Boat_Small (2 Slot_*)
+PF_Bucket        [Bucket]      → PF_Basket [Basket] → PF_BasketSea (seaOnly + Visual/SeaIcon)
+PF_Boat          [Boat]        → PF_Boat_Small (xoá Slot_2, dời Slot_0/1)
 PF_Whirlpool     [CurrentZone]   PF_TargetCell [TargetCell]   (mở rộng)
 ```
 
+Thư mục: cá trong `Prefabs/Board/`, vật cản trong `Prefabs/Obstacles/`, tàu + xô + giỏ trong `Prefabs/Boat/`. Màn thử: `Scenes/Sandbox/Sandbox.unity` + `LV_Sandbox.prefab` (variant `LV_Base`, không vào `LevelCatalog`).
+
+Đổi class trong variant: `PF_Basket` **xoá component** `Bucket` kế thừa (Removed Component override) rồi thêm `Basket`. Hình tạm giai đoạn 2: khối ProBuilder + material `Art/Materials/Greybox/M_Temp_*` (URP/Lit), thay ở giai đoạn 3–4.
+
 | Quy ước | |
 |---|---|
-| Con chuẩn của mọi prefab gốc | `Visual` (nested), `VFX/`, `Audio/`, `Label` (TMP) |
+| Con chuẩn của mọi prefab gốc | `Visual` (nested), `VFX/`, `Audio/`; `Label` (TMP 3D, nghiêng 47°) chỉ ở thứ có số: xô/giỏ, thùng, băng |
+| Ô chiếm | `BoardItem.Cells`: offset từ ô gốc, trải theo +x (cột), +z (hàng). Gốc GameObject đặt ở tâm đáy **ô gốc** (x, z nguyên), không phải tâm cả khối |
+| Kích thước tạm | Cá: thân 0.56 × 0.44 × 0.84 (mặt hướng +z), `Visual` cao 0.25; collider 0.9 × 0.5 × 0.9. Xô: trụ r 0.38 cao 0.55; collider 0.9 × 0.8 × 0.9. Thùng cao 0.8, đá 0.6, băng 0.62. Tàu dài 4.6 theo x, `Slot_*` cao 0.7 |
 | Collider + Layer | Cá: `Fish`; xô/giỏ: `Bucket` |
 | Animator | Cá: `Energy`, `Fly`, `Hint` · Xô: `Arrive`, `Receive`, `Pulse`, `Full` · Vật cản: `Hit`, `Break` |
 | Màu cá | `FishView` áp `FishColor.material` lên `Visual` trong `OnValidate` (thấy ngay trong Editor) |
@@ -138,7 +144,7 @@ PF_Whirlpool     [CurrentZone]   PF_TargetCell [TargetCell]   (mở rộng)
 
 ```
 Mechanic ─────────────────────────────────────────────────────────────
-BoardItem (abstract, IUndoable)   ô chiếm, đăng ký Board, Save/Load mặc định
+BoardItem (abstract, IUndoable)   ô chiếm (Cells), đăng ký Board, Save/Load mặc định
 │   virtual BlocksCell = true · OnBucketFilled() · OnTurnEnded()
 ├─ Fish                           virtual CanTake() · OnTaken()
 │   └─ (sau) GoldenFish, ShellFish, BigFish …

@@ -38,14 +38,17 @@ Trạng thái: xong 2026-11-18
 
 ## 2. Greybox
 
-Trạng thái: chưa bắt đầu
+Trạng thái: 2A xong 2026-11-18 · 2B chưa bắt đầu
 
 ### 2A. Prefab tạm (ProBuilder)
-- [ ] `PF_FishVisual` (nested, khối tạm) → `PF_Fish` (collider, `Fish`) + 10 variant màu
-- [ ] `PF_Bucket` → `PF_Basket` → `PF_BasketSea`
-- [ ] `PF_Boat` (3 `Slot_*`) → `PF_Boat_Small` (2 `Slot_*`)
-- [ ] `PF_Crate` → variant các cỡ dùng trong 12 màn; `PF_Stone` → `_1x2`, `_1x3`; `PF_Ice`
-- [ ] `LV_Base` (cấu trúc ARCHITECTURE mục 5.1) + một màn thử trong `Scenes/Sandbox/`
+
+Ghi chú: class khung (`BoardItem`, `Fish`, `Obstacle`→`Crate`/`Stone`/`Ice`, `Bucket`→`Basket`, `Boat`, `ItemView`→`FishView`) chỉ có field, chưa có luật — 2B viết tiếp. Component gốc của `LV_Base` (`LevelInfo`, `Board`…) gắn ở 2B.
+
+- [x] `PF_FishVisual` (nested, khối tạm) → `PF_Fish` (collider, `Fish`) + 10 variant màu
+- [x] `PF_Bucket` → `PF_Basket` → `PF_BasketSea`
+- [x] `PF_Boat` (3 `Slot_*`) → `PF_Boat_Small` (2 `Slot_*`)
+- [x] `PF_Crate` → variant các cỡ dùng trong 12 màn; `PF_Stone` → `_1x2`, `_1x3`; `PF_Ice`
+- [x] `LV_Base` (cấu trúc ARCHITECTURE mục 5.1) + một màn thử trong `Scenes/Sandbox/`
 
 ### 2B. Gameplay (theo thứ tự, mỗi bước thử ngay trên màn thử)
 - [ ] `BoardItem` (lớp cha) → `Fish`; `Board` (tra ô, `CanExit`, `GetSchool`); `Current` (`DirAt`); `ItemView` + `FishView` tối giản (đặt vị trí ngay, chưa animation)
