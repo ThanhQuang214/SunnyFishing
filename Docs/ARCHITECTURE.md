@@ -89,7 +89,7 @@ LV_08_Whale            LevelInfo · Board · Current · BucketSpawner · ClearAl
 ├─ Obstacles/          PF_Crate_2x1, PF_Ice, PF_Stone_1x3 …
 ├─ Baskets/            PF_Basket / PF_BasketSea — thứ tự con = thứ tự vào tàu
 ├─ Zones/              (mở rộng) PF_Whirlpool, PF_TargetCell
-└─ Frame               khung gỗ ghép: SM_GridFrame_Rail (1 ô) lặp theo cạnh + SM_GridFrame_Corner ở 4 góc
+└─ Frame               khung gỗ ghép (cách tâm ô ngoài cùng 0.58, gốc ngang mặt nước): mỗi cạnh dùng SM_GridFrame_Rail4* (4 ô; xoay vòng trơn / Weed / Star) rồi bù SM_GridFrame_Rail (1 ô); Corner_SW/SE/NE/NW = SM_GridFrame_Corner; lưới quay vào trong (S 180°, N 0°, W 270°, E 90°); M_Prop
 ```
 
 | Component trên gốc | Field chính |
@@ -108,8 +108,10 @@ PF_FishVisual (nested: model SK_Fish [Root/Body/Tail + SK_Fish_Mesh SkinnedMeshR
 PF_Fish          [Fish]        → PF_Fish_R, PF_Fish_O … (chỉ đổi FishColor)
 PF_FishGolden    [GoldenFish]  → … (ví dụ loại mới sau này)
 
-PF_Crate         [Crate]       → PF_Crate_1x2, _2x1, _1x3, _3x1, _2x2, _2x3, _3x2   (đổi Cells, mesh; = CRATE_SHAPES)
+PF_Crate         [Crate]       → PF_Crate_1x2, _2x1, _1x3, _3x1, _2x2, _2x3, _3x2   (đổi Cells; = CRATE_SHAPES)
+                 Visual = mảnh ghép: Cell_i_j (SM_Crate_Cell, ô (i,j) ở (i,0,j)) + Brace_i_j_S/W/N/E (SM_Crate_Brace, chỉ mặt ngoài; xoay Y 0/90/180/270); variant tắt thanh chéo mặt trong, thêm ô
 PF_Stone         [Stone]       → PF_Stone_1x2, _2x1, _1x3, _3x1   (= STONE_SHAPES; counter 0)
+                 Visual = Rock_i_j (SM_Stone_A–D, gốc 1×1 dùng B) + Bridge_k (SM_Stone_Bridge ở giữa hai ô kề); mọi mảnh vật cản dùng M_Prop
 PF_Ice           [Ice]           1 ô; trong màn: override Cells + nhân bản Visual/Block cho từng ô phủ
 
 PF_Bucket        [Bucket]      → PF_Basket [Basket] → PF_BasketSea (seaOnly + Visual/SeaIcon)   Visual: Shell · Inner (nước) · Band (màu cá)
@@ -127,7 +129,7 @@ Thư mục: cá trong `Prefabs/Board/`, vật cản trong `Prefabs/Obstacles/`, 
 |---|---|
 | Con chuẩn của mọi prefab gốc | `Visual` (nested), `VFX/`, `Audio/`; `Label` (TMP 3D, nghiêng 47°) chỉ ở thứ có số: xô/giỏ, thùng, băng |
 | Ô chiếm | `BoardItem.Cells`: offset từ ô gốc, trải theo +x (cột), +z (hàng). Gốc GameObject đặt ở tâm đáy **ô gốc** (x, z nguyên), không phải tâm cả khối |
-| Kích thước | Cá (`SK_Fish`, thật, khối vuông bo tròn): thân 0.58 × 0.50 × 0.60, cả vây 0.82 × 0.675 × 0.83 (rộng × cao × dài, đầu hướng +z, đuôi chẻ đứng), gốc ở tâm thân; `PF_Fish/Visual` phóng ×1.3 và cao 0.325 (đáy chạm mặt nước) để cá kín ô, tranh pixel không thưa — cá thật trên lưới ≈ 1.07 × 0.88 × 1.08 tính cả vây; còn tạm: collider 0.9 × 0.5 × 0.9. Xô (`SM_Bucket`, xô kim loại): miệng r 0.42, cao 0.57, nước ở 0.44, dải băng z 0.08–0.43 (≈ 2/3 thân), gốc tâm đáy, quai gập nằm ngang phía +z; giỏ (`SM_Basket`, xô gỗ 12 thanh): miệng r 0.37, cao 0.52 (tai cầm hai bên x tới 0.60), nước ở 0.40, dải băng z 0.08–0.43, huy hiệu sóng nằm trên dải băng phía −z; trong game `PF_Bucket/Visual` phóng ×2.2 (xô ≈ 1.85 rộng, giỏ thừa kế), collider 1.98 × 1.76 × 1.98, `Label` cao 1.7. Thùng cao 0.8, đá 0.6, băng 0.62. Tàu: `PF_Boat/Visual` ×2.2 (thân tạm 10.1 × 3.3 theo x/z), `Slot_*` cũng ×2.2 (x −3.3 / −0.88 / 1.54, cao 1.54; `PF_Boat_Small` −2.42 / 0.44); `LevelSession._boatGap` = 2.4 |
+| Kích thước | Cá (`SK_Fish`, thật, khối vuông bo tròn): thân 0.58 × 0.50 × 0.60, cả vây 0.82 × 0.675 × 0.83 (rộng × cao × dài, đầu hướng +z, đuôi chẻ đứng), gốc ở tâm thân; `PF_Fish/Visual` phóng ×1.3 và cao 0.325 (đáy chạm mặt nước) để cá kín ô, tranh pixel không thưa — cá thật trên lưới ≈ 1.07 × 0.88 × 1.08 tính cả vây; còn tạm: collider 0.9 × 0.5 × 0.9. Xô (`SM_Bucket`, xô kim loại): miệng r 0.42, cao 0.57, nước ở 0.44, dải băng z 0.08–0.43 (≈ 2/3 thân), gốc tâm đáy, quai gập nằm ngang phía +z; giỏ (`SM_Basket`, xô gỗ 12 thanh): miệng r 0.37, cao 0.52 (tai cầm hai bên x tới 0.60), nước ở 0.40, dải băng z 0.08–0.43, huy hiệu sóng nằm trên dải băng phía −z; trong game `PF_Bucket/Visual` phóng ×2.2 (xô ≈ 1.85 rộng, giỏ thừa kế), collider 1.98 × 1.76 × 1.98, `Label` cao 1.7. Thùng cao 0.8, đá 0.70–1.00, băng 0.62. Tàu: `PF_Boat/Visual` ×2.2 (thân tạm 10.1 × 3.3 theo x/z), `Slot_*` cũng ×2.2 (x −3.3 / −0.88 / 1.54, cao 1.54; `PF_Boat_Small` −2.42 / 0.44); `LevelSession._boatGap` = 2.4 |
 | Collider + Layer | Cá: `Fish`; xô/giỏ: `Bucket` |
 | Animator | Cá: `Energy`, `Fly`, `Hint` · Xô: `Arrive`, `Receive`, `Pulse`, `Full` · Vật cản: `Hit`, `Break` |
 | Màu cá | `FishView` áp `FishColor.material` (`M_Fish_<Mã>`, variant của `M_Fish` dùng `SG_Fish`) lên `Visual` trong `OnValidate` (thấy ngay trong Editor). `SG_Fish` đọc mặt nạ `Col`: thân `_BaseColor`, vây sáng hơn `_FinLighten`, mắt `_EyeColor`, con ngươi `_PupilColor`, ánh sáng giả `_LightDir` + `_ShadeRange` |
@@ -247,8 +249,11 @@ flowchart LR
 | SK_Fish | Tự dựng | 3 bone, `Fish_Idle/Swim/Fly`, mặt nạ màu | ≤ 750 |
 | SM_FishMini | Tự dựng | cá trong xô, hạt khi thắng | ≤ 200 |
 | SM_Bucket, SM_Basket | Tự dựng | mỗi FBX kèm `_Inner` (mặt nước xanh), `_Band` (dải băng, `BucketView` tô màu cá); giỏ thêm `_SeaIcon` | ≤ 800 |
-| SM_Crate_*, SM_Stone_*, SM_IceCell | Tự dựng | mỗi kích thước một mesh | ≤ 300 |
-| SM_GridFrame_Rail, SM_GridFrame_Corner, SM_Bobber, SM_Rainbow | Tự dựng | khung lưới là mảnh ghép: thanh dài 1 ô + góc, dùng cho mọi cỡ lưới | ≤ 500 |
+| SM_Crate_Cell, SM_Crate_Brace | Tự dựng (`Blender/Crates.blend`) | mảnh ghép 1 ô: ô thùng 1.0 × 1.0 × 0.8 (các ô áp sát, không khe) + thanh chéo một mặt; ghép mọi cỡ N×M (không kéo giãn mesh) | ≤ 400 mỗi mảnh (358 / 24) |
+| SM_Stone_A–D, SM_Stone_Bridge | Tự dựng (`Blender/Stones.blend`) | 4 tảng 1 ô (cao 0.70–1.00 — cao hơn cá ×1.3, xám đậm để tách khỏi cá; rêu + sỏi phía camera) + mảnh rêu nối giữa hai ô (cao 0.68) | ≤ 300 (270 / 216) |
+| SM_IceCell | Tự dựng | chờ concept | ≤ 300 |
+| SM_GridFrame_Rail4, _Rail4Star, _Rail4Weed, _Rail, _Corner | Tự dựng (`Blender/GridFrame.blend`) | khúc gỗ đầu phẳng Ø0.35 nối liền: 4 m (một vòng dây, lưới ở giữa; bản sao biển to, bản rong biển) + thanh bù 1 m + cột góc Ø0.43 có cuộn dây | 254 / 294 / 742 / 186 / 228 |
+| SM_Bobber, SM_Rainbow | Tự dựng | chờ concept | ≤ 500 |
 | SM_Boat | Meshy web | dọn trong Blender | ≤ 5 000 |
 | SK_Gull | Meshy web | rig trong Blender, `Gull_Flap/Glide` | ≤ 400 |
 

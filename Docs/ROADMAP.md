@@ -94,8 +94,10 @@ File nguồn: `Blender/Fish_v2.blend` (`SK_Fish`, `SM_FishMini`), `Blender/Props
 
 ### 3.2 Vật cản, khung, tàu, hải âu — làm sau
 
-- [ ] `SM_Crate_*`, `SM_Stone_*`, `SM_IceCell`
-- [ ] `SM_GridFrame_Rail` + `SM_GridFrame_Corner` (mảnh ghép, mọi cỡ lưới), `SM_Bobber`, `SM_Rainbow`
+- [x] `SM_Crate_*`, `SM_Stone_*` — 2026-11-19 theo concept người dùng, dạng mảnh ghép: thùng `SM_Crate_Cell` + `SM_Crate_Brace` (`Blender/Crates.blend`), đá `SM_Stone_A–D` + `SM_Stone_Bridge` (`Blender/Stones.blend`); đã ghép vào `PF_Crate` + 7 cỡ, `PF_Stone` + 4 cỡ (`M_Prop`). Ảnh: `Blender/_Previews/SM_Crate_v1_1.png`, `SM_Stone_v1_1.png`, `SM_Crate_Stone_InUnity_LV09.png`
+- [ ] `SM_IceCell` — chờ concept
+- [x] Khung lưới — 2026-11-19 theo concept người dùng: `SM_GridFrame_Rail4` (+ `Star`, `Weed`), `SM_GridFrame_Rail` (bù 1 m), `SM_GridFrame_Corner` (`Blender/GridFrame.blend`); đã thay khung ProBuilder trong 12 màn (16–24 thanh + 4 góc mỗi màn). Ảnh: `Blender/_Previews/SM_GridFrame_*.png`
+- [ ] `SM_Bobber`, `SM_Rainbow` — chờ concept
 - [ ] `SM_Boat` — người dùng tạo trên Meshy web, đặt GLB vào `Blender/_Imports/Boat/`
 - [ ] `SK_Gull` — Meshy web + rig trong Blender
 
