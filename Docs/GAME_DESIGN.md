@@ -99,11 +99,11 @@ Nước: gradient `#42aefb → #92dff5`.
 | Đối tượng | Mô tả |
 |---|---|
 | **Nước** | Sóng nhẹ, vân sáng đáy (caustics), vệt hải lưu chạy theo hướng thoát, bóng mây trôi, lấp lánh. Không tone mapping, độ đục ~0.86. |
-| **Cá** | Khối vuông bo tròn kiểu đất sét mềm (thân 0.60 × 0.50 × 0.58 ô, cả vây 0.83 dài), vây lưng cong kiểu vây cá mập, đuôi chẻ đứng, 2 vây ngực nhỏ, mắt tròn lồi ở mặt trước. Bụng sáng nhẹ, lưng đậm nhẹ cùng tông, vây sáng hơn. Giữ ~85% màu gốc, nổi trên mặt nước (cao 0.25 ô). |
+| **Cá** | Khối vuông bo tròn kiểu đất sét mềm (thân 0.60 × 0.50 × 0.58 ô, cả vây 0.83 dài), vây lưng cong kiểu vây cá mập, đuôi chẻ đứng, 2 vây ngực nhỏ, mắt tròn lồi ở mặt trước. Bụng sáng nhẹ, lưng đậm nhẹ cùng tông, vây sáng hơn. Giữ ~85% màu gốc, nổi trên mặt nước; trong game phóng ×1.3 để cá gần kín ô (tranh pixel liền mạch, vây/đuôi chạm nhẹ ô bên). |
 | **Cá thoát được** | Bơi tại chỗ, vẫy nhanh, nghiêng mình, có gợn tròn dưới thân. Cá bị chặn: động nhẹ, giữ nguyên màu. |
 | **Cá bay vào xô** | Bơi 1 ô → lặn nhẹ (gợn 2 vòng + bắn nước) → bật lên (tia nước theo hướng bay) → bay vòng lên tàu, nhỏ dần. Vệt bay: giọt nước màu biển nhạt dần + sao 4 cánh nhỏ. |
-| **Xô** | Thành bạc kim loại, **dải băng màu cá** quấn quanh thân (màu của xô); bên trong là **nước xanh biển** có gợn (không mang màu cá), cá nhỏ màu cá bơi vòng. Huy hiệu = **số cá còn cần** (nảy khi đổi, nhịp khi ≤ 2, ✓ khi đầy). Nhận cá: rung/nhún + toé nước. Đầy: nảy, toả sao, chữ "Đầy!", bay lên biến mất. |
-| **Giỏ cá** | Như xô (dải băng màu cá quanh giỏ đan, nước xanh bên trong), có số cá bên trong; giỏ `sea` có biểu tượng sóng dưới dải băng. |
+| **Xô** | Xô kim loại bạc (vành cuộn, 2 gờ đáy, quai tròn to gập về phía xa camera), **dải băng màu cá** rất rộng phủ ~2/3 thân (màu của xô); bên trong là **nước xanh biển** có gợn (không mang màu cá), cá nhỏ màu cá bơi vòng. Huy hiệu = **số cá còn cần** (nảy khi đổi, nhịp khi ≤ 2, ✓ khi đầy). Nhận cá: rung/nhún + toé nước. Đầy: nảy, toả sao, chữ "Đầy!", bay lên biến mất. |
+| **Giỏ cá** | Xô gỗ kiểu đất sét (thanh gỗ nâu vàng, mép lượn, 2 tai cầm hai bên), dải băng màu cá phủ ~2/3 thân, nước xanh bên trong, có số cá bên trong; giỏ `sea` có biểu tượng sóng trên dải băng. |
 | **Thùng gỗ** | Gỗ có đai, số đếm. |
 | **Đá** | Xám có rêu. |
 | **Băng** | Xanh `#86cfff`, độ đục 0.8, vết nứt, viền trắng, vệt loá, sao lấp lánh; cá bên trong ngả xanh ~30%. |
