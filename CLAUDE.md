@@ -8,7 +8,7 @@ Game giải đố casual màn hình dọc: tranh pixel làm từ cá, chạm đ�
 - `Docs/ARCHITECTURE.md` — prefab, component, luồng chơi, cách mở rộng.
 - `Docs/ROADMAP.md` — đang ở giai đoạn nào, việc tiếp theo. Làm đúng thứ tự, đánh dấu `[x]` khi xong, dừng ở điểm 👀 để người dùng duyệt.
 - `CLAUDE.md` trong `Scripts/`, `Prefabs/`, `Levels/`, `Art/`, `Blender/` — quy tắc riêng từng nơi.
-- Hỏi về cấu trúc / "sửa X ảnh hưởng gì": đọc `graphify-out/GRAPH_REPORT.md`, dùng `/graphify query|path|explain` trước khi grep.
+- Hỏi về cấu trúc / "sửa X ảnh hưởng gì": đọc bảng ARCHITECTURE mục 5–7 và grep code. Câu hỏi phụ thuộc phức tạp trong code (cây kế thừa, ai gọi gì) → có thể dùng `/graphify query|path|explain` (tùy chọn).
 
 ## Quy tắc vàng
 
@@ -37,7 +37,7 @@ Game giải đố casual màn hình dọc: tranh pixel làm từ cá, chạm đ�
 
 - **Blender MCP:** theo `Blender/CLAUDE.md`. Không chỉnh mesh trong Unity.
 - **Meshy:** người dùng tạo trên web, đặt GLB vào `Blender/_Imports/`; Claude chỉ xử lý tiếp trong Blender.
-- **graphify:** sau mỗi đợt sửa code hoặc tài liệu → `/graphify . --update` (lean mode mặc định: chỉ sửa code thì không tốn token LLM; tài liệu ít thì trích xuất inline, không gọi subagent). `ROADMAP.md`, `README.md` không nằm trong đồ thị (`.graphifyignore`) — đọc trực tiếp. Đồ thị thấy code (cả cây kế thừa) và tài liệu, **không thấy prefab/asset** → cấu trúc prefab phải luôn đúng trong bảng ARCHITECTURE mục 5.
+- **graphify (tùy chọn):** không bắt buộc cập nhật sau mỗi đợt sửa; chỉ chạy `/graphify . --update` ở cuối mỗi giai đoạn (theo ROADMAP) hoặc trước khi cần hỏi đồ thị (lean mode mặc định: chỉ sửa code thì không tốn token LLM; tài liệu ít thì trích xuất inline, không gọi subagent). `ROADMAP.md`, `README.md` không nằm trong đồ thị (`.graphifyignore`) — đọc trực tiếp. Đồ thị thấy code (cả cây kế thừa) và tài liệu, **không thấy prefab/asset** → cấu trúc prefab phải luôn đúng trong bảng ARCHITECTURE mục 5.
 
 ## Cách làm việc
 

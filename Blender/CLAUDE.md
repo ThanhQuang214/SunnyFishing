@@ -5,7 +5,7 @@ File nguồn model. Unity chỉ thấy FBX xuất ra `Assets/_Game/Art/Models/`.
 ## Thiết lập chung
 
 - Blender 5.1+ (Blender MCP chính thức yêu cầu 5.1+). Đơn vị Metric, Unit Scale 1.0. **1 m = 1 ô lưới.**
-- Kích thước tham chiếu: cá 0.84 × 0.44 × 0.56 (dài × cao × rộng), đặt gốc ở tâm thân. Xô, vật cản, khung đặt gốc ở **tâm đáy**.
+- Kích thước tham chiếu: cá khối vuông bo tròn — thân 0.60 × 0.50 × 0.58 (dài × cao × rộng), cả vây/đuôi 0.83 × 0.675 × 0.82; đặt gốc ở tâm thân. Cá mini = 0.3 lần cá. Nguồn: `Fish_v2.blend`. Xô, vật cản, khung đặt gốc ở **tâm đáy**.
 - Hướng: mặt trước của vật nhìn về **−Y** (Front View, Numpad 1) → vào Unity nhìn về +Z. Cá: đầu hướng −Y.
 - **Camera game nhìn về +Z nên thấy mặt −Z của vật = phía +Y trong Blender.** Chi tiết cần quay về người chơi (huy hiệu, nhãn) đặt ở +Y; chi tiết không được che (quai xô) đặt ở −Y. Ảnh duyệt góc game: camera ở phía +Y, nghiêng 47°, nhìn về −Y.
 - Apply toàn bộ Rotation & Scale trước khi xuất (Ctrl+A).

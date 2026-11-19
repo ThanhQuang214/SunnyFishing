@@ -127,7 +127,7 @@ Thư mục: cá trong `Prefabs/Board/`, vật cản trong `Prefabs/Obstacles/`, 
 |---|---|
 | Con chuẩn của mọi prefab gốc | `Visual` (nested), `VFX/`, `Audio/`; `Label` (TMP 3D, nghiêng 47°) chỉ ở thứ có số: xô/giỏ, thùng, băng |
 | Ô chiếm | `BoardItem.Cells`: offset từ ô gốc, trải theo +x (cột), +z (hàng). Gốc GameObject đặt ở tâm đáy **ô gốc** (x, z nguyên), không phải tâm cả khối |
-| Kích thước | Cá (`SK_Fish`, thật): 0.56 × 0.40 × 0.85 (rộng × cao × dài, đầu hướng +z, đuôi chẻ nằm ngang chúc xuống 14°), gốc ở tâm thân, `Visual` cao 0.25; còn tạm: collider 0.9 × 0.5 × 0.9. Xô (`SM_Bucket`, thật): miệng r 0.40, cao 0.56, gốc tâm đáy, quai nằm ngang phía +z; giỏ (`SM_Basket`): miệng r 0.41, cao 0.52, huy hiệu sóng phía −z; collider 0.9 × 0.8 × 0.9. Thùng cao 0.8, đá 0.6, băng 0.62. Tàu dài 4.6 theo x, `Slot_*` cao 0.7 |
+| Kích thước | Cá (`SK_Fish`, thật, khối vuông bo tròn): thân 0.58 × 0.50 × 0.60, cả vây 0.82 × 0.675 × 0.83 (rộng × cao × dài, đầu hướng +z, đuôi chẻ đứng), gốc ở tâm thân, `Visual` cao 0.25; còn tạm: collider 0.9 × 0.5 × 0.9. Xô (`SM_Bucket`, thật): miệng r 0.40, cao 0.56, gốc tâm đáy, quai nằm ngang phía +z; giỏ (`SM_Basket`): miệng r 0.41, cao 0.52, huy hiệu sóng phía −z; collider 0.9 × 0.8 × 0.9. Thùng cao 0.8, đá 0.6, băng 0.62. Tàu dài 4.6 theo x, `Slot_*` cao 0.7 |
 | Collider + Layer | Cá: `Fish`; xô/giỏ: `Bucket` |
 | Animator | Cá: `Energy`, `Fly`, `Hint` · Xô: `Arrive`, `Receive`, `Pulse`, `Full` · Vật cản: `Hit`, `Break` |
 | Màu cá | `FishView` áp `FishColor.material` (`M_Fish_<Mã>`, variant của `M_Fish` dùng `SG_Fish`) lên `Visual` trong `OnValidate` (thấy ngay trong Editor). `SG_Fish` đọc mặt nạ `Col`: thân `_BaseColor`, vây sáng hơn `_FinLighten`, mắt `_EyeColor`, con ngươi `_PupilColor`, ánh sáng giả `_LightDir` + `_ShadeRange` |
@@ -244,7 +244,7 @@ flowchart LR
 
 | Asset | Nguồn | Ghi chú | Tam giác |
 |---|---|---|---|
-| SK_Fish | Tự dựng | 3 bone, `Fish_Idle/Swim/Fly`, mặt nạ màu | ≤ 600 |
+| SK_Fish | Tự dựng | 3 bone, `Fish_Idle/Swim/Fly`, mặt nạ màu | ≤ 750 |
 | SM_FishMini | Tự dựng | cá trong xô, hạt khi thắng | ≤ 200 |
 | SM_Bucket, SM_Basket | Tự dựng | mỗi FBX kèm `_Inner` (mặt nước xanh), `_Band` (dải băng, `BucketView` tô màu cá); giỏ thêm `_SeaIcon` | ≤ 800 |
 | SM_Crate_*, SM_Stone_*, SM_IceCell | Tự dựng | mỗi kích thước một mesh | ≤ 300 |

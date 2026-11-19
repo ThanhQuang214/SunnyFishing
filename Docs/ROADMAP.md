@@ -84,11 +84,11 @@ Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/
 
 ### 3.1 Cá, xô, giỏ — xong 2026-11-18
 
-File nguồn: `Blender/Fish.blend` (`SK_Fish`, `SM_FishMini`), `Blender/Props.blend` (`SM_Bucket`, `SM_Basket`).
+File nguồn: `Blender/Fish_v2.blend` (`SK_Fish`, `SM_FishMini`), `Blender/Props.blend` (`SM_Bucket`, `SM_Basket`).
 
 - [x] Kiểm tra hướng xuất lần đầu bằng khối có mũi tên (+Z, scale 1) — đạt sau khi tắt `bakeAxisConversion` trong `PR_Model_Models`; ghi ở `Blender/CLAUDE.md`
-- [x] `SK_Fish` + 3 Action (duyệt kỹ nhất: dáng, mặt nạ màu) — 404 tam giác, đuôi ngang (người dùng chọn phương án B), clip `Fish_Idle/Swim/Fly` loop; đã thay vào `PF_FishVisual`. Ảnh: `Blender/_Previews/SK_Fish_*.png`
-- [x] `SM_Bucket`, `SM_Basket`, `SM_FishMini` — xô 744, giỏ 764 (+ huy hiệu sóng 94), cá mini 130 tam giác; nước xanh bên trong + dải băng màu cá (`Visual/Band`) theo góp ý người dùng; thay mesh trong `PF_Bucket`, `PF_Basket`, `PF_BasketSea`; `SM_FishMini` chờ giai đoạn 4 (cá bơi trong xô, hạt thắng). Nguồn: `Blender/Props.blend`, `Blender/Fish.blend`
+- [x] `SK_Fish` + 3 Action (duyệt kỹ nhất: dáng, mặt nạ màu) — 404 tam giác, đuôi ngang (người dùng chọn phương án B), clip `Fish_Idle/Swim/Fly` loop; đã thay vào `PF_FishVisual`. **Làm lại 2026-11-19 theo concept mới của người dùng:** cá khối vuông bo tròn kiểu đất sét, 742 tam giác (người dùng chọn 500–750), đuôi chẻ đứng, giữ rig/Action/mặt nạ; `Fish.blend` v1 đã xoá. Ảnh: `Blender/_Previews/SK_Fish_v2_*.png`
+- [x] `SM_Bucket`, `SM_Basket`, `SM_FishMini` — xô 744, giỏ 764 (+ huy hiệu sóng 94), cá mini 130 tam giác (2026-11-19 làm lại cùng kiểu khối vuông: 200 tam giác, ảnh `SM_FishMini_v2_1.png`); nước xanh bên trong + dải băng màu cá (`Visual/Band`) theo góp ý người dùng; thay mesh trong `PF_Bucket`, `PF_Basket`, `PF_BasketSea`; `SM_FishMini` chờ giai đoạn 4 (cá bơi trong xô, hạt thắng). Nguồn: `Blender/Props.blend`, `Blender/Fish_v2.blend`
 - [x] (làm sớm từ giai đoạn 4) `SG_Fish` bản 1: đọc mặt nạ `Col` — vây sáng hơn, mắt trắng, con ngươi tối, ánh sáng giả; `M_Fish` + 10 variant đã dùng
 - [x] Console sạch, PlayMode 23/24 (màn 11 thua — lỗi đã biết, chờ cân bằng màn), tài liệu + graphify cập nhật
 
