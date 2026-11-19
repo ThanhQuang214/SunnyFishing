@@ -78,7 +78,7 @@ Ghi chú: class khung (`BoardItem`, `Fish`, `Obstacle`→`Crate`/`Stone`/`Ice`, 
 
 ## 3. Model
 
-Trạng thái: 3.1 xong 2026-11-18 · 3.2 chưa bắt đầu (làm sau)
+Trạng thái: 3.1 xong 2026-11-18 (làm lại cá, xô, giỏ 2026-11-19) · 3.2 đang làm 2026-11-19 — xong thùng, đá, khung; còn cầu vồng (chờ concept), tàu, hải âu (chờ Meshy)
 
 Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/_Previews/` (camera ở phía +Y Blender = góc game) → 👀 duyệt → xuất → thay `Visual` trong prefab (không đổi cấu trúc prefab).
 
@@ -92,12 +92,14 @@ File nguồn: `Blender/Fish_v2.blend` (`SK_Fish`, `SM_FishMini`), `Blender/Props
 - [x] (làm sớm từ giai đoạn 4) `SG_Fish` bản 1: đọc mặt nạ `Col` — vây sáng hơn, mắt trắng, con ngươi tối, ánh sáng giả; `M_Fish` + 10 variant đã dùng
 - [x] Console sạch, PlayMode 23/24 (màn 11 thua — lỗi đã biết, chờ cân bằng màn), tài liệu + graphify cập nhật
 
-### 3.2 Vật cản, khung, tàu, hải âu — làm sau
+### 3.2 Vật cản, khung, tàu, hải âu — đang làm
 
 - [x] `SM_Crate_*`, `SM_Stone_*` — 2026-11-19 theo concept người dùng, dạng mảnh ghép: thùng `SM_Crate_Cell` + `SM_Crate_Brace` (`Blender/Crates.blend`), đá `SM_Stone_A–D` + `SM_Stone_Bridge` (`Blender/Stones.blend`); đã ghép vào `PF_Crate` + 7 cỡ, `PF_Stone` + 4 cỡ (`M_Prop`). Ảnh: `Blender/_Previews/SM_Crate_v1_1.png`, `SM_Stone_v1_1.png`, `SM_Crate_Stone_InUnity_LV09.png`
-- [ ] `SM_IceCell` — chờ concept
+- [x] `SM_IceCell` (+ `_B`) — 2026-11-19 theo concept người dùng (`Blender/Ice.blend`); đã thay khối ProBuilder trong `PF_Ice` và 59 ô băng ở 6 màn + `LV_Sandbox`. Ảnh: `Blender/_Previews/SM_IceCell_*.png`. `SG_Ice` bản 1 làm sớm (trong suốt, đọc màu + alpha từ `Col`), `M_Ice`; băng xanh đậm hơn nước, viền + nứt trắng
 - [x] Khung lưới — 2026-11-19 theo concept người dùng: `SM_GridFrame_Rail4` (+ `Star`, `Weed`), `SM_GridFrame_Rail` (bù 1 m), `SM_GridFrame_Corner` (`Blender/GridFrame.blend`); đã thay khung ProBuilder trong 12 màn (16–24 thanh + 4 góc mỗi màn). Ảnh: `Blender/_Previews/SM_GridFrame_*.png`
-- [ ] `SM_Bobber`, `SM_Rainbow` — chờ concept
+- [x] Đồ trang trí ngoài khung — 2026-11-19 theo concept người dùng: `SM_Starfish`, `SM_Buoy` (`Blender/Decor.blend`), đã xuất `Art/Models/Decor/`. Ảnh: `Blender/_Previews/SM_Starfish_Buoy_*.png`
+- [x] Đặt sao biển, phao quanh khung trong 12 màn (`Frame/Decor_*`, 3–6 món mỗi màn, rải theo góc dưới; màn hẹp thêm hai bên). Ảnh: `Blender/_Previews/SM_Decor_InUnity_LV01.png`, `_LV09.png`
+- [ ] `SM_Rainbow` — chờ concept
 - [ ] `SM_Boat` — người dùng tạo trên Meshy web, đặt GLB vào `Blender/_Imports/Boat/`
 - [ ] `SK_Gull` — Meshy web + rig trong Blender
 

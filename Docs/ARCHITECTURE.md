@@ -89,7 +89,7 @@ LV_08_Whale            LevelInfo · Board · Current · BucketSpawner · ClearAl
 ├─ Obstacles/          PF_Crate_2x1, PF_Ice, PF_Stone_1x3 …
 ├─ Baskets/            PF_Basket / PF_BasketSea — thứ tự con = thứ tự vào tàu
 ├─ Zones/              (mở rộng) PF_Whirlpool, PF_TargetCell
-└─ Frame               khung gỗ ghép (cách tâm ô ngoài cùng 0.58, gốc ngang mặt nước): mỗi cạnh dùng SM_GridFrame_Rail4* (4 ô; xoay vòng trơn / Weed / Star) rồi bù SM_GridFrame_Rail (1 ô); Corner_SW/SE/NE/NW = SM_GridFrame_Corner; lưới quay vào trong (S 180°, N 0°, W 270°, E 90°); M_Prop
+└─ Frame               khung gỗ ghép (cách tâm ô ngoài cùng 0.58, gốc ngang mặt nước): mỗi cạnh dùng SM_GridFrame_Rail4* (4 ô; xoay vòng trơn / Weed / Star) rồi bù SM_GridFrame_Rail (1 ô); Corner_SW/SE/NE/NW = SM_GridFrame_Corner; lưới quay vào trong (S 180°, N 0°, W 270°, E 90°); Decor_Starfish_k / Decor_Buoy_k = đồ trang trí rải ngoài khung (2 góc dưới + 1 món ở cạnh dưới; màn hẹp thêm 2 bên); M_Prop
 ```
 
 | Component trên gốc | Field chính |
@@ -113,6 +113,7 @@ PF_Crate         [Crate]       → PF_Crate_1x2, _2x1, _1x3, _3x1, _2x2, _2x3, _
 PF_Stone         [Stone]       → PF_Stone_1x2, _2x1, _1x3, _3x1   (= STONE_SHAPES; counter 0)
                  Visual = Rock_i_j (SM_Stone_A–D, gốc 1×1 dùng B) + Bridge_k (SM_Stone_Bridge ở giữa hai ô kề); mọi mảnh vật cản dùng M_Prop
 PF_Ice           [Ice]           1 ô; trong màn: override Cells + nhân bản Visual/Block cho từng ô phủ
+                 Visual/Block* = SM_IceCell / SM_IceCell_B (xen kẽ, xoay 0/90/180/270 theo ô), gốc ngang mặt nước; material M_Ice (SG_Ice, trong suốt); Label cao 1.05
 
 PF_Bucket        [Bucket]      → PF_Basket [Basket] → PF_BasketSea (seaOnly + Visual/SeaIcon)   Visual: Shell · Inner (nước) · Band (màu cá)
 PF_Boat          [Boat]        → PF_Boat_Small (xoá Slot_2, dời Slot_0/1)
@@ -251,15 +252,16 @@ flowchart LR
 | SM_Bucket, SM_Basket | Tự dựng | mỗi FBX kèm `_Inner` (mặt nước xanh), `_Band` (dải băng, `BucketView` tô màu cá); giỏ thêm `_SeaIcon` | ≤ 800 |
 | SM_Crate_Cell, SM_Crate_Brace | Tự dựng (`Blender/Crates.blend`) | mảnh ghép 1 ô: ô thùng 1.0 × 1.0 × 0.8 (các ô áp sát, không khe) + thanh chéo một mặt; ghép mọi cỡ N×M (không kéo giãn mesh) | ≤ 400 mỗi mảnh (358 / 24) |
 | SM_Stone_A–D, SM_Stone_Bridge | Tự dựng (`Blender/Stones.blend`) | 4 tảng 1 ô (cao 0.70–1.00 — cao hơn cá ×1.3, xám đậm để tách khỏi cá; rêu + sỏi phía camera) + mảnh rêu nối giữa hai ô (cao 0.68) | ≤ 300 (270 / 216) |
-| SM_IceCell | Tự dựng | chờ concept | ≤ 300 |
+| SM_IceCell, SM_IceCell_B | Tự dựng (`Blender/Ice.blend`) | khối băng bo tròn 0.96 × 0.85 (đáy −0.05), trùm kín cá; 2 kiểu vết nứt; `Col` có màu thân/viền/nứt + alpha cho `SG_Ice` sau này | 228 |
 | SM_GridFrame_Rail4, _Rail4Star, _Rail4Weed, _Rail, _Corner | Tự dựng (`Blender/GridFrame.blend`) | khúc gỗ đầu phẳng Ø0.35 nối liền: 4 m (một vòng dây, lưới ở giữa; bản sao biển to, bản rong biển) + thanh bù 1 m + cột góc Ø0.43 có cuộn dây | 254 / 294 / 742 / 186 / 228 |
-| SM_Bobber, SM_Rainbow | Tự dựng | chờ concept | ≤ 500 |
+| SM_Starfish, SM_Buoy | Tự dựng (`Blender/Decor.blend`) | đồ trang trí nổi bên ngoài khung gỗ: sao biển cam chấm kem (Ø0.67) và phao đỏ trắng 8 đoạn (Ø0.81, khoen + quả nặng); nằm phẳng, gốc ngang mặt nước; `M_Prop`; đặt trong `Frame/Decor_*` của 12 màn | 418 / 540 |
+| SM_Rainbow | Tự dựng | chờ concept | ≤ 500 |
 | SM_Boat | Meshy web | dọn trong Blender | ≤ 5 000 |
 | SK_Gull | Meshy web | rig trong Blender, `Gull_Flap/Glide` | ≤ 400 |
 
 - Tự dựng qua Blender MCP; Meshy: người dùng tạo trên web, tải GLB vào `Blender/_Imports/<Tên>/`, Claude dọn và bake màu. Chi tiết: `Blender/CLAUDE.md`.
 - Xuất bằng Collection Exporters → `Art/Models/`; Preset Manager áp import settings.
-- Shader Graph (`Art/Shaders/`): `SG_Fish` (đã có, Unlit URP), `SG_Prop` (đã có, Unlit URP: `_BaseColor` × màu đỉnh `Col` + ánh sáng giả giống cá; vật dụng tô màu thật trong Blender), `SG_Water`, `SG_Seabed`, `SG_Ice`, `SG_Flag`, `SG_Ripple`, `SG_Rainbow`. VFX (Particle System): Splash, Dive, Jet, Trail, Stars, Confetti, IceBreak, CrateBreak, WinFish.
+- Shader Graph (`Art/Shaders/`): `SG_Fish` (đã có, Unlit URP), `SG_Prop` (đã có, Unlit URP: `_BaseColor` × màu đỉnh `Col` + ánh sáng giả giống cá; vật dụng tô màu thật trong Blender), `SG_Water`, `SG_Seabed`, `SG_Ice` (đã có, bản 1: như `SG_Prop` + trong suốt, alpha = `Col.a`; dùng cho `M_Ice`), `SG_Flag`, `SG_Ripple`, `SG_Rainbow`. VFX (Particle System): Splash, Dive, Jet, Trail, Stars, Confetti, IceBreak, CrateBreak, WinFish.
 - Tổng < 100k tam giác, < 100 draw call.
 
 ---
