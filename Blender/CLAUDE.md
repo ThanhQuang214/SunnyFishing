@@ -20,7 +20,7 @@ File nguồn model. Unity chỉ thấy FBX xuất ra `Assets/_Game/Art/Models/`.
   - **B** = con ngươi
   - thân = (0,0,0). Tách cạnh giữa các vùng để giá trị không bị nhoè.
 - Đồ vật (tàu, thùng, đá, xô): tô màu thật vào `Col`, chọn tông theo GAME_DESIGN mục 4.
-- Xuất FBX với Vertex Colors = **Linear** để mặt nạ giữ đúng giá trị.
+- Xuất FBX với Vertex Colors = **sRGB** (đổi 2026-11-20): Unity hiện byte màu đỉnh y như lưu (`SG_Prop`/`SG_Ice` không đổi hệ màu), nên xuất Linear làm màu trung bình tối hẳn đi (xám `6F8094` → `29374C`). Mặt nạ cá 0/1 xuất kiểu nào cũng như nhau; alpha của `Col` (băng) giữ nguyên. Đã chuyển exporter của Props_v2, Crates, Stones, Ice, GridFrame, Decor, Boat, Gull; `Fish_v2` (mặt nạ) chưa cần đổi.
 
 ## Collection & xuất
 
@@ -34,7 +34,7 @@ File nguồn model. Unity chỉ thấy FBX xuất ra `Assets/_Game/Art/Models/`.
 
 ## Rig & Action
 
-- Rig tối giản: cá 3 bone (`Root`, `Body`, `Tail`), hải âu (`Root`, `Body`, `Wing.L`, `Wing.R`). Không IK, không constraint khi xuất.
+- Rig tối giản: cá 3 bone (`Root`, `Body`, `Tail`), hải âu 6 bone (`Root`, `Body`, `Wing.L` → `WingTip.L`, `Wing.R` → `WingTip.R`; khớp gập ở giữa cánh, weight chuyển dần để cánh uốn như sóng khi đầu cánh trễ pha). Không IK, không constraint khi xuất.
 - Action tên `<Đối tượng>_<Động tác>` (`Fish_Idle`, `Fish_Swim`, `Fish_Fly`, `Gull_Flap`, `Gull_Glide`); khung đầu = khung cuối để lặp mượt; 24 fps.
 - Mỗi Action dùng Fake User để không mất khi lưu.
 - Đồ vật chỉ lắc/nhún (tàu, phao, xô) **không** làm Action ở đây — làm clip trong Unity.
@@ -81,7 +81,7 @@ File gốc: `Blender/_Imports/<Tên>/*.glb` (+ `prompt.txt`). **Không sửa, kh
 3. **Đặt chuẩn:** gốc ở tâm đáy, mặt trước nhìn −Y, scale theo kích thước thật trong game (tàu rộng gần bằng lưới 15 ô), Apply Rotation & Scale.
 4. **Giảm mặt:** Decimate (Collapse) tới ngân sách trong ARCHITECTURE mục 9; giữ silhouette, ưu tiên giảm ở mặt dưới/mặt khuất.
 5. **Màu:** tạo Color Attribute `Col`, **bake Diffuse (Color) từ texture gốc sang `Col`** bằng Cycles; sau đó chỉnh màu `Col` cho khớp bảng màu/định hướng (tươi, không tối/bẩn, tàu đỏ–trắng–sọc xanh). Xoá image texture và material gốc.
-6. **Rig (nếu cần):** hải âu rig tay theo quy ước bên trên (`Root`, `Body`, `Wing.L`, `Wing.R`), weight paint, tạo Action. Meshy không rig được động vật.
+6. **Rig (nếu cần):** rig tay theo quy ước bên trên, weight paint, tạo Action. Meshy không rig được động vật.
 7. **Hoàn tất:** đổi tên theo quy ước, chuyển từ `_WIP` sang Collection asset, gắn Collection Exporter, render ảnh duyệt, rồi xuất như model tự dựng.
 
 Kết quả không đạt (méo, quá nhiều chi tiết vụn, giảm mặt hỏng dáng) → báo người dùng và đề xuất prompt mới, không cố sửa tay quá nhiều.

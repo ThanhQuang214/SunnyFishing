@@ -64,7 +64,7 @@ Bố cục màn hình (trên → dưới): HUD · tàu cá + xô · khung lướ
 | 11 | Rùa biển | ↓ | 4 | 2 | 15–21 | 12/12/2, depth 2 | 3 đá, 1 thùng, 3 băng | |
 | 12 | Hải đăng | ← | 6 | 3 | 14–21 | 8/8/3 | 3 đá, 2 thùng, 2 băng, giỏ đỏ 8 | |
 
-- Tranh tối đa **13×14** (lưới 15 cột kể cả viền nước). Tổng cá mỗi màn 49–124.
+- Tranh tối đa **20×20** (lưới tới 22×22 kể cả viền nước; đổi 2026-11-20, trước là 13×14). Nên dùng 13–16 cột cho màn thường, 17–20 cho màn đặc biệt. 12 màn hiện có: tranh ≤ 13×14, tổng cá mỗi màn 49–124. Camera tự vừa khung lưới + tàu theo từng màn (ô nhỏ nhất ở lưới 22 cột ≈ 3 mm trên máy rộng 7 cm). Tranh trên ~115 cá vượt ngân sách tam giác của cá hiện tại → cần cá nhẹ hơn / tắt Animator khi đứng yên (đo trên máy thật).
 - **Mốc cân bằng của bản web** (tham khảo độ khó tương đối; bản Unity dùng bot khác nên số sẽ khác — bot 16 ván, đảo seed sinh xô): Monte Carlo thắng 100% mọi màn. Bot ngẫu nhiên thắng (%) theo màn 1→12: `100, 100, 75, 100, 88, 100, 63, 63, 75, 69, 88, 56`.
 - **Bản Unity** (`LevelPlaythroughTests`, 2026-11-18; vị trí vật cản và chuỗi xô khớp bản web vì cùng seed):
   - Bot tham lam (`MoveSearch`, nhìn trước 2 nước = `bestMove` bản web) thắng 11/12. **Màn 11 thua** (sau 21 nước) — bản web cũng thua; giữ seed 113, ghi là ngoại lệ đã biết, chờ xử lý cùng đợt cân bằng màn 4, 6, 11 (thử trên web: seed 114–123 bot đều thắng).
@@ -109,7 +109,7 @@ Nước: gradient `#42aefb → #92dff5`.
 | **Băng** | Xanh `#86cfff`, độ đục 0.8, vết nứt, viền trắng, vệt loá, sao lấp lánh; cá bên trong ngả xanh ~30%. |
 | **Tàu** | Đỏ–trắng–sọc xanh, cabin mái xanh, cờ bay theo gió, 2 cần câu có phao (thỉnh thoảng chìm tạo gợn), lắc theo sóng, vệt sóng quanh thân. |
 | **Bối cảnh** | 6 hải âu (vỗ cánh / lượn), vệt gió, dải mũi tên ở mép thoát. |
-| **Thắng** | Cầu vồng hiện dần từ chân phải sang chân trái, 18 cá nhảy khỏi mặt biển có gợn → ~3.8 s sau hiện bảng thắng (ruy-băng theo số sao, sao bật lần lượt, ảnh tranh kiểu polaroid, thống kê, pháo giấy). Cầu vồng **không được che thân tàu**. |
+| **Thắng** | Cầu vồng (sprite `T_Rainbow`) hiện ở **giữa màn chơi**, trong suốt (~60%), quay về camera, rộng gần bằng khung; hiện dần từ chân phải sang chân trái, 18 cá nhảy khỏi mặt biển có gợn → ~3.8 s sau hiện bảng thắng (ruy-băng theo số sao, sao bật lần lượt, ảnh tranh kiểu polaroid, thống kê, pháo giấy). Cầu vồng **không được che thân tàu**. |
 | **UI** | Font Nunito. HUD: menu, tên màn, số cá còn lại; banner hải lưu + đếm lượt xoay; 3 nút Hoàn tác / Gợi ý / Chơi lại. Menu chọn màn có ảnh thu nhỏ + sao. Thẻ hướng dẫn = hình minh hoạ + một dòng chữ. |
 
 ---
