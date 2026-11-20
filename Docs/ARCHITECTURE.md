@@ -24,7 +24,7 @@ Luật chơi, màn, hình ảnh: [`GAME_DESIGN.md`](GAME_DESIGN.md). Lộ trình
 | Nước, cá, băng, cờ, cầu vồng | Shader Graph + Material Variant |
 | Chọn đối tượng khi chạm | Collider + Layer + `Physics.Raycast` |
 | Giao diện | **uGUI** (Canvas prefab, Button OnClick nối trong Inspector) + TextMeshPro |
-| Camera vừa màn | Cinemachine + Target Group |
+| Camera vừa màn | `CameraFit` (View) trên Main Camera, gọi qua `GameEventListener` (`EV_LevelStarted`) — thay cho Cinemachine + Target Group (2026-11-20: canh theo khung bao renderer chính xác hơn hình cầu của Target Group với camera ortho nghiêng) |
 | Khối tạm giai đoạn greybox | ProBuilder (qua MCP) |
 
 ---
@@ -58,7 +58,7 @@ SunnyFishing/
 
 Assembly: `SunnyFishing` (Scripts; tham chiếu Input System, TextMeshPro, Timeline, Splines, Cinemachine), `SunnyFishing.Editor` (Scripts/Editor, chỉ Editor — custom tool MCP) và `SunnyFishing.Tests` (Tests/PlayMode). Không chia nhỏ thêm khi chưa cần.
 
-Preset (`Config/Presets/`): `PR_Model_Models` → `Art/Models/**` (scale 1, không camera/đèn/material); `PR_Texture_Pictures` → `Levels/Pictures/**` (Sprite, Point, không nén, không mipmap, Read/Write).
+Preset (`Config/Presets/`): `PR_Model_Models` → `Art/Models/**` (scale 1, không camera/đèn/material, `bakeAxisConversion` tắt); `PR_Texture_Pictures` → `Levels/Pictures/**` (Sprite, Point, không nén, không mipmap, Read/Write).
 
 ---
 
@@ -67,11 +67,11 @@ Preset (`Config/Presets/`): `PR_Model_Models` → `Art/Models/**` (scale 1, khô
 ```
 Main
 ├─ PF_Systems        LevelSession, TapInput, EventSystem (InputSystemUIInputModule), Audio/ (RandomSound + GameEventListener)
-├─ Cameras           Main Camera (ortho, X 47°, nền #42aefb, tắt post-processing) + CM vcam + TargetGroup
+├─ Cameras           Main Camera (ortho, X 47°, nền #42aefb, tắt post-processing) + CameraFit (_levelRoot/_boatRoot, lề 0.5, HUD 8% trên, nút 14% dưới, cỡ tối thiểu 14.5) + GameEventListener(EV_LevelStarted → CameraFit.Fit)
 ├─ World             Directional Light, Water, Seabed, Seagulls (Spline Animate), Ambient VFX, CurrentArrows
 ├─ BoatRoot          tàu của màn được sinh vào đây
 ├─ LevelRoot         prefab màn được sinh vào đây
-├─ WinSequence       PlayableDirector (TL_Win) + PF_Rainbow (đặt sau tàu)
+├─ WinSequence       PlayableDirector (TL_Win) + PF_Rainbow (giữa màn chơi, trong suốt, quay về camera)
 └─ PF_UI             Canvas: Hud, LevelSelect, Win, Lose, Tutorial
 ```
 
@@ -89,7 +89,7 @@ LV_08_Whale            LevelInfo · Board · Current · BucketSpawner · ClearAl
 ├─ Obstacles/          PF_Crate_2x1, PF_Ice, PF_Stone_1x3 …
 ├─ Baskets/            PF_Basket / PF_BasketSea — thứ tự con = thứ tự vào tàu
 ├─ Zones/              (mở rộng) PF_Whirlpool, PF_TargetCell
-└─ Frame               khung gỗ dựng sẵn theo cỡ lưới
+└─ Frame               khung gỗ ghép, gốc ngang mặt nước. **Rộng tối thiểu 15 ô** (tâm cột góc cách nhau ≥ 15.15) để phao câu của tàu luôn rơi trong khung; lưới rộng hơn 15 cột (tranh tới 20×20, lưới 22×22) thì khung ôm sát lưới như cạnh S/N. Lưới ≤ 15 cột: cột góc W/E ở tâm ngang Board.Bounds ± 7.575 (màn hẹp có thêm cột nước trống hai bên; Bounds lẻ nửa ô như màn 5 thì khung lệch nửa ô so với ô); cạnh S/N cách tâm ô ngoài cùng 0.575 theo Bounds. Cạnh S/N theo mẫu màn 3 (Rail4 · Rail4Weed · Rail4Star · 3 × Rail), cạnh W/E bù theo chiều cao; Corner_SW/SE/NE/NW = SM_GridFrame_Corner; lưới quay vào trong (S 180°, N 0°, W 270°, E 90°); Decor_Starfish_k / Decor_Buoy_k = đồ trang trí rải **dưới cạnh S** (khung 15 ô gần chạm mép màn hình, không còn chỗ hai bên); M_Prop
 ```
 
 | Component trên gốc | Field chính |
@@ -104,16 +104,20 @@ LV_08_Whale            LevelInfo · Board · Current · BucketSpawner · ClearAl
 Mỗi **loại** có một prefab gốc; mỗi **biến thể** là Prefab Variant (tối đa 2 tầng variant). Phần hình dùng chung là **nested prefab** → sửa một chỗ, mọi loại cập nhật.
 
 ```
-PF_FishVisual (nested: mesh, Animator AC_Fish, Ripple, Trail)
+PF_FishVisual (nested: model SK_Fish [Root/Body/Tail + SK_Fish_Mesh SkinnedMeshRenderer], Animator AC_Fish, Ripple, Trail)
 PF_Fish          [Fish]        → PF_Fish_R, PF_Fish_O … (chỉ đổi FishColor)
 PF_FishGolden    [GoldenFish]  → … (ví dụ loại mới sau này)
 
-PF_Crate         [Crate]       → PF_Crate_1x2, _2x1, _1x3, _3x1, _2x2, _2x3, _3x2   (đổi Cells, mesh; = CRATE_SHAPES)
+PF_Crate         [Crate]       → PF_Crate_1x2, _2x1, _1x3, _3x1, _2x2, _2x3, _3x2   (đổi Cells; = CRATE_SHAPES)
+                 Visual = mảnh ghép: Cell_i_j (SM_Crate_Cell, ô (i,j) ở (i,0,j)) + Brace_i_j_S/W/N/E (SM_Crate_Brace, chỉ mặt ngoài; xoay Y 0/90/180/270); variant tắt thanh chéo mặt trong, thêm ô
 PF_Stone         [Stone]       → PF_Stone_1x2, _2x1, _1x3, _3x1   (= STONE_SHAPES; counter 0)
+                 Visual = Rock_i_j (SM_Stone_A–D, gốc 1×1 dùng B) + Bridge_k (SM_Stone_Bridge ở giữa hai ô kề); mọi mảnh vật cản dùng M_Prop
 PF_Ice           [Ice]           1 ô; trong màn: override Cells + nhân bản Visual/Block cho từng ô phủ
+                 Visual/Block* = SM_IceCell / SM_IceCell_B (xen kẽ, xoay 0/90/180/270 theo ô), gốc ngang mặt nước; material M_Ice (SG_Ice, trong suốt); Label cao 1.05
 
-PF_Bucket        [Bucket]      → PF_Basket [Basket] → PF_BasketSea (seaOnly + Visual/SeaIcon)
+PF_Bucket        [Bucket]      → PF_Basket [Basket] → PF_BasketSea (seaOnly + Visual/SeaIcon)   Visual: Shell · Inner (nước) · Band (màu cá)
 PF_Boat          [Boat]        → PF_Boat_Small (xoá Slot_2, dời Slot_0/1)
+                 Visual (×2.2, Animator AC_Boat: A_Boat_Idle lặp 4 s) = model SM_Boat [con SM_Boat_Flag (gốc ở cột cờ), SM_Boat_RodA/B (gốc ở chân cần, chỉ xoay Y; clip gật quanh X)], M_Prop
 PF_Whirlpool     [CurrentZone]   PF_TargetCell [TargetCell]   (mở rộng)
 ```
 
@@ -121,16 +125,16 @@ Giỏ (`Baskets/`) tạo sẵn cá ẩn lúc mở màn (prefab lấy từ `FishC
 
 Thư mục: cá trong `Prefabs/Board/`, vật cản trong `Prefabs/Obstacles/`, tàu + xô + giỏ trong `Prefabs/Boat/`. Màn thử: `Scenes/Sandbox/Sandbox.unity` + `LV_Sandbox.prefab` (variant `LV_Base`, không vào `LevelCatalog`).
 
-Đổi class trong variant: `PF_Basket` **xoá component** `Bucket` kế thừa (Removed Component override) rồi thêm `Basket`. Hình tạm giai đoạn 2: khối ProBuilder + material `Art/Materials/Greybox/M_Temp_*` (URP/Lit), thay ở giai đoạn 3–4.
+Đổi class trong variant: `PF_Basket` **xoá component** `Bucket` kế thừa (Removed Component override) rồi thêm `Basket`. Hình tạm giai đoạn 2: khối ProBuilder + material `Art/Materials/Greybox/M_Temp_*` (URP/Lit), thay ở giai đoạn 3–4. Đã thay: cá (`PF_FishVisual` → FBX `Art/Models/Fish/SK_Fish.fbx`; material màu do `FishView` gán lên `SkinnedMeshRenderer`, mỗi variant `PF_Fish_<Mã>` lưu override material); xô/giỏ (`Visual/Shell` thân + thành trong, `Shell`/`Band`/`SeaIcon` dùng `M_Prop` (`SG_Prop`: màu thật từ `Col` của Blender × `_BaseColor`, dải băng nhận màu cá qua `MaterialPropertyBlock`), `Visual/Inner` mặt nước xanh `M_Temp_BucketWater` — không mang màu cá, `Visual/Band` dải băng màu cá do `BucketView._colorRenderers` tô, `SeaIcon` ở giỏ biển; mesh từ `Art/Models/Boat/SM_Bucket.fbx`, `SM_Basket.fbx`; `PF_Basket` override mesh `Shell`/`Inner`/`Band`). Giai đoạn 4: `Inner` nhận `SG_Water`/`SG_Ripple`, cá `SM_FishMini` màu cá bơi trên mặt nước.
 
 | Quy ước | |
 |---|---|
 | Con chuẩn của mọi prefab gốc | `Visual` (nested), `VFX/`, `Audio/`; `Label` (TMP 3D, nghiêng 47°) chỉ ở thứ có số: xô/giỏ, thùng, băng |
 | Ô chiếm | `BoardItem.Cells`: offset từ ô gốc, trải theo +x (cột), +z (hàng). Gốc GameObject đặt ở tâm đáy **ô gốc** (x, z nguyên), không phải tâm cả khối |
-| Kích thước tạm | Cá: thân 0.56 × 0.44 × 0.84 (mặt hướng +z), `Visual` cao 0.25; collider 0.9 × 0.5 × 0.9. Xô: trụ r 0.38 cao 0.55; collider 0.9 × 0.8 × 0.9. Thùng cao 0.8, đá 0.6, băng 0.62. Tàu dài 4.6 theo x, `Slot_*` cao 0.7 |
+| Kích thước | Cá (`SK_Fish`, thật, khối vuông bo tròn): thân 0.58 × 0.50 × 0.60, cả vây 0.82 × 0.675 × 0.83 (rộng × cao × dài, đầu hướng +z, đuôi chẻ đứng), gốc ở tâm thân; `PF_Fish/Visual` phóng ×1.3 và cao 0.325 (đáy chạm mặt nước) để cá kín ô, tranh pixel không thưa — cá thật trên lưới ≈ 1.07 × 0.88 × 1.08 tính cả vây; còn tạm: collider 0.9 × 0.5 × 0.9. Xô (`SM_Bucket`, xô kim loại): miệng r 0.42, cao 0.57, nước ở 0.44, dải băng z 0.08–0.43 (≈ 2/3 thân), gốc tâm đáy, quai gập nằm ngang phía +z; giỏ (`SM_Basket`, xô gỗ 12 thanh): miệng r 0.37, cao 0.52 (tai cầm hai bên x tới 0.60), nước ở 0.40, dải băng z 0.08–0.43, huy hiệu sóng nằm trên dải băng phía −z; trong game `PF_Bucket/Visual` phóng ×2.2 (xô ≈ 1.85 rộng, giỏ thừa kế), collider 1.98 × 1.76 × 1.98, `Label` cao 1.7. Thùng cao 0.8, đá 0.70–1.00, băng 0.62. Tàu (`SM_Boat`): thân 5.3 × 1.8 (x/z), mặt boong cao 0.70, cabin ở +x, gốc tâm đáy (= mặt nước); `PF_Boat/Visual` ×2.2 (≈ 11.7 × 4.0), `Slot_*` cũng ×2.2 (x −3.3 / −0.88 / 1.54, cao 1.54; `PF_Boat_Small` −2.42 / 0.44); phao câu nằm ở z ≈ −5.7 so với gốc tàu, ngay trong khung khi `LevelSession._boatGap` = 5.06 (đổi gap → phao lệch khỏi khung); theo chiều ngang phao ở ≈ +7.1 / −6.8 so với tâm lưới (đã tính `BoatRoot` x −0.5 trong `Main`), vừa trong khung rộng tối thiểu 15 ô của mọi màn |
 | Collider + Layer | Cá: `Fish`; xô/giỏ: `Bucket` |
 | Animator | Cá: `Energy`, `Fly`, `Hint` · Xô: `Arrive`, `Receive`, `Pulse`, `Full` · Vật cản: `Hit`, `Break` |
-| Màu cá | `FishView` áp `FishColor.material` lên `Visual` trong `OnValidate` (thấy ngay trong Editor) |
+| Màu cá | `FishView` áp `FishColor.material` (`M_Fish_<Mã>`, variant của `M_Fish` dùng `SG_Fish`) lên `Visual` trong `OnValidate` (thấy ngay trong Editor). `SG_Fish` đọc mặt nạ `Col`: thân `_BaseColor`, vây sáng hơn `_FinLighten`, mắt `_EyeColor`, con ngươi `_PupilColor`, ánh sáng giả `_LightDir` + `_ShadeRange` |
 | Component trên gốc | Mechanic + View cùng cặp (`Fish` + `FishView`, `Crate` + `ObstacleView`) |
 | Số chỗ trên tàu | = số con `Slot_*` |
 
@@ -194,8 +198,9 @@ ItemView (abstract)               Animator + trigger, Play VFX/âm thanh theo ho
 | | `TapInput` | Input System (`<Pointer>/press`) → raycast layer `Fish`, `Bucket` → `LevelSession.OnTap` |
 | Data | `LevelInfo` | Trên gốc màn: tên, `PIC_*`, prefab tàu, mã thẻ hướng dẫn |
 | | Cây 6.1 | `BoardItem`, `Fish`, `Obstacle`…, `PlayerAction`…, `Bucket`, `WinCondition`… |
-| View | Cây 6.1 | `ItemView`, `FishView` (màu, quay theo hải lưu, ẩn khi vào xô), `BucketView` (màu lòng xô, huy hiệu), `ObstacleView` (số đếm, ẩn khi vỡ) — giai đoạn 2B chưa có animation |
+| View | Cây 6.1 | `ItemView`, `FishView` (màu, quay theo hải lưu, ẩn khi vào xô), `BucketView` (màu dải băng `Band`, huy hiệu), `ObstacleView` (số đếm, ẩn khi vỡ) — giai đoạn 2B chưa có animation |
 | | `CurrentView` | Dải mũi tên, `Shader.SetGlobal` hướng hải lưu |
+| | `CameraFit` | Khi mở màn: khung bao renderer đang hiện dưới `LevelRoot` + `BoatRoot` (theo trục camera) → `orthographicSize` vừa cả rộng lẫn cao (trừ phần HUD/nút, không nhỏ hơn cỡ tối thiểu), dời camera cho nội dung vào giữa vùng chơi; giữ góc nghiêng + độ sâu |
 | | `RandomSound` | AudioSource + nhiều clip + khoảng pitch; `Play()` |
 | | `HudView`, `LevelSelectView`, `LevelButton`, `WinView`, `SafeArea` | UI uGUI |
 | Data | `FishColor`, `GameConfig`, `LevelCatalog`, `GameEvent` (SO); `SaveData` | Mục 8 |
@@ -244,17 +249,21 @@ flowchart LR
 
 | Asset | Nguồn | Ghi chú | Tam giác |
 |---|---|---|---|
-| SK_Fish | Tự dựng | 3 bone, `Fish_Idle/Swim/Fly`, mặt nạ màu | ≤ 600 |
+| SK_Fish | Tự dựng | 3 bone, `Fish_Idle/Swim/Fly`, mặt nạ màu | ≤ 750 |
 | SM_FishMini | Tự dựng | cá trong xô, hạt khi thắng | ≤ 200 |
-| SM_Bucket, SM_Basket | Tự dựng | | ≤ 800 |
-| SM_Crate_*, SM_Stone_*, SM_IceCell | Tự dựng | mỗi kích thước một mesh | ≤ 300 |
-| SM_GridFrame_*, SM_Bobber, SM_Rainbow | Tự dựng | | ≤ 500 |
-| SM_Boat | Meshy web | dọn trong Blender | ≤ 5 000 |
-| SK_Gull | Meshy web | rig trong Blender, `Gull_Flap/Glide` | ≤ 400 |
+| SM_Bucket, SM_Basket | Tự dựng | mỗi FBX kèm `_Inner` (mặt nước xanh), `_Band` (dải băng, `BucketView` tô màu cá); giỏ thêm `_SeaIcon` | ≤ 800 |
+| SM_Crate_Cell, SM_Crate_Brace | Tự dựng (`Blender/Crates.blend`) | mảnh ghép 1 ô: ô thùng 1.0 × 1.0 × 0.8 (các ô áp sát, không khe) + thanh chéo một mặt; ghép mọi cỡ N×M (không kéo giãn mesh) | ≤ 400 mỗi mảnh (358 / 24) |
+| SM_Stone_A–D, SM_Stone_Bridge | Tự dựng (`Blender/Stones.blend`) | 4 tảng 1 ô (cao 0.70–1.00 — cao hơn cá ×1.3, xám đậm để tách khỏi cá; rêu + sỏi phía camera) + mảnh rêu nối giữa hai ô (cao 0.68) | ≤ 300 (270 / 216) |
+| SM_IceCell, SM_IceCell_B | Tự dựng (`Blender/Ice.blend`) | khối băng bo tròn 0.96 × 0.85 (đáy −0.05), trùm kín cá; 2 kiểu vết nứt; `Col` có màu thân/viền/nứt + alpha cho `SG_Ice` sau này | 228 |
+| SM_GridFrame_Rail4, _Rail4Star, _Rail4Weed, _Rail, _Corner | Tự dựng (`Blender/GridFrame.blend`) | khúc gỗ đầu phẳng Ø0.35 nối liền: 4 m (một vòng dây, lưới ở giữa; bản sao biển to, bản rong biển) + thanh bù 1 m + cột góc Ø0.43 có cuộn dây | 254 / 294 / 742 / 186 / 228 |
+| SM_Starfish, SM_Buoy | Tự dựng (`Blender/Decor.blend`) | đồ trang trí nổi bên ngoài khung gỗ: sao biển cam chấm kem (Ø0.67) và phao đỏ trắng 8 đoạn (Ø0.81, khoen + quả nặng); nằm phẳng, gốc ngang mặt nước; `M_Prop`; đặt trong `Frame/Decor_*` của 12 màn | 418 / 540 |
+| T_Rainbow (Sprite 2D) | Người dùng vẽ (`Art/Textures/T_Rainbow.png`) | cầu vồng cho chuỗi thắng: Sprite Single, gốc giữa đáy, 12 × 6.7 trong game, nhập tối đa 1024 (ngoại lệ quy tắc ≤ 512 vì hiện to gần hết bề ngang màn hình), Android ASTC 6×6; `Prefabs/World/PF_Rainbow` = gốc + `Visual` (SpriteRenderer, Sprites-Default, không bóng, nghiêng 47° quay về camera, màu alpha 0.6); đặt ở tâm tranh, dời xuống theo trục lên của camera ~0.32 × chiều cao và kéo về phía camera ~4 để nổi trên cá, scale ~1.15 với lưới 15 ô (chưa gắn vào `WinSequence`/`TL_Win` — giai đoạn 4) | – |
+| SM_Boat (+ _Flag, _RodA, _RodB) | Tự dựng (`Blender/Boat.blend`) | theo concept người dùng; cờ và 2 cần là object con để clip Unity `A_Boat_Idle` lắc; dây + phao thuộc cần | 4 993 (3 913 + 104 + 488 × 2) |
+| SK_Gull | Tự dựng (`Blender/Gull.blend`) | theo concept người dùng (đất sét tròn, đầu cánh + chóp đuôi xám, mỏ/chân cam); cao 0.67, dài 0.84, sải cánh 1.53, gốc dưới chân (đậu được), đầu hướng +z; 6 bone `Root/Body/Wing.L→WingTip.L/Wing.R→WingTip.R`; clip loop `Gull_Flap` (16 khung, đầu cánh trễ pha) và `Gull_Glide` (48 khung); `M_Prop`. Tư thế mặc định của FBX là khung đầu `Gull_Flap` (cánh giơ) — luôn chạy bằng Animator | 778 (người dùng duyệt, vượt mức 400 cũ) |
 
 - Tự dựng qua Blender MCP; Meshy: người dùng tạo trên web, tải GLB vào `Blender/_Imports/<Tên>/`, Claude dọn và bake màu. Chi tiết: `Blender/CLAUDE.md`.
 - Xuất bằng Collection Exporters → `Art/Models/`; Preset Manager áp import settings.
-- Shader Graph: `SG_Water`, `SG_Seabed`, `SG_Fish`, `SG_Ice`, `SG_Flag`, `SG_Ripple`, `SG_Rainbow`. VFX (Particle System): Splash, Dive, Jet, Trail, Stars, Confetti, IceBreak, CrateBreak, WinFish.
+- Shader Graph (`Art/Shaders/`): `SG_Fish` (đã có, Unlit URP), `SG_Prop` (đã có, Unlit URP: `_BaseColor` × màu đỉnh `Col` + ánh sáng giả giống cá; vật dụng tô màu thật trong Blender), `SG_Water`, `SG_Seabed`, `SG_Ice` (đã có, bản 1: như `SG_Prop` + trong suốt, alpha = `Col.a`; dùng cho `M_Ice`), `SG_Flag`, `SG_Ripple`, `SG_Rainbow`. VFX (Particle System): Splash, Dive, Jet, Trail, Stars, Confetti, IceBreak, CrateBreak, WinFish.
 - Tổng < 100k tam giác, < 100 draw call.
 
 ---

@@ -63,7 +63,7 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Fish_G
       objectReference: {fileID: 0}
-    - target: {fileID: 1269161991721920150, guid: 78f9360c66776b44aa22d66e91460acc,
+    - target: {fileID: 3608630765836487914, guid: 78f9360c66776b44aa22d66e91460acc,
         type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
@@ -74,11 +74,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c,
         type: 2}
-    - target: {fileID: 8636868149293497062, guid: 78f9360c66776b44aa22d66e91460acc,
-        type: 3}
-      propertyPath: m_Materials.Array.data[0]
-      value: 
-      objectReference: {fileID: 2100000, guid: 16cc74897db29164e8b4f4f9e5e9e49d, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

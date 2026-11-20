@@ -78,21 +78,34 @@ Ghi chú: class khung (`BoardItem`, `Fish`, `Obstacle`→`Crate`/`Stone`/`Ice`, 
 
 ## 3. Model
 
-Trạng thái: chưa bắt đầu
+Trạng thái: 3.1 xong 2026-11-18 (làm lại cá, xô, giỏ 2026-11-19) · 3.2 đang làm 2026-11-19 — xong thùng, đá, băng, khung, đồ trang trí, cầu vồng, tàu, hải âu (2026-11-20) — chờ người dùng duyệt đóng giai đoạn
 
-Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/_Previews/` → 👀 duyệt → xuất → thay `Visual` trong prefab (không đổi cấu trúc prefab).
+Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/_Previews/` (camera ở phía +Y Blender = góc game) → 👀 duyệt → xuất → thay `Visual` trong prefab (không đổi cấu trúc prefab).
 
-- [ ] Kiểm tra hướng xuất lần đầu bằng khối có mũi tên (+Z, scale 1)
-- [ ] `SK_Fish` + 3 Action (duyệt kỹ nhất: dáng, mặt nạ màu)
-- [ ] `SM_Bucket`, `SM_Basket`, `SM_FishMini`
-- [ ] `SM_Crate_*`, `SM_Stone_*`, `SM_IceCell`
-- [ ] `SM_GridFrame_*`, `SM_Bobber`, `SM_Rainbow`
-- [ ] `SM_Boat` — người dùng tạo trên Meshy web, đặt GLB vào `Blender/_Imports/Boat/`
-- [ ] `SK_Gull` — Meshy web + rig trong Blender
+### 3.1 Cá, xô, giỏ — xong 2026-11-18
+
+File nguồn: `Blender/Fish_v2.blend` (`SK_Fish`, `SM_FishMini`), `Blender/Props_v2.blend` (`SM_Bucket`, `SM_Basket`).
+
+- [x] Kiểm tra hướng xuất lần đầu bằng khối có mũi tên (+Z, scale 1) — đạt sau khi tắt `bakeAxisConversion` trong `PR_Model_Models`; ghi ở `Blender/CLAUDE.md`
+- [x] `SK_Fish` + 3 Action (duyệt kỹ nhất: dáng, mặt nạ màu) — 404 tam giác, đuôi ngang (người dùng chọn phương án B), clip `Fish_Idle/Swim/Fly` loop; đã thay vào `PF_FishVisual`. **Làm lại 2026-11-19 theo concept mới của người dùng:** cá khối vuông bo tròn kiểu đất sét, 742 tam giác (người dùng chọn 500–750), đuôi chẻ đứng, giữ rig/Action/mặt nạ; `Fish.blend` v1 đã xoá. Ảnh: `Blender/_Previews/SK_Fish_v2_*.png`
+- [x] `SM_Bucket`, `SM_Basket`, `SM_FishMini` — xô 744, giỏ 764 (+ huy hiệu sóng 94) — **2026-11-19 làm lại theo concept người dùng:** xô kim loại 782, giỏ = xô gỗ 608 (+ huy hiệu 94), dải băng ~2/3 thân, ảnh `SM_Bucket_Basket_v2_*.png`; cá mini 130 tam giác (2026-11-19 làm lại cùng kiểu khối vuông: 200 tam giác, ảnh `SM_FishMini_v2_1.png`); nước xanh bên trong + dải băng màu cá (`Visual/Band`) theo góp ý người dùng; thay mesh trong `PF_Bucket`, `PF_Basket`, `PF_BasketSea`; `SM_FishMini` chờ giai đoạn 4 (cá bơi trong xô, hạt thắng). Nguồn: `Blender/Props_v2.blend`, `Blender/Fish_v2.blend`
+- [x] (làm sớm từ giai đoạn 4) `SG_Fish` bản 1: đọc mặt nạ `Col` — vây sáng hơn, mắt trắng, con ngươi tối, ánh sáng giả; `M_Fish` + 10 variant đã dùng
+- [x] Console sạch, PlayMode 23/24 (màn 11 thua — lỗi đã biết, chờ cân bằng màn), tài liệu + graphify cập nhật
+
+### 3.2 Vật cản, khung, tàu, hải âu — đang làm
+
+- [x] `SM_Crate_*`, `SM_Stone_*` — 2026-11-19 theo concept người dùng, dạng mảnh ghép: thùng `SM_Crate_Cell` + `SM_Crate_Brace` (`Blender/Crates.blend`), đá `SM_Stone_A–D` + `SM_Stone_Bridge` (`Blender/Stones.blend`); đã ghép vào `PF_Crate` + 7 cỡ, `PF_Stone` + 4 cỡ (`M_Prop`). Ảnh: `Blender/_Previews/SM_Crate_v1_1.png`, `SM_Stone_v1_1.png`, `SM_Crate_Stone_InUnity_LV09.png`
+- [x] `SM_IceCell` (+ `_B`) — 2026-11-19 theo concept người dùng (`Blender/Ice.blend`); đã thay khối ProBuilder trong `PF_Ice` và 59 ô băng ở 6 màn + `LV_Sandbox`. Ảnh: `Blender/_Previews/SM_IceCell_*.png`. `SG_Ice` bản 1 làm sớm (trong suốt, đọc màu + alpha từ `Col`), `M_Ice`; băng xanh đậm hơn nước, viền + nứt trắng
+- [x] Khung lưới — 2026-11-19 theo concept người dùng: `SM_GridFrame_Rail4` (+ `Star`, `Weed`), `SM_GridFrame_Rail` (bù 1 m), `SM_GridFrame_Corner` (`Blender/GridFrame.blend`); đã thay khung ProBuilder trong 12 màn (16–24 thanh + 4 góc mỗi màn). Ảnh: `Blender/_Previews/SM_GridFrame_*.png`
+- [x] Đồ trang trí ngoài khung — 2026-11-19 theo concept người dùng: `SM_Starfish`, `SM_Buoy` (`Blender/Decor.blend`), đã xuất `Art/Models/Decor/`. Ảnh: `Blender/_Previews/SM_Starfish_Buoy_*.png`
+- [x] Đặt sao biển, phao quanh khung trong 12 màn (`Frame/Decor_*`, 3–6 món mỗi màn, rải theo góc dưới; màn hẹp thêm hai bên). 2026-11-20: mọi khung nới/căn về rộng 15 ô theo màn 3–4 (màn 1, 2 nới; màn 5 sửa lệch nửa ô), đồ trang trí hai bên của màn 1, 2 dời xuống dưới cạnh S. Ảnh: `Blender/_Previews/SM_Decor_InUnity_LV01.png`, `_LV09.png`
+- [x] Cầu vồng — 2026-11-20: người dùng dùng Sprite 2D `Art/Textures/T_Rainbow.png` (thay cho mesh `SM_Rainbow`); đã chỉnh import, tạo `Prefabs/World/PF_Rainbow`; hiện ở giữa màn chơi, trong suốt 60%, quay về camera; thử ở màn 9 (`Blender/_Previews/T_Rainbow_InUnity_LV09.png`). Hiện dần + gắn `TL_Win` ở giai đoạn 4
+- [x] `SM_Boat` — 2026-11-20 tự dựng theo concept người dùng (thay cho Meshy; `Blender/Boat.blend`), 4 993 tam giác: thân đỏ–kem–sọc xanh, boong gỗ, cabin mái xanh, cờ, bảng "Sunny" + 2 phao quay về camera, 2 ghế xếp + 2 cần câu to ở mạn phía camera, dây căng vắt qua khung (phao nổi ngay trong khung); con `SM_Boat_Flag`, `SM_Boat_RodA/B` để làm animation. Đã thay vào `PF_Boat` (đã xoá 5 khối ProBuilder cũ), `_boatGap` 2.4 → 5.06, clip `A_Boat_Idle` (cờ đung đưa, cần nhún lệch nhịp) + `AC_Boat` làm sớm từ giai đoạn 4. Ảnh: `Blender/_Previews/SM_Boat_*.png`
+- [x] `SK_Gull` — 2026-11-20 tự dựng theo concept người dùng (thay cho Meshy; `Blender/Gull.blend`), 778 tam giác, rig 6 bone (thêm `WingTip.L/R` theo yêu cầu để vỗ cánh nhịp nhàng), `Gull_Flap` 16 khung + `Gull_Glide` 48 khung, đã xuất `Art/Models/Gull/SK_Gull.fbx` (clip đặt tên + loop). Prefab + Spline Animate ở giai đoạn 4. Ảnh: `Blender/_Previews/SK_Gull_*.png`
 
 **Xong khi:** không còn khối ProBuilder trong prefab; tổng < 100k tam giác.
 
-> Câu lệnh: *Làm giai đoạn 3, bắt đầu với `SK_Fish`; gửi ảnh render cho mình duyệt trước khi xuất.*
+> Câu lệnh: *Làm giai đoạn 3.2 trong `Docs/ROADMAP.md` qua Unity MCP, bắt đầu với `SM_Crate_*`; gửi ảnh render cho mình duyệt trước khi xuất.*
 
 ---
 
@@ -100,13 +113,14 @@ Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/
 
 Trạng thái: chưa bắt đầu
 
-- [ ] Shader Graph: `SG_Fish` (mặt nạ màu), `SG_Water`, `SG_Seabed`, `SG_Ice`, `SG_Flag`, `SG_Ripple`, `SG_Rainbow`
-- [ ] Animator: `AC_Fish`, `AC_Bucket`, `AC_Obstacle`; clip Unity cho tàu lắc, phao, xô nhún, huy hiệu, "Đầy!"
+- [ ] Shader Graph: `SG_Fish` (mặt nạ màu — **bản 1 xong sớm 2026-11-18** ở giai đoạn 3: vây/mắt/con ngươi + ánh sáng giả; còn bụng sáng, lưng đậm, vảy), `SG_Water`, `SG_Seabed`, `SG_Ice`, `SG_Flag`, `SG_Ripple`, `SG_Rainbow`
+- [ ] Animator: `AC_Fish`, `AC_Bucket`, `AC_Obstacle`; clip Unity cho tàu lắc, phao, xô nhún, huy hiệu, "Đầy!" (đã có sớm `AC_Boat` + `A_Boat_Idle`: cờ + cần câu; còn tàu lắc theo sóng)
 - [ ] `FishView.FlyTo` hoàn chỉnh: bơi 1 ô → lặn → bật lên → bay vòng vào xô; `BucketView`, `ObstacleView`, `CurrentView`
 - [ ] VFX: Splash, Dive, Jet, Trail, Stars, IceBreak, CrateBreak, Confetti, WinFish
 - [ ] Nối `GameEventListener` trên prefab (âm thanh tạm, hạt, animation, rung camera)
 - [ ] Hải âu + Spline Animate; dải mũi tên hải lưu; vệt gió
-- [ ] Cinemachine + Target Group vừa mọi cỡ lưới; `TL_Win` (cầu vồng sau tàu, cá nhảy, Signal → thắng)
+- [x] Camera vừa mọi cỡ lưới — làm sớm 2026-11-20 bằng `CameraFit` (thay Cinemachine + Target Group); thử màn 1 và lưới giả 22×22 (`Blender/_Previews/CameraFit_Fake22.png`). Còn chỉnh `_topReserve`/`_bottomReserve` khi có HUD + nút thật
+- [ ] `TL_Win` (cầu vồng giữa màn chơi trong suốt, cá nhảy, Signal → thắng)
 
 **Xong khi:** ảnh Game view khớp GAME_DESIGN mục 4.
 

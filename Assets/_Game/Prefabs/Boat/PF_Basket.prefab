@@ -8,6 +8,12 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 28307729528970236, guid: 46ac341305e48f440ad865eec0932a82,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 7946572898720310174, guid: 786e1d2bd86834f4a93f3040adf75f39,
+        type: 3}
     - target: {fileID: 4139798343379302911, guid: 46ac341305e48f440ad865eec0932a82,
         type: 3}
       propertyPath: m_Name
@@ -17,7 +23,13 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: 2100000, guid: 988d106bf63c2ea41bf61d8c55cba14f, type: 2}
+      objectReference: {fileID: 2100000, guid: 5a2d7a9a044701643956a2aba547219d, type: 2}
+    - target: {fileID: 5496902848174247675, guid: 46ac341305e48f440ad865eec0932a82,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 8584677812743688652, guid: 786e1d2bd86834f4a93f3040adf75f39,
+        type: 3}
     - target: {fileID: 6976353931411813435, guid: 46ac341305e48f440ad865eec0932a82,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -68,6 +80,12 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7328493766412769722, guid: 46ac341305e48f440ad865eec0932a82,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4423689856047409914, guid: 786e1d2bd86834f4a93f3040adf75f39,
+        type: 3}
     m_RemovedComponents:
     - {fileID: 7539018226850847398, guid: 46ac341305e48f440ad865eec0932a82, type: 3}
     m_RemovedGameObjects: []

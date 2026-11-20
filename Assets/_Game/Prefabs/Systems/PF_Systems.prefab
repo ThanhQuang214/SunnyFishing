@@ -173,6 +173,7 @@ MonoBehaviour:
   _levelRoot: {fileID: 0}
   _boatRoot: {fileID: 0}
   _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
+  _boatGap: 2.4
   _levelStarted: {fileID: 11400000, guid: 2eb907c164b5de044ba00bdf37b236d3, type: 2}
   _levelWon: {fileID: 11400000, guid: 9f8af62c5be7d534f927141a1f2b686c, type: 2}
   _levelLost: {fileID: 11400000, guid: f48b92566311f564795a53115fb91fc7, type: 2}

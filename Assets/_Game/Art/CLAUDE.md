@@ -14,7 +14,8 @@
 ## Material & Shader
 
 - Chỉ **Shader Graph** (`SG_*`). Thuộc tính `_PascalCase`.
-- Cá: `M_Fish` gốc → **Material Variant** `M_Fish_<Mã>` mỗi màu. Sửa chung ở gốc.
+- Cá: `M_Fish` gốc (`SG_Fish`) → **Material Variant** `M_Fish_<Mã>` mỗi màu (chỉ override `_BaseColor`). Sửa chung ở gốc. Variant lưu shader riêng: đổi shader của `M_Fish` thì gán lại shader cho cả 10 variant.
+- Đồ vật (xô, giỏ; sau này thùng, đá, tàu): `M_Prop` (`SG_Prop`) lấy màu thật từ Color Attribute `Col` tô trong Blender × `_BaseColor` (trắng); phần nhận màu cá (dải băng) đổi `_BaseColor` bằng `MaterialPropertyBlock`. Không tạo material màu riêng cho từng vật. Vật trong suốt (băng): `M_Ice` (`SG_Ice`), alpha lấy từ `Col.a`.
 - Giá trị toàn cục (hướng hải lưu) đặt bằng `Shader.SetGlobal*` chỉ trong `Current`.
 - Không tạo material bằng code lúc chạy (giữ SRP Batcher). Vật ít (xô) mới dùng `MaterialPropertyBlock`.
 
