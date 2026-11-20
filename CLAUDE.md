@@ -16,7 +16,7 @@ Game giải đố casual màn hình dọc: tranh pixel làm từ cá, chạm đ�
 2. **Mọi thao tác Editor qua Unity MCP — AI Game Developer** (mục dưới). Không sửa tay YAML (`.unity .prefab .asset .mat .controller .playable`), không tự tạo `.meta`.
 3. **File nhỏ, một vai trò:** mỗi file chỉ là **Mechanic** (luật), **View** (animation/hình/tiếng) hoặc **Data** (SO). File ≤ 300 dòng (mục tiêu ~150), hàm ≤ 30 dòng, không hàm phức tạp. Chi tiết: `Assets/_Game/Scripts/CLAUDE.md`.
 4. **Mở rộng bằng kế thừa:** loại mới = class con của `Fish` / `Obstacle` / `Zone` / `PlayerAction` / `WinCondition` (view: `ItemView`) + prefab gốc mới; biến thể = Prefab Variant. Không sửa `Board` để thêm loại (ARCHITECTURE mục 6.1).
-5. **Số liệu không nằm trong code:** field Inspector, `GameConfig`, `FishColor`, `LevelCatalog`.
+5. **Số liệu không nằm trong code:** field Inspector, `GameConfig`, `FishColor`, `LevelData`, `LevelCatalog`.
 6. **Không đổi luật ngầm:** đổi luật → sửa `GAME_DESIGN.md` → sửa component → chạy PlayMode test.
 7. **Không thêm package / asset bên thứ ba** khi chưa hỏi.
 8. **Không dùng API Unity 2023+/6** (`Awaitable`, Audio Random Container…); chưa chắc → kiểm bằng `rql-schema` hoặc reflection trong `script-execute`. C# 9, tránh `record`/`init`.
@@ -48,7 +48,7 @@ Game giải đố casual màn hình dọc: tranh pixel làm từ cá, chạm đ�
 
 ## Không làm
 
-- Không tạo scene mỗi màn (màn là prefab; scene thử để `Scenes/Sandbox/`).
+- Không tạo scene hay prefab mỗi màn: màn là asset `LevelData` (`Levels/Data/`), dựng lúc chạy vào prefab chung `LV_Base`; scene thử để `Scenes/Sandbox/`.
 - Không `FindObjectOfType`, `GameObject.Find`, singleton tĩnh; tham chiếu nối qua Inspector hoặc `GetComponentInChildren` trong cùng prefab.
 - Không `Destroy` đối tượng trong màn đang chơi (dùng `SetActive(false)` để hoàn tác được).
 - Không post-processing, tone mapping, bloom mạnh (lệch màu cá đã chốt).

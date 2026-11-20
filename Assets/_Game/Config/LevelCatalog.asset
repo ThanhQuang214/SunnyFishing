@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: LevelCatalog
   m_EditorClassIdentifier: 
   _levels:
-  - {fileID: 4118864705722141086, guid: 83235cbae1f876a46b88cc2372b158e5, type: 3}
-  - {fileID: 3565753051555513452, guid: b633d769ed60cb24f9ff98bda0ae9340, type: 3}
-  - {fileID: 1531230580175987640, guid: 372420b1ec3bd7346a2ff87f9c051848, type: 3}
-  - {fileID: 8020053747491721750, guid: 0a7269e4595731a40be1251360efd163, type: 3}
-  - {fileID: 2880034721452127377, guid: f2216951fd9074a46a9cf993aa65030f, type: 3}
-  - {fileID: 3330373749183596227, guid: 2d2718c590bd2734898318c36e7f2699, type: 3}
-  - {fileID: 8742212373184606440, guid: 90b96aa68f3a56e478086d4b30f9b069, type: 3}
-  - {fileID: 4558832076452586426, guid: 4d913d08caf46e643a89964115a8d0a4, type: 3}
-  - {fileID: 4125390178627787138, guid: 052c18e28570ea442b0ba1f2d901970b, type: 3}
-  - {fileID: 8697568521583950927, guid: d9d1c245bb9816e4aa6c022918a26c63, type: 3}
-  - {fileID: 8201214862073613784, guid: 0f8f61260411f32489f1971995409c10, type: 3}
-  - {fileID: 2931574862985503621, guid: d4be75846c9fb634fab3fa3fedac040d, type: 3}
+  - {fileID: 11400000, guid: 66f5de7dc56341a49aebec294b7440b1, type: 2}
+  - {fileID: 11400000, guid: ba23970854a100e4e96074fcf73f008f, type: 2}
+  - {fileID: 11400000, guid: cb554b8d37cde9f4eadc8a3eb4594dc8, type: 2}
+  - {fileID: 11400000, guid: 75acb0af8098fa54eb88f6992e628e1a, type: 2}
+  - {fileID: 11400000, guid: 79136abdde10070479dae3bfc6d25d8b, type: 2}
+  - {fileID: 11400000, guid: 5cfbbcdb90974e7458c899960fd2ff56, type: 2}
+  - {fileID: 11400000, guid: c574ec3e71b748746bfa37bec8d0b0ed, type: 2}
+  - {fileID: 11400000, guid: 8c2edfb0eaeaf514d9bdf10c5d7f0618, type: 2}
+  - {fileID: 11400000, guid: 38fc567175edc5441adf57fe27d69291, type: 2}
+  - {fileID: 11400000, guid: 31fe156dc1df4c2428a5f4a4b2d169d8, type: 2}
+  - {fileID: 11400000, guid: 17edce637f10257408014a01d332cf08, type: 2}
+  - {fileID: 11400000, guid: 102cadf3554f2c44ca59e07f25d0d4c5, type: 2}

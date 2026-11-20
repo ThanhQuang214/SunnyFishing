@@ -170,6 +170,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _catalog: {fileID: 11400000, guid: 291b6a78914c1d44a9fcd992e2fe32f6, type: 2}
   _startLevel: {fileID: 0}
+  _levelTemplate: {fileID: 3592908811862596919, guid: b8474b6b3cc709848bd2440807eb1010,
+    type: 3}
+  _kit: {fileID: 11400000, guid: 0662664a4afae89448c6cbe68e3f8507, type: 2}
   _levelRoot: {fileID: 0}
   _boatRoot: {fileID: 0}
   _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}

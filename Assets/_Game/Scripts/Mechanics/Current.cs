@@ -23,6 +23,13 @@ namespace SunnyFishing
         /// <summary>Hướng vừa đổi (xoay hoặc hoàn tác); View quay cá, cập nhật mũi tên.</summary>
         public event Action Rotated;
 
+        /// <summary>Đặt hướng và nhịp xoay từ LevelData (trước Init).</summary>
+        public void Configure(ExitDirection direction, int turnsPerRotation)
+        {
+            _direction = direction;
+            _turnsPerRotation = turnsPerRotation;
+        }
+
         public void Init()
         {
             _dir = _direction;

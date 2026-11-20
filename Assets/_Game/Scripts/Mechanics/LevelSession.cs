@@ -10,7 +10,11 @@ namespace SunnyFishing
         [Header("Màn")]
         [SerializeField] private LevelCatalog _catalog;
         [Tooltip("Thử một màn lẻ (Sandbox). Có giá trị thì bỏ qua catalog lúc bắt đầu.")]
-        [SerializeField] private GameObject _startLevel;
+        [SerializeField] private LevelData _startLevel;
+        [Tooltip("Prefab màn chung (LV_Base): Board, Current, BucketSpawner, Fish/, Obstacles/, Baskets/, Frame.")]
+        [SerializeField] private GameObject _levelTemplate;
+        [Tooltip("Bảng màu cá + prefab vật cản/giỏ để dựng màn từ LevelData.")]
+        [SerializeField] private LevelKit _kit;
         [SerializeField] private Transform _levelRoot;
         [SerializeField] private Transform _boatRoot;
         [SerializeField] private GameConfig _config;
@@ -29,7 +33,7 @@ namespace SunnyFishing
         private HintFinder _hints;
         private TurnResolver _turns;
         private MoveSearch _search;
-        private GameObject _levelPrefab;
+        private LevelData _levelData;
         private Component _selected;
         private int _index;
         private int _undoLeft, _hintLeft, _undoUsed;
@@ -76,7 +80,14 @@ namespace SunnyFishing
         }
 
         [ContextMenu("Chơi lại")]
-        public void Restart() => Spawn(_levelPrefab);
+        public void Restart() => Spawn(_levelData);
+
+        /// <summary>Chơi một LevelData bất kỳ (Level Editor chơi thử, công cụ tạo danh sách xô).</summary>
+        public void Play(LevelData data)
+        {
+            _index = -1;
+            Spawn(data);
+        }
 
         [ContextMenu("Màn kế tiếp")]
         public void Next()
@@ -132,11 +143,11 @@ namespace SunnyFishing
             SetStatus(_turns.EndMove());
         }
 
-        private void Spawn(GameObject levelPrefab)
+        private void Spawn(LevelData data)
         {
-            _levelPrefab = levelPrefab;
-            _loader ??= new LevelLoader(_levelRoot, _boatRoot, _boatGap);
-            _ctx = _loader.Spawn(levelPrefab, _actions, SeedOffset);
+            _levelData = data;
+            _loader ??= new LevelLoader(_levelRoot, _boatRoot, _boatGap, _levelTemplate, _kit);
+            _ctx = _loader.Spawn(data, _actions, SeedOffset);
             if (_ctx == null) return;
             _hints = new HintFinder(_actions);
             _turns = new TurnResolver(_ctx, _hints);

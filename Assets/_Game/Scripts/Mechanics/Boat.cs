@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,6 +13,12 @@ namespace SunnyFishing
         private Bucket[] _buckets;
 
         public int SlotCount => _slots.Count;
+
+        /// <summary>Hàng chờ lên tàu vừa đổi (QueueView trên Ramp của tàu hiện xô chờ).</summary>
+        public event Action<IReadOnlyList<QueueEntry>> QueueChanged;
+
+        /// <summary>BucketSpawner (ở màn) báo hàng chờ cho tàu, vì hình hàng chờ nằm trên tàu.</summary>
+        public void ShowQueue(IReadOnlyList<QueueEntry> queue) => QueueChanged?.Invoke(queue);
 
         private void Awake()
         {

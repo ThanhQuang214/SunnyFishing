@@ -3,13 +3,14 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Hàng chờ xô: giỏ có sẵn lên trước, sau đó sinh xô theo trạng thái bàn (GAME_DESIGN mục 2). Seed cố định.</summary>
+    /// <summary>Hàng chờ xô: giỏ có sẵn lên trước, sau đó lấy lần lượt từ danh sách xô cố định của màn (GAME_DESIGN mục 2).
+    /// Danh sách trống → sinh xô theo trạng thái bàn (BucketPlanner, seed cố định) — chỉ để công cụ tạo danh sách.</summary>
     public class BucketSpawner : MonoBehaviour, IUndoable
     {
         [Tooltip("Prefab xô (PF_Bucket) sinh lúc chạy.")]
         [SerializeField] private Bucket _bucketPrefab;
 
-        [Header("Luật sinh xô")]
+        [Header("Bộ sinh xô (công cụ; LevelData.Configure ghi đè)")]
         [SerializeField] private int _seed = 1;
         [Tooltip("Sức chứa nhỏ nhất / lớn nhất.")]
         [SerializeField, Min(1)] private int _capMin = 8;
@@ -22,7 +23,7 @@ namespace SunnyFishing
         [SerializeField, Min(0)] private int _maxDeficit = 2;
         [Tooltip("Số lớp nhìn trước cho xô mù.")]
         [SerializeField, Min(1)] private int _depth = 1;
-        [Tooltip("Số xô chờ hiện trước ở mũi tàu.")]
+        [Tooltip("Số xô chờ hiện trước trên Ramp cạnh tàu.")]
         [SerializeField, Min(1)] private int _queueLength = 2;
 
         private readonly List<QueueEntry> _queue = new List<QueueEntry>();
@@ -31,6 +32,9 @@ namespace SunnyFishing
         private BucketPlanner _planner;
         private SeededRandom _rng;
         private bool _started;
+        private readonly List<BucketSpec> _sequence = new List<BucketSpec>();
+        private readonly List<QueueEntry> _planned = new List<QueueEntry>();
+        private int _next;
 
         public int CapMin => _capMin;
         public int CapMax => _capMax;
@@ -41,6 +45,18 @@ namespace SunnyFishing
         public bool Started => _started;
         public SeededRandom Rng => _rng;
         public IReadOnlyList<QueueEntry> Queue => _queue;
+        public bool UsesSequence => _sequence.Count > 0;
+        /// <summary>Xô bộ sinh đã quyết từ lúc mở màn (công cụ ghi lại thành danh sách cố định).</summary>
+        public IReadOnlyList<QueueEntry> Planned => _planned;
+
+        /// <summary>Thông số bộ sinh + danh sách xô cố định từ LevelData. Gọi trước Init.</summary>
+        public void Configure(BucketGenParams p, IReadOnlyList<BucketSpec> sequence)
+        {
+            _seed = p.Seed; _capMin = p.CapMin; _capMax = p.CapMax; _slack = p.Slack;
+            _blind = p.Blind; _maxDeficit = p.MaxDeficit; _depth = p.Depth;
+            _sequence.Clear();
+            if (sequence != null) _sequence.AddRange(sequence);
+        }
 
         /// <summary>Đưa giỏ lên tàu / vào hàng chờ, nạp xô. Gọi khi sinh màn.</summary>
         public void Init(LevelContext ctx, IReadOnlyList<Basket> baskets)
@@ -49,6 +65,8 @@ namespace SunnyFishing
             _rng = new SeededRandom(_seed + ctx.SeedOffset);
             _planner = new BucketPlanner(this, ctx);
             _queue.Clear();
+            _planned.Clear();
+            _next = 0;
             _started = false;
             PlaceBaskets(baskets);
             Refill();
@@ -69,6 +87,7 @@ namespace SunnyFishing
                 _ctx.Boat.Place(s, Materialize(entry));
                 TopUp();
             }
+            _ctx.Boat.ShowQueue(_queue);
         }
 
         private void PlaceBaskets(IReadOnlyList<Basket> baskets)
@@ -89,8 +108,23 @@ namespace SunnyFishing
 
         private void TopUp()
         {
-            while (_queue.Count < _queueLength && _planner.TryPlan(out var entry))
+            while (_queue.Count < _queueLength && TryNext(out var entry))
                 _queue.Add(entry);
+        }
+
+        private bool TryNext(out QueueEntry entry)
+        {
+            entry = default;
+            if (UsesSequence)
+            {
+                if (_next >= _sequence.Count) return false;
+                var spec = _sequence[_next++];
+                entry = new QueueEntry(spec.Color, spec.Capacity);
+                return true;
+            }
+            if (!_planner.TryPlan(out entry)) return false;
+            _planned.Add(entry);
+            return true;
         }
 
         private Bucket Materialize(QueueEntry entry)
@@ -113,7 +147,7 @@ namespace SunnyFishing
 
         public object Save() => new State
         {
-            Rng = _rng.State, Started = _started, Queue = _queue.ToArray(),
+            Rng = _rng.State, Started = _started, Next = _next, Planned = _planned.Count, Queue = _queue.ToArray(),
         };
 
         public void Load(object state)
@@ -121,14 +155,20 @@ namespace SunnyFishing
             var s = (State)state;
             _rng.State = s.Rng;
             _started = s.Started;
+            _next = s.Next;
+            // Bot nhìn trước rồi hoàn tác: bỏ các xô sinh trong nhánh đã huỷ.
+            if (_planned.Count > s.Planned) _planned.RemoveRange(s.Planned, _planned.Count - s.Planned);
             _queue.Clear();
             _queue.AddRange(s.Queue);
+            if (_ctx != null) _ctx.Boat.ShowQueue(_queue);
         }
 
         private struct State
         {
             public uint Rng;
             public bool Started;
+            public int Next;
+            public int Planned;
             public QueueEntry[] Queue;
         }
     }

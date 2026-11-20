@@ -17,7 +17,7 @@ Bố cục màn hình (trên → dưới): HUD · tàu cá + xô · khung lướ
 
 1. **Hải lưu (hướng thoát chung):** trái / trên / phải / dưới. Cá chỉ ra được khi ô *ngay trước* nó theo hướng đó trống hoặc nằm ngoài lưới.
 2. **Chạm lấy cả đàn:** chạm một cá → cả đàn cùng màu liền nhau (4 hướng) đi ra, **lớp ngoài trước**, tới khi hết chỗ trong các xô cùng màu trên tàu hoặc con kế tiếp bị chặn.
-3. **Tàu và xô:** tàu có **3 chỗ** (màn "tàu nhỏ": 2). Xô tự lên tàu từ hàng đợi (hiện 2 xô kế tiếp dạng chấm màu ở mũi tàu). Xô đầy → cất đi, xô kế tiếp vào thay. Hàng đợi chỉ dịch khi xô trước đã lên tàu xong.
+3. **Tàu và xô:** tàu có **3 chỗ** (màn "tàu nhỏ": 2). Xô tự lên tàu từ hàng đợi (hiện 2 xô/giỏ kế tiếp đứng trên **Ramp** — sàn gỗ nhỏ ngay dưới bên trái tàu; nhỏ hơn xô trên tàu để không làm người chơi phân tâm; xô gần tàu hơn lên trước). Xô đầy → cất đi, xô kế tiếp vào thay. Hàng đợi chỉ dịch khi xô trước đã lên tàu xong. **Xô lấy lần lượt từ danh sách xô cố định của màn** (đổi 2026-11-20; trước là sinh theo trạng thái bàn): chơi lại luôn ra cùng dãy xô, Ramp luôn hiện 2 xô kế tiếp (ít hơn khi gần hết danh sách). Danh sách được tạo bằng bộ sinh xô bên dưới + bot kiểm tra thắng được.
 4. **Giỏ cá đổ (pre-filled):** chiếm một chỗ trên tàu tới khi hết cá. Chạm giỏ rồi:
    - chạm xô cùng màu → đổ vào xô, hoặc
    - chạm một đàn cùng màu đang thoát được → **thả ra biển**: cá rơi vào ô trống trong bán kính 2.
@@ -34,7 +34,10 @@ Bố cục màn hình (trên → dưới): HUD · tàu cá + xô · khung lướ
    - Bàn bị vật cản khoá hết, hoặc tàu còn chỗ mà không sinh được xô → mọi bộ đếm vật cản giảm 1.
 9. **Trợ giúp mỗi màn:** 5 lần hoàn tác, 3 gợi ý. **Sao:** dùng hoàn tác ≤ 1 → 3 sao; ≤ 3 → 2 sao; còn lại 1 sao.
 
-### Bộ sinh xô (theo trạng thái bàn, seed cố định — hoàn tác giữ nguyên rng)
+### Bộ sinh xô (công cụ tạo danh sách xô cố định cho từng màn; theo trạng thái bàn, seed cố định)
+
+Không chạy lúc chơi. Công cụ cho bot tham lam chơi với bộ sinh này, ghi dãy xô nhận được thành danh sách của màn, rồi kiểm lại: bot phải thắng khi xô lấy từ danh sách (xô lên tàu ngay khi có chỗ). Không đạt thì thử seed kế tiếp.
+
 
 | Tham số | Ý nghĩa |
 |---|---|
@@ -69,6 +72,7 @@ Bố cục màn hình (trên → dưới): HUD · tàu cá + xô · khung lướ
 - **Bản Unity** (`LevelPlaythroughTests`, 2026-11-18; vị trí vật cản và chuỗi xô khớp bản web vì cùng seed):
   - Bot tham lam (`MoveSearch`, nhìn trước 2 nước = `bestMove` bản web) thắng 11/12. **Màn 11 thua** (sau 21 nước) — bản web cũng thua; giữ seed 113, ghi là ngoại lệ đã biết, chờ xử lý cùng đợt cân bằng màn 4, 6, 11 (thử trên web: seed 114–123 bot đều thắng).
   - Bot ngẫu nhiên thắng (%) theo màn 1→12: `100, 100, 50, 94, 88, 94, 38, 31, 94, 62, 94, 62`. Màn 4, 6, 9, 11 dễ so với vị trí; màn 7, 8 khó nhất.
+- **Danh sách xô cố định** (2026-11-20, `LevelData.Buckets`, 11–22 xô mỗi màn; tổng sức chứa từng màu = số cá màu đó): ghi bằng bot tham lam với bộ sinh xô seed gốc, màn 11 dùng seed 114 (seed 113 bot thua). Bot tham lam thắng **12/12**. Bot ngẫu nhiên (16 ván, chỉ khác lựa chọn ngẫu nhiên vì dãy xô cố định) thắng (%) theo màn 1→12: `100, 100, 19, 100, 25, 88, 44, 69, 50, 12, 56, 69` — màn 3, 5, 10 khó hơn hẳn trước (xô lên tàu ngay, không chờ) → xem lại ở giai đoạn B (chọn dãy bền hơn).
 - Thông số rất nhạy (ví dụ màn 6 với tàu 2 chỗ + xô to thì không giải được) → mọi thay đổi phải chạy lại test cân bằng.
 
 ---

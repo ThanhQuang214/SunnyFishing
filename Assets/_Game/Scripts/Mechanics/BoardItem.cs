@@ -31,6 +31,9 @@ namespace SunnyFishing
 
         public Vector2Int Cell(int i) => Origin + _cells[i];
 
+        /// <summary>Đặt các ô chiếm (LevelBuilder dựng băng nhiều ô từ LevelData).</summary>
+        public void SetCells(Vector2Int[] cells) => _cells = cells;
+
         /// <summary>Đọc ô gốc từ vị trí trong Board. Gọi khi Board khởi tạo.</summary>
         public void Bind(Board board) => Origin = board.CellOf(transform.position);
 

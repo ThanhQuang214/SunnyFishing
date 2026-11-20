@@ -28,6 +28,14 @@ namespace SunnyFishing
 
         private void Awake() => _left = _fishCount;
 
+        /// <summary>Đặt số cá trong giỏ (LevelBuilder, trước CreatePool).</summary>
+        public void SetFishCount(int count)
+        {
+            _fishCount = count;
+            _left = count;
+            RaiseChanged();
+        }
+
         /// <summary>Tạo sẵn cá (ẩn, chưa trên bàn) để thả ra biển hoàn tác được. Gọi trước Board.Init.</summary>
         public void CreatePool(Transform fishParent)
         {

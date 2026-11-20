@@ -24,6 +24,14 @@ namespace SunnyFishing
 
         private void Awake() => _count = _counter;
 
+        /// <summary>Đặt bộ đếm ban đầu (LevelBuilder, trước khi chơi).</summary>
+        public void SetCounter(int counter)
+        {
+            _counter = counter;
+            _count = counter;
+            Changed?.Invoke();
+        }
+
         public override void OnBucketFilled()
         {
             if (_count <= 0) return;

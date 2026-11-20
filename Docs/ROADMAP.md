@@ -122,7 +122,12 @@ Trạng thái: đang làm
   - [~] 2026-11-20: `SG_Particle` + `M_VFX_Particle`; `VFX_Splash`, `VFX_Jet`, `VFX_Trail`, `VFX_Stars` (chỉ sao + Water_Bead) gắn vào `PF_Fish/VFX` — ảnh chờ người dùng duyệt `Blender/_Previews/FishFly_VFX_1.png`, `_2.png`; Dive = Splash + gợn `SG_Ripple` (chưa)
   - ⚠ `LevelPlaythroughTests.GreedyBotWins(10)` (màn 11) thua sau 21 nước — có sẵn từ trước (thử lại với `FishView` của HEAD vẫn thua), chưa sửa
 - [ ] Nối `GameEventListener` trên prefab (âm thanh tạm, hạt, animation, rung camera)
+- [ ] Hệ thống màn dữ liệu + danh sách xô cố định + Level Editor (người dùng duyệt kế hoạch 2026-11-20)
+  - [x] A — 2026-11-20: `LevelData` + `LevelKit` (`Config/LevelKit.asset`), `LevelBuilder` + `IceShape` dựng màn vào `LV_Base` lúc chạy, `FrameBuilder` tự dựng khung (khớp 100% thanh/cột góc 12 khung cũ), `BucketSpawner` lấy xô từ danh sách; chuyển 12 màn + Sandbox sang `Levels/Data/`; ghi danh sách xô (màn 11 seed 114). PlayMode **24/24** (màn 11 hết thua). Ảnh `Blender/_Previews/LevelData_LV12_seq.png`. Người dùng duyệt; đã xoá 12 prefab `LV_*` + `LV_Sandbox.prefab` + `LevelInfo` cũ (PlayMode vẫn 24/24)
+  - [ ] B — công cụ tạo + kiểm danh sách xô (nhiều seed, bot tham lam + ngẫu nhiên, chọn dãy bền); test tổng sức chứa = số cá; xem lại màn 3, 5, 10 (bot ngẫu nhiên 19/25/12%)
+  - [ ] C — Level Editor: nhập ảnh pixel PNG → bản đồ, sửa cá/vật cản trên lưới, giỏ, luật, kiểm lỗi, sinh danh sách xô, chơi thử, tạo `PIC_*`
 - [ ] Hải âu + Spline Animate; dải mũi tên hải lưu; vệt gió
+- [x] Ramp hàng chờ — 2026-11-20: `SM_Ramp` (Kenney `ramp-wide`, `Blender/Ramp.blend`), `PF_Ramp` lồng trong `PF_Boat` dưới bên trái tàu, thu nhỏ 0.55 để không phân tâm; `QueueView` + `PF_QueueItem` hiện 2 xô/giỏ kế tiếp (đúng khi hàng chờ dịch và khi hoàn tác). Ramp **chỉ hiển thị**, không đổi luật/thứ tự ra xô (PlayMode giữ 23/24, màn 11 thua ở nước 21 như trước); hàng chờ có 0–2 xô theo bộ sinh xô. Đã thử "luôn đủ 2 xô" bằng xô mù dự phòng → bot thua màn 3, 6 → bỏ. Ảnh: `Blender/_Previews/SM_Ramp_1.png`, `SM_Ramp_InUnity_LV02_labels.png`, `SM_Ramp_InUnity_LV08_SmallBoat.png`. Còn: xô trượt từ Ramp lên tàu (cùng `AC_Bucket`)
 - [x] Camera vừa mọi cỡ lưới — làm sớm 2026-11-20 bằng `CameraFit` (thay Cinemachine + Target Group); thử màn 1 và lưới giả 22×22 (`Blender/_Previews/CameraFit_Fake22.png`). Còn chỉnh `_topReserve`/`_bottomReserve` khi có HUD + nút thật
 - [ ] `TL_Win` (cầu vồng giữa màn chơi trong suốt, cá nhảy, Signal → thắng)
 
@@ -138,7 +143,7 @@ Trạng thái: chưa bắt đầu
 
 - [ ] `Hud`: menu, tên màn, cá còn lại, banner hải lưu + đếm lượt, Hoàn tác / Gợi ý / Chơi lại
 - [ ] `LevelSelect`: `LevelButton` theo `LevelCatalog`, ảnh `PIC_*`, sao, khoá
-- [ ] `Win` (ruy-băng, sao bật lần lượt, ảnh tranh, thống kê), `Lose`, `Tutorial` (theo `LevelInfo`)
+- [ ] `Win` (ruy-băng, sao bật lần lượt, ảnh tranh, thống kê), `Lose`, `Tutorial` (theo `LevelData.Tutorials`)
 - [ ] `SaveData`: mở khoá, sao, hướng dẫn đã xem
 - [ ] `SafeArea`, font Nunito đủ dấu, Animator Show/Hide cho panel
 
