@@ -111,12 +111,16 @@ File nguồn: `Blender/Fish_v2.blend` (`SK_Fish`, `SM_FishMini`), `Blender/Props
 
 ## 4. Hình & phản hồi
 
-Trạng thái: chưa bắt đầu
+Trạng thái: đang làm
 
 - [ ] Shader Graph: `SG_Fish` (mặt nạ màu — **bản 1 xong sớm 2026-11-18** ở giai đoạn 3: vây/mắt/con ngươi + ánh sáng giả; còn bụng sáng, lưng đậm, vảy), `SG_Water`, `SG_Seabed`, `SG_Ice`, `SG_Flag`, `SG_Ripple`, `SG_Rainbow`
 - [ ] Animator: `AC_Fish`, `AC_Bucket`, `AC_Obstacle`; clip Unity cho tàu lắc, phao, xô nhún, huy hiệu, "Đầy!" (đã có sớm `AC_Boat` + `A_Boat_Idle`: cờ + cần câu; còn tàu lắc theo sóng)
 - [ ] `FishView.FlyTo` hoàn chỉnh: bơi 1 ô → lặn → bật lên → bay vòng vào xô; `BucketView`, `ObstacleView`, `CurrentView`
+  - [x] 2026-11-20: `FishView.FlyTo` bản 1 (coroutine, số liệu `GameConfig`, hoàn tác giữa chừng về dáng cũ, tắt collider khi bay) — đã thử Play Mode màn 1 (bay, vào xô, hoàn tác giữa chừng); còn `AC_Fish` (trigger `Fly`)
 - [ ] VFX: Splash, Dive, Jet, Trail, Stars, IceBreak, CrateBreak, Confetti, WinFish
+  - [x] 2026-11-20: atlas hạt `Art/Textures/T_VFX_Particles.png` (8 sprite: 4 giọt nước, 4 sao) từ concept người dùng
+  - [~] 2026-11-20: `SG_Particle` + `M_VFX_Particle`; `VFX_Splash`, `VFX_Jet`, `VFX_Trail`, `VFX_Stars` (chỉ sao + Water_Bead) gắn vào `PF_Fish/VFX` — ảnh chờ người dùng duyệt `Blender/_Previews/FishFly_VFX_1.png`, `_2.png`; Dive = Splash + gợn `SG_Ripple` (chưa)
+  - ⚠ `LevelPlaythroughTests.GreedyBotWins(10)` (màn 11) thua sau 21 nước — có sẵn từ trước (thử lại với `FishView` của HEAD vẫn thua), chưa sửa
 - [ ] Nối `GameEventListener` trên prefab (âm thanh tạm, hạt, animation, rung camera)
 - [ ] Hải âu + Spline Animate; dải mũi tên hải lưu; vệt gió
 - [x] Camera vừa mọi cỡ lưới — làm sớm 2026-11-20 bằng `CameraFit` (thay Cinemachine + Target Group); thử màn 1 và lưới giả 22×22 (`Blender/_Previews/CameraFit_Fake22.png`). Còn chỉnh `_topReserve`/`_bottomReserve` khi có HUD + nút thật

@@ -31,7 +31,8 @@
 ## VFX
 
 - **Particle System** (không VFX Graph). Prefab `VFX_*`, Play On Awake tắt; gọi `Play()` từ UnityEvent.
-- ≤ ~200 hạt mỗi hiệu ứng; atlas nhỏ chung (sao 4 cánh, giọt nước, gợn). Vệt bay cá: giọt màu biển + sao nhỏ.
+- ≤ ~200 hạt mỗi hiệu ứng; atlas chung `Textures/T_VFX_Particles` + material `VFX/M_VFX_Particle` (`SG_Particle`). **Hạt chỉ dùng các sao và `Water_Bead`** (ô 2, 4–7 của lưới 4 × 2); giọt khác trong atlas không dùng. Gợn nước làm bằng `SG_Ripple`, không bằng hạt. Vệt bay cá: giọt màu biển + sao nhỏ.
+- Hạt gắn trên prefab đặt trong con `VFX/` **tắt sẵn** (nhiều cá → không tốn gì khi đứng yên); View bật khi cần.
 
 ## Hiệu năng
 

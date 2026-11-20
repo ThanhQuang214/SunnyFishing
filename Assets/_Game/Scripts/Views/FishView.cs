@@ -1,19 +1,55 @@
+using System;
+using System.Collections;
 using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Hình của cá: màu theo FishColor (thấy ngay trong Editor), quay theo hải lưu, ẩn khi vào xô.
-    /// Giai đoạn 2B: chưa có animation bay (giai đoạn 4).</summary>
+    /// <summary>Hình của cá: màu theo FishColor (thấy ngay trong Editor), quay theo hải lưu,
+    /// khi bị lấy thì bơi 1 ô → lặn → bật lên → bay vòng vào xô (FlyTo) rồi ẩn.</summary>
     [RequireComponent(typeof(Fish))]
     public class FishView : ItemView
     {
+        [Header("Bay vào xô")]
+        [Tooltip("Thời gian và đường cong bay. Bật InstantMode → cá ẩn ngay, không bay.")]
+        [SerializeField] private GameConfig _config;
+
+        [Tooltip("Con VFX: tắt sẵn để cá đứng yên không tốn gì, bật khi bắt đầu bay.")]
+        [SerializeField] private GameObject _vfxRoot;
+
+        [Tooltip("Bắn nước lúc lặn (VFX_Splash).")]
+        [SerializeField] private ParticleSystem _splash;
+
+        [Tooltip("Tia nước lúc bật lên, bắn theo hướng bay (VFX_Jet).")]
+        [SerializeField] private ParticleSystem _jet;
+
+        [Tooltip("Vệt giọt nước + sao nhỏ khi bay (VFX_Trail).")]
+        [SerializeField] private ParticleSystem _trail;
+
+        [Tooltip("Sao bật ra khi cá rơi vào xô (VFX_Stars).")]
+        [SerializeField] private ParticleSystem _arrive;
+
+        [Tooltip("Độ sâu lặn nhẹ (m).")]
+        [SerializeField, Min(0f)] private float _diveDepth = 0.25f;
+
+        [Tooltip("Điểm rơi cao hơn gốc xô (m) — ngang mặt nước trong xô.")]
+        [SerializeField] private float _bucketHeight = 1f;
+
+        [Tooltip("Chờ hạt tan hết rồi mới ẩn cá (giây).")]
+        [SerializeField, Min(0f)] private float _vfxLinger = 0.7f;
+
         private Fish _fish;
         private Current _current;
+        private Collider[] _colliders;
+        private Vector3 _visualPos;
+        private Vector3 _visualScale = Vector3.one;
+        private Coroutine _fly;
 
         private void Awake()
         {
             _fish = GetComponent<Fish>();
             _current = GetComponentInParent<Current>();
+            _colliders = GetComponents<Collider>();
+            if (Visual != null) { _visualPos = Visual.localPosition; _visualScale = Visual.localScale; }
             _fish.Taken += OnTaken;
             if (_current != null) _current.Rotated += Face;
         }
@@ -24,7 +60,8 @@ namespace SunnyFishing
             if (_current != null) _current.Rotated -= Face;
         }
 
-        private void OnEnable() => Face();
+        // Hiện lại (mở màn, hoàn tác) → về dáng đứng yên.
+        private void OnEnable() => ResetPose();
 
         private void OnValidate()
         {
@@ -34,7 +71,123 @@ namespace SunnyFishing
             ApplyColor();
         }
 
-        private void OnTaken(Bucket bucket) => gameObject.SetActive(false);
+        private void OnTaken(Bucket bucket)
+        {
+            if (_config == null || _config.InstantMode || !isActiveAndEnabled || Visual == null)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+            if (_fly != null) StopCoroutine(_fly);
+            _fly = StartCoroutine(FlyTo(bucket));
+        }
+
+        // Hoàn tác giữa chừng (Load đặt lại OnBoard) → dừng mọi bước, về dáng cũ.
+        private bool Undone => _fish.OnBoard;
+
+        private IEnumerator FlyTo(Bucket bucket)
+        {
+            SetFlying(true);
+            yield return Swim(SwimDir());
+            if (!Undone) yield return Dive();
+            if (!Undone) yield return Fly(bucket);
+            if (!Undone) yield return Arrive();
+            _fly = null;
+            if (Undone) ResetPose();
+            else gameObject.SetActive(false);
+        }
+
+        private IEnumerator Swim(Vector3 dir)
+        {
+            var from = transform.position;
+            var to = from + dir;
+            return Tween(_config.SwimTime, t => transform.position = Vector3.Lerp(from, to, 1f - (1f - t) * (1f - t)));
+        }
+
+        private IEnumerator Dive()
+        {
+            Play(_splash);
+            return Tween(_config.DiveTime, t =>
+                Visual.localPosition = _visualPos + Vector3.down * (_diveDepth * Mathf.Sin(t * Mathf.PI)));
+        }
+
+        private IEnumerator Fly(Bucket bucket)
+        {
+            var from = transform.position;
+            var target = bucket.transform;
+            AimJet(target.position - from);
+            Play(_jet);
+            Play(_trail);
+            return Tween(_config.FlyTime, t => FlyStep(from, target.position + Vector3.up * _bucketHeight, t));
+        }
+
+        private void FlyStep(Vector3 from, Vector3 to, float t)
+        {
+            var before = transform.position;
+            transform.position = Vector3.Lerp(from, to, t) + Vector3.up * (_config.FlyHeight.Evaluate(t) * _config.FlyPeak);
+            Visual.localScale = _visualScale * _config.FlyScale.Evaluate(t);
+            var step = transform.position - before;
+            if (step.sqrMagnitude > 1e-6f) Visual.rotation = Quaternion.LookRotation(step);
+        }
+
+        private IEnumerator Arrive()
+        {
+            if (_trail != null) _trail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            Play(_arrive);
+            Visual.gameObject.SetActive(false);
+            return Tween(_vfxLinger, null);
+        }
+
+        /// <summary>Chạy step(t) với t 0→1 trong time giây; dừng sớm nếu cá được hoàn tác.</summary>
+        private IEnumerator Tween(float time, Action<float> step)
+        {
+            for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(time, 1e-4f))
+            {
+                if (Undone) yield break;
+                step?.Invoke(t);
+                yield return null;
+            }
+            if (!Undone) step?.Invoke(1f);
+        }
+
+        private Vector3 SwimDir()
+        {
+            if (_current == null) return Visual.forward;
+            var d = _current.DirAt(_fish.Origin);
+            return new Vector3(d.x, 0f, d.y);
+        }
+
+        private void AimJet(Vector3 toBucket)
+        {
+            if (_jet == null) return;
+            toBucket.y = 0f;
+            _jet.transform.rotation = Quaternion.LookRotation(toBucket.normalized + Vector3.up * 1.2f);
+        }
+
+        private static void Play(ParticleSystem ps)
+        {
+            if (ps != null) ps.Play(true);
+        }
+
+        private void SetFlying(bool flying)
+        {
+            // Cá đang bay không nhận chạm (không che cá khác / xô).
+            foreach (var c in _colliders) c.enabled = !flying;
+            if (_vfxRoot != null) _vfxRoot.SetActive(flying);
+        }
+
+        private void ResetPose()
+        {
+            if (_fly != null) { StopCoroutine(_fly); _fly = null; }
+            if (_colliders != null) SetFlying(false);
+            if (Visual != null)
+            {
+                Visual.gameObject.SetActive(true);
+                Visual.localPosition = _visualPos;
+                Visual.localScale = _visualScale;
+            }
+            Face();
+        }
 
         private void Face()
         {

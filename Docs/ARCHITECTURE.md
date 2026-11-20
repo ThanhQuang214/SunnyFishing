@@ -106,6 +106,7 @@ Mỗi **loại** có một prefab gốc; mỗi **biến thể** là Prefab Varia
 ```
 PF_FishVisual (nested: model SK_Fish [Root/Body/Tail + SK_Fish_Mesh SkinnedMeshRenderer], Animator AC_Fish, Ripple, Trail)
 PF_Fish          [Fish]        → PF_Fish_R, PF_Fish_O … (chỉ đổi FishColor)
+                 VFX (tắt sẵn, FishView bật khi bay) = VFX_Splash, VFX_Jet (cao 0.3), VFX_Trail (cao 0.33), VFX_Stars (cao 0.2) — prefab lồng từ `Art/VFX/`
 PF_FishGolden    [GoldenFish]  → … (ví dụ loại mới sau này)
 
 PF_Crate         [Crate]       → PF_Crate_1x2, _2x1, _1x3, _3x1, _2x2, _2x3, _3x2   (đổi Cells; = CRATE_SHAPES)
@@ -170,7 +171,7 @@ WinCondition (abstract)           IsMet(ctx) → ClearAllFish, FillTargets
 
 View ─────────────────────────────────────────────────────────────────
 ItemView (abstract)               Animator + trigger, Play VFX/âm thanh theo hook của mechanic
-├─ FishView                       Energy, FlyTo (bơi → lặn → bay), Hint
+├─ FishView                       FlyTo (bơi 1 ô → lặn + Splash → bật lên + Jet → bay vòng + Trail → Stars ở xô → ẩn), Energy, Hint (chưa)
 ├─ BucketView                     Arrive, Receive, Pulse, Full, huy hiệu số
 └─ ObstacleView                   Hit, Break, số đếm
 ```
@@ -258,12 +259,13 @@ flowchart LR
 | SM_GridFrame_Rail4, _Rail4Star, _Rail4Weed, _Rail, _Corner | Tự dựng (`Blender/GridFrame.blend`) | khúc gỗ đầu phẳng Ø0.35 nối liền: 4 m (một vòng dây, lưới ở giữa; bản sao biển to, bản rong biển) + thanh bù 1 m + cột góc Ø0.43 có cuộn dây | 254 / 294 / 742 / 186 / 228 |
 | SM_Starfish, SM_Buoy | Tự dựng (`Blender/Decor.blend`) | đồ trang trí nổi bên ngoài khung gỗ: sao biển cam chấm kem (Ø0.67) và phao đỏ trắng 8 đoạn (Ø0.81, khoen + quả nặng); nằm phẳng, gốc ngang mặt nước; `M_Prop`; đặt trong `Frame/Decor_*` của 12 màn | 418 / 540 |
 | T_Rainbow (Sprite 2D) | Người dùng vẽ (`Art/Textures/T_Rainbow.png`) | cầu vồng cho chuỗi thắng: Sprite Single, gốc giữa đáy, 12 × 6.7 trong game, nhập tối đa 1024 (ngoại lệ quy tắc ≤ 512 vì hiện to gần hết bề ngang màn hình), Android ASTC 6×6; `Prefabs/World/PF_Rainbow` = gốc + `Visual` (SpriteRenderer, Sprites-Default, không bóng, nghiêng 47° quay về camera, màu alpha 0.6); đặt ở tâm tranh, dời xuống theo trục lên của camera ~0.32 × chiều cao và kéo về phía camera ~4 để nổi trên cá, scale ~1.15 với lưới 15 ô (chưa gắn vào `WinSequence`/`TL_Win` — giai đoạn 4) | – |
+| T_VFX_Particles (Sprite 2D, atlas; hạt chỉ dùng sao + `SPR_Water_Bead`) | Concept người dùng → cắt 8 hình, nền đen đổi thành alpha (giọt nước đặc, viền mềm; sao giữ quầng sáng) | atlas hạt chung cho VFX (vệt cá bay, toé nước, sao): 512 × 256, lưới 4 × 2 ô 128 px, Sprite Multiple, PPU 128 (1 ô = 1 đơn vị), gốc giữa, Clamp, không mipmap, Android ASTC 6×6. Hàng trên: `SPR_Drop_Round`, `SPR_Drop_Splash`, `SPR_Water_Bead`, `SPR_Water_Bubble`; hàng dưới: `SPR_Sparkle_4`, `SPR_Star_Twinkle`, `SPR_Star_5`, `SPR_Star_Dot`. Particle System dùng Texture Sheet Animation (Grid 4 × 2 hoặc Sprites) | – |
 | SM_Boat (+ _Flag, _RodA, _RodB) | Tự dựng (`Blender/Boat.blend`) | theo concept người dùng; cờ và 2 cần là object con để clip Unity `A_Boat_Idle` lắc; dây + phao thuộc cần | 4 993 (3 913 + 104 + 488 × 2) |
 | SK_Gull | Tự dựng (`Blender/Gull.blend`) | theo concept người dùng (đất sét tròn, đầu cánh + chóp đuôi xám, mỏ/chân cam); cao 0.67, dài 0.84, sải cánh 1.53, gốc dưới chân (đậu được), đầu hướng +z; 6 bone `Root/Body/Wing.L→WingTip.L/Wing.R→WingTip.R`; clip loop `Gull_Flap` (16 khung, đầu cánh trễ pha) và `Gull_Glide` (48 khung); `M_Prop`. Tư thế mặc định của FBX là khung đầu `Gull_Flap` (cánh giơ) — luôn chạy bằng Animator | 778 (người dùng duyệt, vượt mức 400 cũ) |
 
 - Tự dựng qua Blender MCP; Meshy: người dùng tạo trên web, tải GLB vào `Blender/_Imports/<Tên>/`, Claude dọn và bake màu. Chi tiết: `Blender/CLAUDE.md`.
 - Xuất bằng Collection Exporters → `Art/Models/`; Preset Manager áp import settings.
-- Shader Graph (`Art/Shaders/`): `SG_Fish` (đã có, Unlit URP), `SG_Prop` (đã có, Unlit URP: `_BaseColor` × màu đỉnh `Col` + ánh sáng giả giống cá; vật dụng tô màu thật trong Blender), `SG_Water`, `SG_Seabed`, `SG_Ice` (đã có, bản 1: như `SG_Prop` + trong suốt, alpha = `Col.a`; dùng cho `M_Ice`), `SG_Flag`, `SG_Ripple`, `SG_Rainbow`. VFX (Particle System): Splash, Dive, Jet, Trail, Stars, Confetti, IceBreak, CrateBreak, WinFish.
+- Shader Graph (`Art/Shaders/`): `SG_Fish` (đã có, Unlit URP), `SG_Prop` (đã có, Unlit URP: `_BaseColor` × màu đỉnh `Col` + ánh sáng giả giống cá; vật dụng tô màu thật trong Blender), `SG_Water`, `SG_Seabed`, `SG_Ice` (đã có, bản 1: như `SG_Prop` + trong suốt, alpha = `Col.a`; dùng cho `M_Ice`), `SG_Flag`, `SG_Ripple`, `SG_Rainbow`. `SG_Particle` (đã có: Unlit URP trong suốt, `_BaseMap` × màu hạt (vertex color), không bóng; dùng cho `Art/VFX/M_VFX_Particle` với atlas `T_VFX_Particles`). VFX (Particle System): Splash, Dive, Jet, Trail, Stars, Confetti, IceBreak, CrateBreak, WinFish. Đã có (2026-11-20, hạt chỉ dùng **sao** và **Water_Bead**; Texture Sheet Animation Grid 4 × 2, ô 2 = Water_Bead, 4–7 = các sao; World space, Play On Awake tắt): `VFX_Splash` (12 giọt nón 35° lên trên, lúc lặn), `VFX_Jet` (14 giọt nón 14° dọc +Z — `FishView` xoay về phía xô, lúc bật lên), `VFX_Trail` (giọt theo quãng đường 9/m + con `Sparkles` sao 4 cánh 2.5/m, loop, lúc bay), `VFX_Stars` (8 sao ngẫu nhiên 4 kiểu, xoay, lúc cá rơi vào xô; sau này dùng to hơn cho xô đầy).
 - Tổng < 100k tam giác, < 100 draw call.
 
 ---
