@@ -78,7 +78,7 @@ Ghi chú: class khung (`BoardItem`, `Fish`, `Obstacle`→`Crate`/`Stone`/`Ice`, 
 
 ## 3. Model
 
-Trạng thái: 3.1 xong 2026-11-18 (làm lại cá, xô, giỏ 2026-11-19) · 3.2 đang làm 2026-11-19 — xong thùng, đá, băng, khung, đồ trang trí, cầu vồng, tàu, hải âu (2026-11-20) — chờ người dùng duyệt đóng giai đoạn
+Trạng thái: **xong 2026-11-20** (người dùng duyệt) — 3.1 xong 2026-11-18 (làm lại cá, xô, giỏ 2026-11-19) · 3.2 xong 2026-11-20: thùng, đá, băng, khung, đồ trang trí, cầu vồng, tàu, hải âu. Làm thêm trong lúc đóng: khung mọi màn rộng tối thiểu 15 ô, màu đỉnh xuất sRGB, tranh tối đa 20×20 + `CameraFit`. Kiểm khi đóng: không còn `ProBuilderMesh` trong prefab/scene; script dài nhất 183 dòng; PlayMode 23/24 (màn 11 — lỗi cân bằng đã biết). **Chưa đạt "< 100k tam giác"** ở màn đông nhất (124 cá × 742 ≈ 92k + tàu, khung, vật cản ≈ 105–110k) → xử lý ở giai đoạn 4/6 (cá nhẹ khi xa / tắt Animator khi đứng yên, đo máy thật).
 
 Mỗi model: dựng (Blender MCP) hoặc dọn (Meshy) → render vào `Blender/_Previews/` (camera ở phía +Y Blender = góc game) → 👀 duyệt → xuất → thay `Visual` trong prefab (không đổi cấu trúc prefab).
 
@@ -92,7 +92,7 @@ File nguồn: `Blender/Fish_v2.blend` (`SK_Fish`, `SM_FishMini`), `Blender/Props
 - [x] (làm sớm từ giai đoạn 4) `SG_Fish` bản 1: đọc mặt nạ `Col` — vây sáng hơn, mắt trắng, con ngươi tối, ánh sáng giả; `M_Fish` + 10 variant đã dùng
 - [x] Console sạch, PlayMode 23/24 (màn 11 thua — lỗi đã biết, chờ cân bằng màn), tài liệu + graphify cập nhật
 
-### 3.2 Vật cản, khung, tàu, hải âu — đang làm
+### 3.2 Vật cản, khung, tàu, hải âu — xong 2026-11-20
 
 - [x] `SM_Crate_*`, `SM_Stone_*` — 2026-11-19 theo concept người dùng, dạng mảnh ghép: thùng `SM_Crate_Cell` + `SM_Crate_Brace` (`Blender/Crates.blend`), đá `SM_Stone_A–D` + `SM_Stone_Bridge` (`Blender/Stones.blend`); đã ghép vào `PF_Crate` + 7 cỡ, `PF_Stone` + 4 cỡ (`M_Prop`). Ảnh: `Blender/_Previews/SM_Crate_v1_1.png`, `SM_Stone_v1_1.png`, `SM_Crate_Stone_InUnity_LV09.png`
 - [x] `SM_IceCell` (+ `_B`) — 2026-11-19 theo concept người dùng (`Blender/Ice.blend`); đã thay khối ProBuilder trong `PF_Ice` và 59 ô băng ở 6 màn + `LV_Sandbox`. Ảnh: `Blender/_Previews/SM_IceCell_*.png`. `SG_Ice` bản 1 làm sớm (trong suốt, đọc màu + alpha từ `Col`), `M_Ice`; băng xanh đậm hơn nước, viền + nứt trắng
