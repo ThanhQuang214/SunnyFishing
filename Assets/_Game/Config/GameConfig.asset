@@ -15,7 +15,8 @@ MonoBehaviour:
   _swimTime: 0.15
   _diveTime: 0.12
   _flyTime: 0.45
-  _bucketFullTime: 0.5
+  _bucketFullTime: 1
+  _bucketArriveTime: 0.35
   _winDelay: 3.8
   _flyHeight:
     serializedVersion: 2
@@ -79,4 +80,5 @@ MonoBehaviour:
   _hintCount: 3
   _threeStarMaxUndo: 1
   _twoStarMaxUndo: 3
+  _instantMode: 0
   _fishHeight: 0.25

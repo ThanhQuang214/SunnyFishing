@@ -463,6 +463,7 @@ GameObject:
   - component: {fileID: 1207212028239782743}
   - component: {fileID: 7539018226850847398}
   - component: {fileID: 569102045509211150}
+  - component: {fileID: 3667441084766765954}
   m_Layer: 9
   m_Name: PF_Bucket
   m_TagString: Untagged
@@ -540,6 +541,31 @@ MonoBehaviour:
   _label: {fileID: 4234399460731252160}
   _colorRenderers:
   - {fileID: 665137498263579302}
+  _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
+  _arriveArc: 1.2
+  _rampScale: 0.55
+  _lowBadge: 2
+--- !u!95 &3667441084766765954
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4139798343379302911}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 30c0b334bedba204fabd3fbb7ff55507, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 1
 --- !u!1 &5905201985284778393
 GameObject:
   m_ObjectHideFlags: 0

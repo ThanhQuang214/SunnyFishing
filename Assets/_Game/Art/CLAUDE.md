@@ -24,8 +24,9 @@
 - Code điều khiển animation chỉ nằm trong file **View** (`FishView`, `BucketView`…), không trong Mechanic.
 
 - Sinh vật (cá, hải âu): Action Blender → clip trong FBX. Đồ vật (tàu lắc, phao, xô nhún, huy hiệu nảy, "Đầy!"): clip tạo trong Unity, `Animations/A_*`.
-- Animator ít tham số: `Energy` (float) + trigger động từ (`Fly`, `Arrive`, `Receive`, `Full`, `Hit`, `Break`, `Hint`, `Show`, `Hide`). Thêm tham số → ghi vào ARCHITECTURE mục 5.2.
+- Animator ít tham số: `Energy` (float) + trigger động từ (`Swim`, `Fly`, `Arrive`, `Receive`, `Full`, `Hit`, `Break`, `Hint`, `Show`, `Hide`). Thêm tham số → ghi vào ARCHITECTURE mục 5.2.
 - Clip được phép bật/tắt GameObject con và đổi thuộc tính material — dùng thay code.
+- Animator trên đối tượng bị ẩn giữa chừng rồi dùng lại (cá, xô, hình xô đầy, mọi thứ trong kho dùng lại) phải bật **Write Default Values On Disable** — không thì lần bật lại Animator lấy tư thế lúc bị ẩn (ví dụ cỡ 0 sau POP) làm mặc định.
 - Chuỗi thắng: `Timeline/TL_Win`; mốc hiện bảng thắng là Signal.
 
 ## VFX

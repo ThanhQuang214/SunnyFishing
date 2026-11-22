@@ -19,6 +19,9 @@ namespace SunnyFishing
         [Tooltip("Xô đầy: nảy, toả sao, bay đi.")]
         [SerializeField, Min(0f)] private float _bucketFullTime = 0.5f;
 
+        [Tooltip("Xô mới trượt từ Ramp lên chỗ trên tàu.")]
+        [SerializeField, Min(0f)] private float _bucketArriveTime = 0.35f;
+
         [Tooltip("Từ lúc thắng tới khi hiện bảng thắng.")]
         [SerializeField, Min(0f)] private float _winDelay = 3.8f;
 
@@ -58,6 +61,9 @@ namespace SunnyFishing
         public float DiveTime => _diveTime;
         public float FlyTime => _flyTime;
         public float BucketFullTime => _bucketFullTime;
+        public float BucketArriveTime => _bucketArriveTime;
+        /// <summary>Từ lúc chạm tới khi cá rơi vào xô (bơi + lặn + bay).</summary>
+        public float FishArriveTime => _swimTime + _diveTime + _flyTime;
         public float WinDelay => _winDelay;
         public AnimationCurve FlyHeight => _flyHeight;
         public AnimationCurve FlyScale => _flyScale;

@@ -9,6 +9,12 @@ namespace SunnyFishing
     [RequireComponent(typeof(Fish))]
     public class FishView : ItemView
     {
+        private static readonly int SwimTrigger = Animator.StringToHash("Swim");
+        private static readonly int FlyTrigger = Animator.StringToHash("Fly");
+        private static readonly int IdleState = Animator.StringToHash("Idle");
+        private static readonly int IdleBoostState = Animator.StringToHash("IdleBoost");
+        private const int IdleBoostLayer = 1;
+
         [Header("Bay vào xô")]
         [Tooltip("Thời gian và đường cong bay. Bật InstantMode → cá ẩn ngay, không bay.")]
         [SerializeField] private GameConfig _config;
@@ -18,6 +24,9 @@ namespace SunnyFishing
 
         [Tooltip("Bắn nước lúc lặn (VFX_Splash).")]
         [SerializeField] private ParticleSystem _splash;
+
+        [Tooltip("Gợn 2 vòng trên mặt nước lúc lặn (VFX_Ripple, SG_Ripple); hạt ở không gian thế giới nên ở lại chỗ lặn.")]
+        [SerializeField] private ParticleSystem _ripple;
 
         [Tooltip("Tia nước lúc bật lên, bắn theo hướng bay (VFX_Jet).")]
         [SerializeField] private ParticleSystem _jet;
@@ -40,6 +49,9 @@ namespace SunnyFishing
         private Fish _fish;
         private Current _current;
         private Collider[] _colliders;
+        private Animator _animator;
+        private BucketView _target;
+        private int _targetSession;
         private Vector3 _visualPos;
         private Vector3 _visualScale = Vector3.one;
         private Coroutine _fly;
@@ -49,6 +61,7 @@ namespace SunnyFishing
             _fish = GetComponent<Fish>();
             _current = GetComponentInParent<Current>();
             _colliders = GetComponents<Collider>();
+            _animator = GetComponentInChildren<Animator>(true);
             if (Visual != null) { _visualPos = Visual.localPosition; _visualScale = Visual.localScale; }
             _fish.Taken += OnTaken;
             if (_current != null) _current.Rotated += Face;
@@ -79,6 +92,8 @@ namespace SunnyFishing
                 return;
             }
             if (_fly != null) StopCoroutine(_fly);
+            _target = bucket.GetComponent<BucketView>();
+            if (_target != null) _targetSession = _target.Expect();
             _fly = StartCoroutine(FlyTo(bucket));
         }
 
@@ -88,6 +103,7 @@ namespace SunnyFishing
         private IEnumerator FlyTo(Bucket bucket)
         {
             SetFlying(true);
+            Trigger(SwimTrigger);
             yield return Swim(SwimDir());
             if (!Undone) yield return Dive();
             if (!Undone) yield return Fly(bucket);
@@ -107,6 +123,7 @@ namespace SunnyFishing
         private IEnumerator Dive()
         {
             Play(_splash);
+            Play(_ripple);
             return Tween(_config.DiveTime, t =>
                 Visual.localPosition = _visualPos + Vector3.down * (_diveDepth * Mathf.Sin(t * Mathf.PI)));
         }
@@ -116,6 +133,7 @@ namespace SunnyFishing
             var from = transform.position;
             var target = bucket.transform;
             AimJet(target.position - from);
+            Trigger(FlyTrigger);
             Play(_jet);
             Play(_trail);
             return Tween(_config.FlyTime, t => FlyStep(from, target.position + Vector3.up * _bucketHeight, t));
@@ -134,6 +152,9 @@ namespace SunnyFishing
         {
             if (_trail != null) _trail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             Play(_arrive);
+            // Xô còn trên tàu: nhún + trừ huy hiệu; xô đã rời tàu (đầy): BucketView chuyển cho hình "Đầy!".
+            if (_target != null) _target.Catch(_targetSession);
+            _target = null;
             Visual.gameObject.SetActive(false);
             return Tween(_vfxLinger, null);
         }
@@ -164,6 +185,23 @@ namespace SunnyFishing
             _jet.transform.rotation = Quaternion.LookRotation(toBucket.normalized + Vector3.up * 1.2f);
         }
 
+        private void Trigger(int id)
+        {
+            if (_animator != null) _animator.SetTrigger(id);
+        }
+
+        // Về Idle ở thời điểm ngẫu nhiên trong vòng lặp để cả đàn không quẫy đuôi cùng nhịp; lớp cộng IdleBoost
+        // (phóng biên độ Idle) phải cùng thời điểm, lệch pha thì đuôi bị triệt tiêu.
+        private void ResetAnimator()
+        {
+            if (_animator == null || !_animator.isActiveAndEnabled) return;
+            _animator.ResetTrigger(SwimTrigger);
+            _animator.ResetTrigger(FlyTrigger);
+            float phase = UnityEngine.Random.value;
+            _animator.Play(IdleState, 0, phase);
+            if (_animator.layerCount > IdleBoostLayer) _animator.Play(IdleBoostState, IdleBoostLayer, phase);
+        }
+
         private static void Play(ParticleSystem ps)
         {
             if (ps != null) ps.Play(true);
@@ -186,6 +224,7 @@ namespace SunnyFishing
                 Visual.localPosition = _visualPos;
                 Visual.localScale = _visualScale;
             }
+            ResetAnimator();
             Face();
         }
 
