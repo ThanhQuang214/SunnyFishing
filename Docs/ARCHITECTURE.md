@@ -210,6 +210,9 @@ QueueItemView (MonoBehaviour)     xô hay giỏ, màu dải băng (MaterialPrope
 | | `SupplyCounter`, `SeaPlacement` | Mô phỏng: số cá lấy được (`Availability`, `NearAvailability`); ô trống bán kính 2 để thả cá |
 | | `HintFinder` | Duyệt mọi `PlayerAction`: `CollectMoves`, `HasMove`, `TryBest` (điểm heuristic một bước) |
 | | `MoveSearch`, `BoardEvaluator` | Gợi ý + bot test: nhìn trước 2 nước (port `bestMove`/`evaluate` bản web), mô phỏng bằng chính `UndoStack` |
+| | `LevelValidator` | Kiểm `LevelData` (dùng trong Level Editor và test `LevelDataIsValid`): **lỗi** = bản đồ trống/hàng lệch dài/tranh > 20×20/mã màu lạ/không có cá, thùng-đá đè cá hoặc không có prefab cỡ đó, băng phủ ô nước hoặc nhiều màu, vật cản trùng ô, bộ đếm < 1, giỏ thiếu màu/số cá, tổng sức chứa xô ≠ số cá, thiếu tàu; **cảnh báo** = cá ở ô viền, > 115 cá, băng ngoài 3–6 ô, đá ở màn không xoay, thiếu tên/ảnh `PIC_*`/danh sách xô. `Footprint(spec)`, `CodeAt(rows, cell)` dùng chung |
+| | `LevelBot` | Bot chơi trên `LevelSession`: `PlayGreedy` (`MoveSearch`), `PlayRandom` (đều trong các nước có tiến triển) — dùng chung cho PlayMode test và công cụ danh sách xô |
+| | `BucketListSearch`, `BucketListResult` | Công cụ danh sách xô (chạy trong Play Mode, trên bản sao `LevelData`): `Evaluate(data, seed, runs)` = bot tham lam chơi với bộ sinh → ghi dãy `Planned` → chơi lại bằng danh sách (phải thắng) → tỉ lệ thắng bot ngẫu nhiên; `Verify` kiểm danh sách đang lưu; `CheckCapacity` tổng sức chứa từng màu = số cá (lưới + giỏ) |
 | | `TapInput` | Input System (`<Pointer>/press`) → raycast layer `Fish`, `Bucket` → `LevelSession.OnTap` |
 | Data | `LevelData`, `LevelSpecs` (`ObstacleSpec`, `BasketSpec`, `BucketSpec`, `BucketGenParams`), `LevelKit` | Màn dạng dữ liệu (mục 5.1) |
 | | Cây 6.1 | `BoardItem`, `Fish`, `Obstacle`…, `PlayerAction`…, `Bucket`, `WinCondition`… |
@@ -222,6 +225,8 @@ QueueItemView (MonoBehaviour)     xô hay giỏ, màu dải băng (MaterialPrope
 | | `HudView`, `LevelSelectView`, `LevelButton`, `WinView`, `SafeArea` | UI uGUI |
 | Data | `FishColor`, `GameConfig`, `LevelCatalog`, `GameEvent` (SO); `SaveData` | Mục 8 |
 | Events | `GameEventListener` | UnityEvent nối trong Inspector |
+| Editor | `LevelEditorWindow` (`Editor/LevelEditor/`) | *Window → SunnyFishing → Level Editor* (IMGUI): mở/tạo `LevelData` (chọn trong Project cũng mở), tô tranh trên lưới (`LevelGridView`: tranh + viền nước như `Rows`, chuột trái tô bút, phải tô nước, hiện ô theo toạ độ màn), đổi cỡ (giữ góc trên trái), nhập PNG (`PixelImporter`: 1 px = 1 cá, alpha < 50% = nước, màu cá gần nhất + báo điểm lệch xa), xuất `PIC_*` (`ThumbnailExporter`), thêm vào `LevelCatalog`. Chế độ **Vật cản** (`ObstacleTool`): Thùng/Đá đặt cỡ chọn từ prefab trong `LevelKit` (ô bấm = góc dưới trái), Băng bấm từng cá để thêm/bớt ô (bớt ô gốc → ô còn lại đầu tiên làm gốc), bấm vật cản = chọn (sửa cỡ/bộ đếm/xoá), chuột phải = xoá; đổi cỡ tranh dời vật cản theo. Cột phải (`LevelSidePanel`): bảng lỗi `LevelValidator` + PropertyField tên, hướng dẫn, tàu, hải lưu, lượt xoay, giỏ, bộ sinh xô. `LevelMap` = tranh trong bộ nhớ; `LevelAssets` ghi Rows/vật cản qua `SerializedObject` (mỗi nét tô / lần đặt một bước Undo, lưu khi nhả chuột hoặc rời cửa sổ). Khối **Danh sách xô** (`BucketListPanel`): Tìm seed (từ seed, số seed ≤ 30) / Kiểm danh sách → bảng xếp hạng + nút **Ghi** từng seed hợp lệ (ghi thẳng kết quả, không chạy lại); chỉ bật khi `LevelValidator.MapValid`. **▶ Chơi thử** mở màn đang sửa. Việc cần Play Mode qua `LevelEditorPlay`: chưa Play thì mở scene `Main` (hỏi trước), ghi việc vào `SessionState`, bật Play, đợi 3 khung (để `LevelSession.Start` mở màn 0 xong) rồi chạy |
+| | `BucketListTool` | Menu *SunnyFishing → Bucket List → Verify All Levels*; gọi từ Level Editor hoặc `script-execute`: `Search(level|LevelData, seedFrom, count)` (bảng xếp hạng seed, `LastLevel`/`LastResults`), `Apply(level|LevelData, seed)` (tạo lại + ghi nếu hợp lệ), `Write(data, result)` (ghi kết quả đã có), `Verify(data)`, `VerifyAll()`, `Progress`. Cần Play Mode scene `Main`; **mỗi khung hình một seed/màn** (chạy dồn trong một khung → màn cũ không kịp huỷ, Unity cạn bộ nhớ); xong ghi Console `[BucketList] xong`, kết quả ở `Report` |
 
 ---
 
@@ -290,7 +295,7 @@ flowchart LR
 
 ## 10. Kiểm thử
 
-- **PlayMode test `LevelPlaythroughTests`:** nạp scene `Main`, bật `GameConfig.InstantMode`; với mỗi màn trong `LevelCatalog` cho bot tham lam (`LevelSession.Search`) chơi qua `LevelSession.Perform`; phải thắng. Bot ngẫu nhiên 16 ván mỗi màn (`SeedOffset` = ván × 1000) ghi tỉ lệ thắng vào Console để so độ khó (số liệu: GAME_DESIGN mục 3).
+- **PlayMode test `LevelPlaythroughTests`:** nạp scene `Main`, bật `GameConfig.InstantMode`; với mỗi màn trong `LevelCatalog` cho bot tham lam (`LevelSession.Search`) chơi qua `LevelSession.Perform`; phải thắng. `LevelDataIsValid`: `LevelValidator` không có lỗi (cảnh báo ghi Console). `BucketCapacityMatchesFish`: tổng sức chứa danh sách xô từng màu = số cá. Bot (`LevelBot`) ngẫu nhiên 16 ván mỗi màn (`SeedOffset` = ván × 1000) ghi tỉ lệ thắng vào Console để so độ khó (số liệu: GAME_DESIGN mục 3).
 - Sau mỗi thay đổi: `rql-query` `console | where logType == "Error"`; thay đổi hình: `screenshot-game-view` / `screenshot-isolated`. Test: `tests-run` (`testMode="PlayMode"`).
 - Thiết bị thật: Profiler, 60 fps máy tầm trung.
 

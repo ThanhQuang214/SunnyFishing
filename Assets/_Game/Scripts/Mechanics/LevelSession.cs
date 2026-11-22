@@ -41,6 +41,8 @@ namespace SunnyFishing
         public LevelContext Context => _ctx;
         public GameConfig Config => _config;
         public int LevelCount => _catalog != null ? _catalog.Count : 0;
+        public LevelData LevelAt(int index) => _catalog.Get(index);
+        public LevelKit Kit => _kit;
         public HintFinder Hints => _hints;
         public MoveSearch Search => _search;
         public LevelStatus Status { get; private set; }

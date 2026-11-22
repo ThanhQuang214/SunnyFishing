@@ -44,52 +44,56 @@ MonoBehaviour:
   _direction: 2
   _turnsPerRotation: 0
   _buckets:
+  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+    Capacity: 11
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 2
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 11
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 2
+  - Color: {fileID: 11400000, guid: a2bddf029204489429b007fda952c458, type: 2}
+    Capacity: 1
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 1
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 3
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 1
   - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
     Capacity: 4
   - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 7
+    Capacity: 1
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 4
+  - Color: {fileID: 11400000, guid: a2bddf029204489429b007fda952c458, type: 2}
+    Capacity: 1
+  - Color: {fileID: 11400000, guid: a2bddf029204489429b007fda952c458, type: 2}
+    Capacity: 3
   - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
     Capacity: 6
   - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
-    Capacity: 12
-  - Color: {fileID: 11400000, guid: a2bddf029204489429b007fda952c458, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 3
-  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 4
-  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
-    Capacity: 1
-  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
-    Capacity: 7
-  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
-    Capacity: 4
-  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: a2bddf029204489429b007fda952c458, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
     Capacity: 2
   - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
     Capacity: 3
-  - Color: {fileID: 11400000, guid: a2bddf029204489429b007fda952c458, type: 2}
-    Capacity: 1
   - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
     Capacity: 1
   - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+    Capacity: 3
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 3
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 2
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 2
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
     Capacity: 1
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 2
+  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+    Capacity: 2
   _generator:
-    Seed: 37
+    Seed: 50
     CapMin: 11
     CapMax: 16
     Slack: 4

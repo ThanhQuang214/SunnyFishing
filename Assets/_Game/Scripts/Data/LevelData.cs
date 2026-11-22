@@ -49,5 +49,15 @@ namespace SunnyFishing
         public int TurnsPerRotation => _turnsPerRotation;
         public IReadOnlyList<BucketSpec> Buckets => _buckets;
         public BucketGenParams Generator => _generator;
+
+        /// <summary>Ghi danh sách xô cố định (công cụ tạo danh sách xô, Level Editor).</summary>
+        public void SetBuckets(IEnumerable<BucketSpec> buckets)
+        {
+            _buckets.Clear();
+            if (buckets != null) _buckets.AddRange(buckets);
+        }
+
+        /// <summary>Đổi seed bộ sinh xô (công cụ thử nhiều seed).</summary>
+        public void SetGeneratorSeed(int seed) => _generator.Seed = seed;
     }
 }

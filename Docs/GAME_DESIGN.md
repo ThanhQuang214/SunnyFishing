@@ -36,7 +36,7 @@ Bố cục màn hình (trên → dưới): HUD · tàu cá + xô · khung lướ
 
 ### Bộ sinh xô (công cụ tạo danh sách xô cố định cho từng màn; theo trạng thái bàn, seed cố định)
 
-Không chạy lúc chơi. Công cụ cho bot tham lam chơi với bộ sinh này, ghi dãy xô nhận được thành danh sách của màn, rồi kiểm lại: bot phải thắng khi xô lấy từ danh sách (xô lên tàu ngay khi có chỗ). Không đạt thì thử seed kế tiếp.
+Không chạy lúc chơi. Công cụ cho bot tham lam chơi với bộ sinh này, ghi dãy xô nhận được thành danh sách của màn, rồi kiểm lại: bot phải thắng khi xô lấy từ danh sách (xô lên tàu ngay khi có chỗ). Không đạt thì thử seed kế tiếp. Công cụ (`BucketListTool.Search`) xếp hạng nhiều seed theo tỉ lệ thắng bot ngẫu nhiên và số xô lẻ (sức chứa ≤ 2); chọn seed theo độ khó mong muốn của màn, rồi `Apply` ghi vào màn.
 
 
 | Tham số | Ý nghĩa |
@@ -73,6 +73,7 @@ Không chạy lúc chơi. Công cụ cho bot tham lam chơi với bộ sinh này
   - Bot tham lam (`MoveSearch`, nhìn trước 2 nước = `bestMove` bản web) thắng 11/12. **Màn 11 thua** (sau 21 nước) — bản web cũng thua; giữ seed 113, ghi là ngoại lệ đã biết, chờ xử lý cùng đợt cân bằng màn 4, 6, 11 (thử trên web: seed 114–123 bot đều thắng).
   - Bot ngẫu nhiên thắng (%) theo màn 1→12: `100, 100, 50, 94, 88, 94, 38, 31, 94, 62, 94, 62`. Màn 4, 6, 9, 11 dễ so với vị trí; màn 7, 8 khó nhất.
 - **Danh sách xô cố định** (2026-11-20, `LevelData.Buckets`, 11–22 xô mỗi màn; tổng sức chứa từng màu = số cá màu đó): ghi bằng bot tham lam với bộ sinh xô seed gốc, màn 11 dùng seed 114 (seed 113 bot thua). Bot tham lam thắng **12/12**. Bot ngẫu nhiên (16 ván, chỉ khác lựa chọn ngẫu nhiên vì dãy xô cố định) thắng (%) theo màn 1→12: `100, 100, 19, 100, 25, 88, 44, 69, 50, 12, 56, 69` — màn 3, 5, 10 khó hơn hẳn trước (xô lên tàu ngay, không chờ) → xem lại ở giai đoạn B (chọn dãy bền hơn).
+  - **2026-11-22 (giai đoạn B, `BucketListTool`):** thử 15 seed mỗi màn 3, 5, 10 — cùng một bản đồ, chỉ đổi seed mà tỉ lệ bot ngẫu nhiên đi từ 12% tới 100%; vài seed chính bộ sinh cũng thua (công cụ loại). Người dùng chọn seed **gần mốc bản web**: màn 3 seed 50 (24 xô), màn 5 seed 64 (22 xô), màn 10 seed 103 (14 xô). Bot tham lam 12/12; bot ngẫu nhiên (%) theo màn 1→12: `100, 100, 81, 100, 88, 88, 44, 69, 50, 75, 56, 69`. Tổng sức chứa từng màu = số cá ở cả 12 màn (`BucketCapacityMatchesFish`).
 - Thông số rất nhạy (ví dụ màn 6 với tàu 2 chỗ + xô to thì không giải được) → mọi thay đổi phải chạy lại test cân bằng.
 
 ---
