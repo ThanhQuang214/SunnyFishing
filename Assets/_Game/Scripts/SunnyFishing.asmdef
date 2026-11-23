@@ -5,8 +5,7 @@
         "Unity.InputSystem",
         "Unity.TextMeshPro",
         "Unity.Timeline",
-        "Unity.Splines",
-        "Cinemachine"
+        "Unity.Splines"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
