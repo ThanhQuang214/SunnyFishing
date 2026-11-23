@@ -113,8 +113,9 @@ File nguồn: `Blender/Fish_v2.blend` (`SK_Fish`, `SM_FishMini`), `Blender/Props
 
 Trạng thái: đang làm
 
-- [ ] Shader Graph: `SG_Fish` (mặt nạ màu — **bản 1 xong sớm 2026-11-18** ở giai đoạn 3: vây/mắt/con ngươi + ánh sáng giả; còn bụng sáng, lưng đậm, vảy), `SG_Water`, `SG_Seabed`, `SG_Ice`, `SG_Flag`, `SG_Ripple` (✅ 2026-11-22), `SG_Rainbow`
+- [ ] Shader Graph: `SG_Fish` (mặt nạ màu — **bản 1 xong sớm 2026-11-18** ở giai đoạn 3: vây/mắt/con ngươi + ánh sáng giả; còn bụng sáng, lưng đậm, vảy), `SG_Water` (✅ 2026-11-23, gộp luôn đáy biển — người dùng chọn, bỏ `SG_Seabed`), `SG_Ice`, `SG_Flag`, `SG_Ripple` (✅ 2026-11-22), `SG_Rainbow`
 
+  - [x] Môi trường 4a, 2026-11-23: `SG_Water` + `Water.hlsl` (màu theo chiều dọc màn hình #42aefb → #92dff5, đáy cát nhìn xuyên 10%, vân sáng đáy loang theo mảng, sóng, bóng mây, vệt hải lưu theo global `_SF_CurrentDir`, lấp lánh), `M_Water`, `PF_Water` đặt ở `World/Water`. Lần 1 vân đáy to và đậm như bể bơi → giảm, mảnh hơn, loang theo mảng. Ảnh `Blender/_Previews/Water_v2_Sheet.png` (màn 1, 8, 12; lần 1: `Water_v1_Sheet.png`). Đợt môi trường chia (người dùng chọn 2026-11-23): 4a nước → 4b hải lưu (`CurrentView`: mũi tên mép thoát + đặt `_SF_CurrentDir`) → 4c tàu lắc, phao, vệt sóng → 4d hải âu + vệt gió. 👀 chờ người dùng duyệt
   Thứ tự làm phần còn lại (người dùng chọn 2026-11-22): (1) cá bay → (2) xô → (3) vật cản → (4) môi trường → (5) thắng → (6) nối `GameEventListener` + rung camera; âm thanh để giai đoạn 6.
 - [ ] Animator: `AC_Fish` (✅ 2026-11-22: Idle/Swim/Fly, trigger `Swim`, `Fly`), `AC_Bucket` (✅ 2026-11-22: Receive, Pulse, Low + `AC_BucketGhost` Full), `AC_Obstacle` (✅ 2026-11-23: Idle/Hit/Break); clip Unity cho tàu lắc, phao, xô nhún ✅, huy hiệu ✅, "Đầy!" ✅ (đã có sớm `AC_Boat` + `A_Boat_Idle`: cờ + cần câu; còn tàu lắc theo sóng)
 - [ ] `FishView.FlyTo` hoàn chỉnh: bơi 1 ô → lặn → bật lên → bay vòng vào xô; `BucketView`, `ObstacleView`, `CurrentView`

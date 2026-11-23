@@ -103,7 +103,7 @@ Nước: gradient `#42aefb → #92dff5`.
 
 | Đối tượng | Mô tả |
 |---|---|
-| **Nước** | Sóng nhẹ, vân sáng đáy (caustics), vệt hải lưu chạy theo hướng thoát, bóng mây trôi, lấp lánh. Không tone mapping, độ đục ~0.86. |
+| **Nước** | Một mặt nước duy nhất (`SG_Water`), đáy cát nhìn xuyên qua nhẹ. Sóng nhẹ, vân sáng đáy (caustics, loang theo mảng — không phủ đều kiểu bể bơi), vệt hải lưu chạy theo hướng thoát, bóng mây trôi, lấp lánh. Không tone mapping, độ đục ~0.86. |
 | **Cá** | Khối vuông bo tròn kiểu đất sét mềm (thân 0.60 × 0.50 × 0.58 ô, cả vây 0.83 dài), vây lưng cong kiểu vây cá mập, đuôi chẻ đứng, 2 vây ngực nhỏ, mắt tròn lồi ở mặt trước. Bụng sáng nhẹ, lưng đậm nhẹ cùng tông, vây sáng hơn. Giữ ~85% màu gốc, nổi trên mặt nước; trong game phóng ×1.3 để cá gần kín ô (tranh pixel liền mạch, vây/đuôi chạm nhẹ ô bên). |
 | **Cá thoát được** | Bơi tại chỗ, vẫy nhanh, nghiêng mình, có gợn tròn dưới thân. Cá bị chặn: động nhẹ, giữ nguyên màu. |
 | **Cá bay vào xô** | Bơi 1 ô → lặn nhẹ (gợn 2 vòng + bắn nước) → bật lên (tia nước theo hướng bay) → bay vòng lên tàu, nhỏ dần. Vệt bay: giọt nước màu biển nhạt dần + sao 4 cánh nhỏ. |
