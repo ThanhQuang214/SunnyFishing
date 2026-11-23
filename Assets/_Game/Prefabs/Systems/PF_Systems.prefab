@@ -121,6 +121,76 @@ Transform:
   m_Children: []
   m_Father: {fileID: 521504243978097775}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5167548102127159752
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8979841497257710882}
+  - component: {fileID: 5048702815823269813}
+  - component: {fileID: 3697228886360605659}
+  - component: {fileID: 1893679665623778245}
+  m_Layer: 0
+  m_Name: Boosters
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8979841497257710882
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5167548102127159752}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 521504243978097775}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5048702815823269813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5167548102127159752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 901307e9bac74d24cab4e4f728a6dacb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &3697228886360605659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5167548102127159752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71dff7e48af23844194be9445eafc8a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1893679665623778245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5167548102127159752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 441bc5aafc7d0104dbcdf9e612d68732, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &6445460768428584421
 GameObject:
   m_ObjectHideFlags: 0
@@ -154,6 +224,7 @@ Transform:
   m_Children:
   - {fileID: 586015768748445819}
   - {fileID: 2321575814231287090}
+  - {fileID: 8979841497257710882}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2085956796378917513
@@ -177,6 +248,10 @@ MonoBehaviour:
   _boatRoot: {fileID: 0}
   _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
   _boatGap: 2.4
+  _boosters:
+  - {fileID: 5048702815823269813}
+  - {fileID: 3697228886360605659}
+  - {fileID: 1893679665623778245}
   _levelStarted: {fileID: 11400000, guid: 2eb907c164b5de044ba00bdf37b236d3, type: 2}
   _levelWon: {fileID: 11400000, guid: 9f8af62c5be7d534f927141a1f2b686c, type: 2}
   _levelLost: {fileID: 11400000, guid: f48b92566311f564795a53115fb91fc7, type: 2}

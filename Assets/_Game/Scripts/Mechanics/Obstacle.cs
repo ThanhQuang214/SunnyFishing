@@ -22,6 +22,9 @@ namespace SunnyFishing
         /// <summary>Vỡ/tan; phát trước Changed. View chạy hiệu ứng rồi ẩn.</summary>
         public event Action Broken;
 
+        /// <summary>Đúng trong lúc phát Broken do booster phá; View bỏ thời gian chờ khớp lúc xô đầy.</summary>
+        public bool BreakingByForce { get; private set; }
+
         public override bool HasCounter => OnBoard && _count > 0;
         public override int CounterLeft => OnBoard ? _count : 0;
 
@@ -42,6 +45,17 @@ namespace SunnyFishing
             if (_count == 0) Break();
             else Hit?.Invoke();
             Changed?.Invoke();
+        }
+
+        /// <summary>Phá ngay bất kể bộ đếm (booster Phá vật cản, Chọn cá làm tan băng). Đá cũng phá được.</summary>
+        public void ForceBreak()
+        {
+            if (!OnBoard) return;
+            BreakingByForce = true;
+            _count = 0;
+            Break();
+            Changed?.Invoke();
+            BreakingByForce = false;
         }
 
         /// <summary>Gọi khi bộ đếm về 0.</summary>

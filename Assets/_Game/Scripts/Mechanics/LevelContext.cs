@@ -15,5 +15,19 @@ namespace SunnyFishing
 
         /// <summary>Cộng vào seed sinh xô (bot test đảo seed); 0 khi chơi thật.</summary>
         public int SeedOffset;
+
+        /// <summary>Số cá chưa lên xô: trên lưới + trong giỏ (trên tàu lẫn hàng chờ). Thắng khi về 0; HUD hiển thị.</summary>
+        public int CountFishLeft()
+        {
+            int n = Board.CountFishOnBoard();
+            for (int s = 0; s < Boat.SlotCount; s++)
+            {
+                var b = Boat.Get(s);
+                if (b != null) n += b.FishLeft;
+            }
+            foreach (var q in Spawner.Queue)
+                n += q.FishLeft;
+            return n;
+        }
     }
 }

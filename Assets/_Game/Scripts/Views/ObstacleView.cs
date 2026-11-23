@@ -82,7 +82,8 @@ namespace SunnyFishing
             _expectChange = true;
             if (Instant) { gameObject.SetActive(false); return; }
             _pending++;
-            StartCoroutine(PlayBreak());
+            // Booster phá: hình vỡ ngay; vỡ do xô đầy: chờ lúc xô hiện "Đầy!".
+            StartCoroutine(PlayBreak(_obstacle.BreakingByForce ? 0f : _config.ObstacleHitDelay));
         }
 
         // Đổi do xô đầy → animation tự cập nhật số; đổi khác (dựng màn, hoàn tác) → huỷ animation, hiện ngay.
@@ -108,9 +109,9 @@ namespace SunnyFishing
             if (_hitEvent != null) _hitEvent.Raise();
         }
 
-        private IEnumerator PlayBreak()
+        private IEnumerator PlayBreak(float delay)
         {
-            yield return new WaitForSeconds(_config.ObstacleHitDelay);
+            if (delay > 0f) yield return new WaitForSeconds(delay);
             SetLabel(0);
             Trigger(BreakTrigger);
             FitVfx();

@@ -36,7 +36,7 @@ namespace SunnyFishing
         {
             var fish = move.Target.GetComponent<Fish>();
             PlanTake(fish);
-            Deliver(new List<Fish>(_taken), fish.Color);
+            Ctx.Boat.Deliver(new List<Fish>(_taken), fish.Color);
         }
 
         // Ưu tiên lấp đầy xô ngay, rồi mở khoá nhiều cá phía sau nhất (ARCHITECTURE mục 7).
@@ -113,18 +113,5 @@ namespace SunnyFishing
         }
 
         private bool CanExit(Fish f) => Ctx.Board.CanExit(f, Ctx.Current.DirAt(f.Origin), _removed);
-
-        // Xô gần đầy nhận trước.
-        private void Deliver(List<Fish> taken, FishColor color)
-        {
-            int k = 0;
-            foreach (var bucket in Ctx.Boat.ReceiversFor(color))
-            {
-                int n = Mathf.Min(bucket.SpaceFor(color), taken.Count - k);
-                for (int i = 0; i < n; i++) taken[k + i].Take(bucket);
-                k += n;
-                if (n > 0) bucket.Receive(n);
-            }
-        }
     }
 }

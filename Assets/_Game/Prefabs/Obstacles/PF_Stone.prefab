@@ -211,6 +211,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _visual: {fileID: 1024327373309273604}
   _label: {fileID: 0}
+  _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
+  _vfxRoot: {fileID: 4709899182709529041}
+  _hitVfx: {fileID: 0}
+  _hitBurst: 5
+  _breakVfx: {fileID: 0}
+  _breakLinger: 0.15
+  _hitEvent: {fileID: 0}
+  _brokenEvent: {fileID: 11400000, guid: 8d49125472466b249b08b791a6538a35, type: 2}
 --- !u!1 &8065366915908909598
 GameObject:
   m_ObjectHideFlags: 0
