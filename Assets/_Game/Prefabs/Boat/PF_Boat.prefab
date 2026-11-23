@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8131107217814709539}
   - component: {fileID: 746950590175134629}
   - component: {fileID: 3709067493343673452}
+  - component: {fileID: 5336229583755725169}
   m_Layer: 0
   m_Name: PF_Boat
   m_TagString: Untagged
@@ -66,6 +67,34 @@ MonoBehaviour:
   _ghostPrefab: {fileID: 6421955138562516224, guid: 95001fcf6d94b20418a9b79e3f871f86,
     type: 3}
   _catchTimeout: 0.6
+--- !u!114 &5336229583755725169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 316743338256330314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8697398a4d3db7b4c97fe90b73cf5f9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _event: {fileID: 11400000, guid: 219b455adc4a9b84e9b6445390671de1, type: 2}
+  _response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1680758316873926601}
+        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
+        m_MethodName: SetTrigger
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Bump
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &2154590405822184556
 GameObject:
   m_ObjectHideFlags: 0
@@ -533,7 +562,7 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Materials.Array.data[0]
       value: 
-      objectReference: {fileID: 2100000, guid: 5a2d7a9a044701643956a2aba547219d, type: 2}
+      objectReference: {fileID: 2100000, guid: a69947a21ce1e02488d15694cc73b72c, type: 2}
     - target: {fileID: 919132149155446097, guid: 1e3069d30f84ed647a29d9365f8f2e24,
         type: 3}
       propertyPath: m_Name
