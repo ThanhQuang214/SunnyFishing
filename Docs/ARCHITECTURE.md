@@ -67,8 +67,8 @@ Preset (`Config/Presets/`): `PR_Model_Models` → `Art/Models/**` (scale 1, khô
 ```
 Main
 ├─ PF_Systems        LevelSession, TapInput, EventSystem (InputSystemUIInputModule), Audio/ (RandomSound + GameEventListener)
-├─ Cameras           Main Camera (ortho, X 47°, nền #42aefb, tắt post-processing) + CameraFit (_levelRoot/_boatRoot, lề 0.5, HUD 8% trên, nút 14% dưới, cỡ tối thiểu 14.5) + GameEventListener(EV_LevelStarted → CameraFit.Fit)
-├─ World             Directional Light, Water (PF_Water, y −0.02; đáy biển vẽ luôn trong SG_Water), Seagulls (Spline Animate), Ambient VFX, CurrentArrows
+├─ Cameras           Main Camera (ortho, X 47°, nền #42aefb, tắt post-processing) + CameraFit (_levelRoot/_boatRoot, lề 0.5, HUD 8% trên, nút 14% dưới, cỡ tối thiểu 14.5, bỏ qua renderer của hạt, _followers = World/Seagulls) + GameEventListener(EV_LevelStarted → CameraFit.Fit)
+├─ World             Directional Light, Water (PF_Water, y −0.02; đáy biển vẽ luôn trong SG_Water), Seagulls (PF_Seagulls: CameraFit đặt về điểm mặt nước giữa màn hình mỗi lần Fit, scale = cỡ camera / 14.5), CurrentArrows nằm trong LV_Base
 ├─ BoatRoot          tàu của màn được sinh vào đây
 ├─ LevelRoot         prefab màn được sinh vào đây
 ├─ WinSequence       PlayableDirector (TL_Win) + PF_Rainbow (giữa màn chơi, trong suốt, quay về camera)
@@ -137,6 +137,8 @@ PF_QueueItem     [QueueItemView] hình xô chờ, chỉ để xem (không Bucket
                    Visual (×2.2, Animator AC_Boat: lớp Base A_Boat_Idle lặp 4 s + lớp cộng Bite A_Boat_Bite lặp 10 s — cần A chìm ở 3 s, cần B ở 7.2 s, Animation Event PlayVfx(0/1); AnimationEventVfx) = model SM_Boat [con SM_Boat_Flag (gốc ở cột cờ), SM_Boat_RodA/B (gốc ở chân cần, chỉ xoay Y; clip gật quanh X; phao ở đầu dây là một phần mesh cần)], M_Prop
                    Slot_0..2 (xô/giỏ và hình "Đầy!" gắn vào → lắc cùng boong; Boat tìm Slot_* ở mọi cấp con; PF_Boat_Small chỉ override x nên giữ nguyên)
                  VFX/ (không lắc): VFX_Wake (vòng sóng elip 17 × 6.6 quanh thân, lặp, Local), VFX_BuoyRippleA/B (VFX_Ripple ×2.4 ở hai phao, mặt nước y 0.02 — không gắn vào cần vì cần chìm làm gợn xuống dưới nước)
+PF_Gull          (Prefabs/World) Visual = SK_Gull ×1.3 [Animator AC_Gull: Flap (vỗ 4 vòng ≈ 2.7 s) ⇄ Glide (lượn 2.5 s), chuyển 0.3 s; RandomAnimatorStart: tốc độ 0.85–1.15 + nhảy tới thời điểm ngẫu nhiên], M_Prop, không bóng
+PF_Seagulls      (Prefabs/World) Path_A/B/C = SplineContainer elip kín 10 điểm (toạ độ: gốc = điểm mặt nước giữa màn hình; điểm cao h hiện lệch lên 0.93h): A dưới khung (0, 5, −20.5) rx 12.5 rz 3 — 3 con, 30 s/vòng; B trên tàu (1, 7, 10.5) rx 12 rz 2.4, ngược chiều — 2 con, 24 s; C trên tàu cao hơn (−1, 8.5, 8.5) rx 11 rz 1.6 — 1 con, 20 s. rx > nửa bề ngang màn hình nên hải âu bay ra khỏi mép rồi quay lại, không bay qua xô/tranh. Gull_* = PF_Gull + SplineAnimate (Time, Loop, hướng theo đường, StartOffset lệch nhau). VFX_Wind (−4, 4, −4)
 PF_Water         (Prefabs/World) Surface = Quad xoay X 90°, scale 160 × 160, M_Water (SG_Water), không bóng; instance World/Water ở y −0.02 (cá lặn 0.25 thì chìm dưới mặt nước)
 PF_Whirlpool     [CurrentZone]   PF_TargetCell [TargetCell]   (mở rộng)
 ```
@@ -194,6 +196,7 @@ ItemView (abstract)               Animator + trigger, Play VFX/âm thanh theo ho
 ├─ BucketView                     trượt từ Ramp (Bucket.Arrived), Receive khi cá rơi vào (FishView gọi Expect/Catch), Pulse/Low huy hiệu (số = Badge + cá đang bay tới)
 └─ ObstacleView                   số đếm; Hit/Break trễ GameConfig.ObstacleHitDelay (khớp "Đầy!"), hạt trúng/vỡ, hoàn tác giữa chừng về dáng cũ
 QueueView (MonoBehaviour)         trên PF_Ramp: nghe Boat.QueueChanged → QueueItemView.Show/Hide cho từng chỗ chờ
+RandomAnimatorStart (MonoBehaviour) cùng GameObject với Animator: OnEnable đặt tốc độ ngẫu nhiên + nhảy tới thời điểm ngẫu nhiên của trạng thái đầu (nhiều hải âu không vỗ cánh cùng nhịp)
 AnimationEventVfx (MonoBehaviour) cùng GameObject với Animator: Animation Event PlayVfx(i) → _vfx[i].Play (phao chìm → gợn)
 QueueItemView (MonoBehaviour)     xô hay giỏ, màu dải băng (MaterialPropertyBlock), số = sức chứa (giỏ: số cá)
 ```
@@ -230,7 +233,7 @@ QueueItemView (MonoBehaviour)     xô hay giỏ, màu dải băng (MaterialPrope
 | | `FrameBuilder` | Khung gỗ quanh lưới từ `Board.Bounds` (nghe `Board.Initialized`), mục 5.1; báo `Area` + `Built` cho `CurrentView` |
 | | `QueueView`, `QueueItemView` | Ramp cạnh tàu hiện 2 xô/giỏ kế tiếp. Hàng chờ nằm ở `BucketSpawner` (màn) còn Ramp thuộc tàu → `BucketSpawner` gọi `Boat.ShowQueue` sau `Refill` và `Load`, `Boat` phát `QueueChanged` cho `QueueView` cùng prefab |
 | | `CurrentView` | Nghe `Current.Rotated` + `FrameBuilder.Built`: đặt global `_SF_CurrentDir` (vệt hải lưu của `SG_Water`), đặt dải mũi tên `CurrentArrows` ở mép thoát (`_Flow` = số nhóm theo chiều dài mép, `_Look` = độ dày + độ đậm qua MaterialPropertyBlock); xoay/hoàn tác → mờ 0.25 s, sang mép mới, hiện lại; mở màn cùng hướng hoặc InstantMode → đặt ngay |
-| | `CameraFit` | Khi mở màn: khung bao renderer đang hiện dưới `LevelRoot` + `BoatRoot` (theo trục camera) → `orthographicSize` vừa cả rộng lẫn cao (trừ phần HUD/nút, không nhỏ hơn cỡ tối thiểu), dời camera cho nội dung vào giữa vùng chơi; giữ góc nghiêng + độ sâu |
+| | `CameraFit` | Khi mở màn: khung bao renderer đang hiện dưới `LevelRoot` + `BoatRoot` (theo trục camera) → `orthographicSize` vừa cả rộng lẫn cao (trừ phần HUD/nút, không nhỏ hơn cỡ tối thiểu), dời camera cho nội dung vào giữa vùng chơi; giữ góc nghiêng + độ sâu. Bỏ qua `ParticleSystemRenderer` (vòng sóng quanh tàu làm khung bao to ra, 2026-11-23). Sau Fit dời `_followers` (hải âu) về điểm mặt nước giữa màn hình, scale theo cỡ camera. |
 | | `RandomSound` | AudioSource + nhiều clip + khoảng pitch; `Play()` |
 | | `HudView`, `LevelSelectView`, `LevelButton`, `WinView`, `SafeArea` | UI uGUI |
 | Data | `FishColor`, `GameConfig`, `LevelCatalog`, `GameEvent` (SO); `SaveData` | Mục 8 |

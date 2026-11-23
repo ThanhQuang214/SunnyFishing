@@ -113,7 +113,7 @@ Nước: gradient `#42aefb → #92dff5`.
 | **Đá** | Xám có rêu. |
 | **Băng** | Xanh `#86cfff`, độ đục 0.8, vết nứt, viền trắng, vệt loá, sao lấp lánh; cá bên trong ngả xanh ~30%. Trúng: nhún, số nảy, vài mảnh băng. Tan: bẹp xuống, mảnh băng + bụi nước + nhiều sao. |
 | **Tàu** | Đỏ–trắng–sọc xanh, cabin mái xanh, cờ bay theo gió, 2 cần câu có phao (thỉnh thoảng chìm tạo gợn — mỗi cần một lần trong vòng 10 s), lắc theo sóng (nghiêng nhẹ quanh trục qua hai phao nên phao đứng yên, xô lắc cùng boong), vệt sóng quanh thân (vòng elip mờ lan ra). |
-| **Bối cảnh** | 6 hải âu (vỗ cánh / lượn), vệt gió, dải mũi tên ở mép thoát (nét «« trắng mờ sát mép trong khung, dưới cá, dải sáng chạy ra ngoài; xoay hướng thì mờ đi rồi hiện ở mép mới). |
+| **Bối cảnh** | 6 hải âu (vỗ cánh / lượn, mỗi con lệch nhịp) bay vòng ở dải trống trên tàu và dưới khung, ra khỏi mép màn hình rồi quay lại — không bay qua xô và tranh; vệt gió trắng mờ lướt trái → phải, dải mũi tên ở mép thoát (nét «« trắng mờ sát mép trong khung, dưới cá, dải sáng chạy ra ngoài; xoay hướng thì mờ đi rồi hiện ở mép mới). |
 | **Thắng** | Cầu vồng (sprite `T_Rainbow`) hiện ở **giữa màn chơi**, trong suốt (~60%), quay về camera, rộng gần bằng khung; hiện dần từ chân phải sang chân trái, 18 cá nhảy khỏi mặt biển có gợn → ~3.8 s sau hiện bảng thắng (ruy-băng theo số sao, sao bật lần lượt, ảnh tranh kiểu polaroid, thống kê, pháo giấy). Cầu vồng **không được che thân tàu**. |
 | **UI** | Font Nunito. HUD: menu, tên màn, số cá còn lại; banner hải lưu + đếm lượt xoay; 3 nút Hoàn tác / Gợi ý / Chơi lại. Menu chọn màn có ảnh thu nhỏ + sao. Thẻ hướng dẫn = hình minh hoạ + một dòng chữ. |
 

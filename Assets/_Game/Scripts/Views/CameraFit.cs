@@ -23,6 +23,10 @@ namespace SunnyFishing
         [Tooltip("Phần chiều cao màn hình dành cho nút trợ giúp ở dưới (0–0.4).")]
         [SerializeField, Range(0f, 0.4f)] private float _bottomReserve = 0.14f;
 
+        [Header("Đi theo khung nhìn")]
+        [Tooltip("Đặt về điểm mặt nước ở giữa vùng chơi sau mỗi lần Fit, scale theo cỡ camera / cỡ nhỏ nhất (hải âu, vệt gió).")]
+        [SerializeField] private Transform[] _followers;
+
         [Header("Giới hạn")]
         [Tooltip("Cỡ nhỏ nhất: màn ≤ 15 cột giữ cỡ này để cá to đều giữa các màn.")]
         [SerializeField, Min(1f)] private float _minSize = 14.5f;
@@ -31,7 +35,7 @@ namespace SunnyFishing
 
         private void Awake() => _camera = GetComponent<Camera>();
 
-        /// <summary>Gọi khi mở màn (UnityEvent). Màn cũ đã bị ẩn nên chỉ tính renderer đang hiện.</summary>
+        /// <summary>Gọi khi mở màn (UnityEvent). Màn cũ đã bị ẩn nên chỉ tính renderer đang hiện (trừ hạt).</summary>
         public void Fit()
         {
             if (_camera == null) _camera = GetComponent<Camera>();
@@ -47,6 +51,22 @@ namespace SunnyFishing
             float size = SizeFor(max - min);
             Place((min + max) * 0.5f, size, toView);
             _camera.orthographicSize = size;
+            MoveFollowers(size);
+        }
+
+        // Điểm mặt nước (y = 0) mà tâm màn hình nhìn xuống; khung nhìn to hơn → đường bay to theo.
+        private void MoveFollowers(float size)
+        {
+            if (_followers == null) return;
+            var ray = new Ray(transform.position, transform.forward);
+            if (Mathf.Abs(ray.direction.y) < 1e-4f) return;
+            var centre = ray.GetPoint(-ray.origin.y / ray.direction.y);
+            foreach (var f in _followers)
+            {
+                if (f == null) continue;
+                f.position = new Vector3(centre.x, f.position.y, centre.z);
+                f.localScale = Vector3.one * (size / _minSize);
+            }
         }
 
         private float SizeFor(Vector2 extent)
@@ -70,7 +90,8 @@ namespace SunnyFishing
             if (root == null) return;
             foreach (var r in root.GetComponentsInChildren<Renderer>(false))
             {
-                if (!r.enabled) continue;
+                // Hạt (vòng sóng quanh tàu, gợn…) không phải nội dung cần thấy — bounds của chúng to và đổi theo thời gian.
+                if (!r.enabled || r is ParticleSystemRenderer) continue;
                 Bounds b = r.bounds;
                 for (int i = 0; i < 8; i++)
                 {
