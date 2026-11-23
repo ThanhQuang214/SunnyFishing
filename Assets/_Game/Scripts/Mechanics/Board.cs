@@ -18,6 +18,9 @@ namespace SunnyFishing
         public IReadOnlyList<BoardItem> Items => _items;
         public RectInt Bounds => _bounds;
 
+        /// <summary>Đã gom vật và tính Bounds (FrameBuilder dựng khung theo Bounds).</summary>
+        public event System.Action Initialized;
+
         /// <summary>Gom mọi BoardItem trong màn (kể cả cá còn trong giỏ). Gọi sau khi giỏ tạo cá.</summary>
         public void Init()
         {
@@ -26,6 +29,7 @@ namespace SunnyFishing
             foreach (var item in _items) item.Bind(this);
             ComputeBounds();
             Refresh();
+            Initialized?.Invoke();
         }
 
         /// <summary>Dựng lại bảng tra ô. Gọi sau khi vật được đặt lên bàn hoặc hoàn tác.</summary>

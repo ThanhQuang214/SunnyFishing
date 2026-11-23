@@ -7,13 +7,12 @@ using UnityEngine.TestTools;
 
 namespace SunnyFishing.Tests
 {
-    /// <summary>Mọi màn trong LevelCatalog: bot tham lam (MoveSearch, nhìn trước 2 nước như bestMove bản web) phải thắng;
-    /// ghi tỉ lệ thắng bot ngẫu nhiên (16 ván, đảo seed sinh xô).</summary>
+    /// <summary>Mọi màn trong LevelCatalog: tổng sức chứa xô từng màu = số cá; bot tham lam (MoveSearch, nhìn trước
+    /// 2 nước như bestMove bản web) phải thắng; ghi tỉ lệ thắng bot ngẫu nhiên (16 ván). Bot ở LevelBot.</summary>
     public class LevelPlaythroughTests
     {
         private const string SceneName = "Main";
         private const int LevelCount = 12;
-        private const int MaxMoves = 600;
         private const int RandomRuns = 16;
         private const int SeedStride = 1000;
 
@@ -41,13 +40,33 @@ namespace SunnyFishing.Tests
             if (_session != null) _session.Config.InstantMode = false;
         }
 
+        [Test]
+        public void LevelDataIsValid([ValueSource(nameof(Levels))] int level)
+        {
+            var validator = new LevelValidator(_session.Kit);
+            bool ok = validator.Validate(_session.LevelAt(level));
+            foreach (var w in validator.Warnings) Debug.Log($"[LevelValidator] Màn {level + 1}: {w}");
+            Assert.IsTrue(ok, $"Màn {level + 1}: {string.Join(" | ", validator.Errors)}");
+        }
+
+        [UnityTest]
+        public IEnumerator BucketCapacityMatchesFish([ValueSource(nameof(Levels))] int level)
+        {
+            _session.Load(level);
+            yield return null;
+            var buckets = _session.LevelAt(level).Buckets;
+            Assert.IsNotEmpty(buckets, $"Màn {level + 1}: chưa có danh sách xô");
+            string error = BucketListSearch.CheckCapacity(_session.Context, buckets);
+            Assert.IsNull(error, $"Màn {level + 1}: sức chứa xô khác số cá — {error}");
+        }
+
         [UnityTest]
         public IEnumerator GreedyBotWins([ValueSource(nameof(Levels))] int level)
         {
             _session.SeedOffset = 0;
             _session.Load(level);
             yield return null;
-            int moves = PlayGreedy();
+            int moves = LevelBot.PlayGreedy(_session);
             Debug.Log($"[Playthrough] Màn {level + 1} bot tham lam: {_session.Status} sau {moves} nước");
             Assert.AreEqual(LevelStatus.Won, _session.Status, $"Màn {level + 1}: bot tham lam {_session.Status} sau {moves} nước");
         }
@@ -61,42 +80,12 @@ namespace SunnyFishing.Tests
                 _session.SeedOffset = run * SeedStride;
                 _session.Load(level);
                 yield return null;
-                if (PlayRandom(new System.Random(run))) wins++;
+                if (LevelBot.PlayRandom(_session, new System.Random(run))) wins++;
             }
             _session.SeedOffset = 0;
             int rate = Mathf.RoundToInt(100f * wins / RandomRuns);
             Debug.Log($"[Playthrough] Màn {level + 1} bot ngẫu nhiên: {wins}/{RandomRuns} = {rate}%");
             Assert.Pass($"Màn {level + 1}: bot ngẫu nhiên thắng {rate}%");
-        }
-
-        private int PlayGreedy()
-        {
-            int moves = 0;
-            while (_session.Status == LevelStatus.Playing && moves < MaxMoves && _session.Search.TryBest(out var move))
-            {
-                _session.Perform(move);
-                moves++;
-            }
-            return moves;
-        }
-
-        private bool PlayRandom(System.Random rng)
-        {
-            var progress = new List<Move>();
-            for (int i = 0; i < MaxMoves && _session.Status == LevelStatus.Playing; i++)
-            {
-                CollectProgress(progress);
-                if (progress.Count == 0) break;
-                _session.Perform(progress[rng.Next(progress.Count)]);
-            }
-            return _session.Status == LevelStatus.Won;
-        }
-
-        private void CollectProgress(List<Move> into)
-        {
-            into.Clear();
-            foreach (var m in _session.Hints.CollectMoves())
-                if (m.Action.MakesProgress(m)) into.Add(m);
         }
     }
 }

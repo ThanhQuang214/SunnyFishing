@@ -606,8 +606,8 @@ PrefabInstance:
         type: 3}
       propertyPath: _startLevel
       value: 
-      objectReference: {fileID: 1172428838083178422, guid: dbd98f0dfce10c24b8a1de0b9203b8dc,
-        type: 3}
+      objectReference: {fileID: 11400000, guid: 0828320b341caa8409488932c06cb5b8,
+        type: 2}
     - target: {fileID: 2193294304207196568, guid: 096a63dbfe4a2ea44bcfe15bd9348f54,
         type: 3}
       propertyPath: _camera

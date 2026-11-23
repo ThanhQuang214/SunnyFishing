@@ -3,41 +3,46 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Sinh prefab màn + tàu, khởi tạo theo đúng thứ tự, căn lưới giữa LevelRoot, đặt tàu phía trên lưới.</summary>
+    /// <summary>Sinh prefab màn chung, dựng nội dung từ LevelData, sinh tàu, khởi tạo theo đúng thứ tự,
+    /// căn lưới giữa LevelRoot, đặt tàu phía trên lưới.</summary>
     public class LevelLoader
     {
         private readonly Transform _levelRoot;
         private readonly Transform _boatRoot;
         private readonly float _boatGap;
+        private readonly GameObject _template;
+        private readonly LevelBuilder _builder;
 
-        public LevelLoader(Transform levelRoot, Transform boatRoot, float boatGap)
+        public LevelLoader(Transform levelRoot, Transform boatRoot, float boatGap, GameObject template, LevelKit kit)
         {
             _levelRoot = levelRoot;
             _boatRoot = boatRoot;
             _boatGap = boatGap;
+            _template = template;
+            _builder = new LevelBuilder(kit);
         }
 
         /// <summary>Huỷ màn cũ (đổi màn, không phải trong lúc chơi) và sinh màn mới.</summary>
-        public LevelContext Spawn(GameObject levelPrefab, List<PlayerAction> actions, int seedOffset)
+        public LevelContext Spawn(LevelData data, List<PlayerAction> actions, int seedOffset)
         {
             ClearChildren(_levelRoot);
             ClearChildren(_boatRoot);
-            var level = Object.Instantiate(levelPrefab, _levelRoot);
-            var ctx = BuildContext(level);
-            if (ctx == null) return null;
+            if (data == null || data.BoatPrefab == null)
+            {
+                Debug.LogError("LevelData trống hoặc thiếu prefab tàu.", data);
+                return null;
+            }
+            var level = Object.Instantiate(_template, _levelRoot);
+            level.name = data.name;
+            _builder.Build(data, level);
+            var ctx = BuildContext(level, data.BoatPrefab);
             ctx.SeedOffset = seedOffset;
             InitLevel(ctx, actions);
             return ctx;
         }
 
-        private LevelContext BuildContext(GameObject level)
+        private LevelContext BuildContext(GameObject level, Boat boatPrefab)
         {
-            var info = level.GetComponent<LevelInfo>();
-            if (info == null || info.BoatPrefab == null)
-            {
-                Debug.LogError("Màn thiếu LevelInfo hoặc prefab tàu.", level);
-                return null;
-            }
             var ctx = new LevelContext
             {
                 Level = level,
@@ -45,7 +50,7 @@ namespace SunnyFishing
                 Current = level.GetComponent<Current>(),
                 Spawner = level.GetComponent<BucketSpawner>(),
                 WinCondition = level.GetComponent<WinCondition>(),
-                Boat = Object.Instantiate(info.BoatPrefab, _boatRoot),
+                Boat = Object.Instantiate(boatPrefab, _boatRoot),
             };
             ctx.Supply = new SupplyCounter(ctx.Board, ctx.Current);
             return ctx;

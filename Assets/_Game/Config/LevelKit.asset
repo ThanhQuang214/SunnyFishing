@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08f11b61c03a7e541919b87fa5140216, type: 3}
+  m_Name: LevelKit
+  m_EditorClassIdentifier: 
+  _palette:
+  - {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664, type: 2}
+  - {fileID: 11400000, guid: 36619177a38404e49b95e963c6f5655a, type: 2}
+  - {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+  - {fileID: 11400000, guid: a54ce5eb633ccc24c84843b81b954038, type: 2}
+  - {fileID: 11400000, guid: d55c653a440c6f94a9275703fe8de454, type: 2}
+  - {fileID: 11400000, guid: 9d4c9a473ae6be14f8645a09700c7486, type: 2}
+  - {fileID: 11400000, guid: a2bddf029204489429b007fda952c458, type: 2}
+  - {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+  - {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+  - {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
+  _crates:
+  - {fileID: 8056011730195182972, guid: a498db95983b3574fb4274cca6296e54, type: 3}
+  - {fileID: 8642597068775663183, guid: 23cc5dda8d16966418bb964caedd7170, type: 3}
+  - {fileID: 1581880713738467314, guid: fc196c0bcb8e8a445b96ff442c836771, type: 3}
+  - {fileID: 4981919859295458285, guid: ec333bc7cf0b946448ed48bcc2983627, type: 3}
+  - {fileID: 8155385233785462712, guid: f422f5e8b688b624fba1a24aff7f64d8, type: 3}
+  - {fileID: 2419132763293980362, guid: 73f6691a83aa53d4a9f80f60b8d3db99, type: 3}
+  - {fileID: 1907960083149306917, guid: 6bb6c9d46e9f0ea41b77c87c359d0804, type: 3}
+  - {fileID: 2102677891929305978, guid: 0d141ff5eb8607742b2db8618284e927, type: 3}
+  _stones:
+  - {fileID: 3961344782351509396, guid: 462315e46ed51d24d8abf6b8845059f4, type: 3}
+  - {fileID: 1374715716878012137, guid: 6db91e803f59838439028cf31f192151, type: 3}
+  - {fileID: 6464826138497097106, guid: 4acb57c4da71f214287adca60f9dea65, type: 3}
+  - {fileID: 4303855374768114922, guid: 3841d681b7993f444b37839b4663e07e, type: 3}
+  - {fileID: 8767128143009942952, guid: 87580904d2435e94d93f287c9bab087b, type: 3}
+  _ice: {fileID: 3497334398973069686, guid: 25ca600fb351e8b47a7bc337a9c5a429, type: 3}
+  _iceAltMesh: {fileID: -8165274025753328527, guid: 8a8ab85844ae62b4796ab4d7f36a6a7d,
+    type: 3}
+  _basket: {fileID: 7458843432659271778, guid: 347943eaea8e89e4d97b8934283f79f9, type: 3}
+  _seaBasket: {fileID: 7820055821634669527, guid: fcc2daf8c3e533d498a26fe5cf290056,
+    type: 3}

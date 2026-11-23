@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,9 +14,22 @@ namespace SunnyFishing
 
         public int SlotCount => _slots.Count;
 
+        /// <summary>Hàng chờ lên tàu vừa đổi (QueueView trên Ramp của tàu hiện xô chờ).</summary>
+        public event Action<IReadOnlyList<QueueEntry>> QueueChanged;
+
+        /// <summary>Xô/giỏ vừa rời chỗ `slot` vì xong (trước khi ẩn); View cho hình "Đầy!" bay đi.</summary>
+        public event Action<int, Bucket> Departed;
+
+        /// <summary>Tàu vừa được hoàn tác (Load); View huỷ mọi hình đang diễn.</summary>
+        public event Action Restored;
+
+        /// <summary>BucketSpawner (ở màn) báo hàng chờ cho tàu, vì hình hàng chờ nằm trên tàu.</summary>
+        public void ShowQueue(IReadOnlyList<QueueEntry> queue) => QueueChanged?.Invoke(queue);
+
         private void Awake()
         {
-            foreach (Transform child in transform)
+            // Slot_* nằm trong con Rock (lắc theo sóng cùng boong) — tìm ở mọi cấp, giữ thứ tự cây.
+            foreach (var child in GetComponentsInChildren<Transform>(true))
                 if (child.name.StartsWith(SlotPrefix)) _slots.Add(child);
             _buckets = new Bucket[_slots.Count];
         }
@@ -29,8 +43,14 @@ namespace SunnyFishing
             return false;
         }
 
-        /// <summary>Đưa xô/giỏ lên chỗ `slot`.</summary>
+        /// <summary>Đưa xô/giỏ lên chỗ `slot` (từ hàng chờ).</summary>
         public void Place(int slot, Bucket bucket)
+        {
+            Put(slot, bucket);
+            bucket.NotifyArrived();
+        }
+
+        private void Put(int slot, Bucket bucket)
         {
             _buckets[slot] = bucket;
             bucket.transform.SetParent(_slots[slot], false);
@@ -44,7 +64,9 @@ namespace SunnyFishing
         {
             var b = _buckets[slot];
             _buckets[slot] = null;
-            if (b != null) b.gameObject.SetActive(false);
+            if (b == null) return;
+            Departed?.Invoke(slot, b);
+            b.gameObject.SetActive(false);
         }
 
         /// <summary>Tổng chỗ trống cho màu `color` trên tàu.</summary>
@@ -74,7 +96,8 @@ namespace SunnyFishing
             foreach (var b in GetComponentsInChildren<Bucket>(true))
                 b.gameObject.SetActive(false);
             for (int i = 0; i < _buckets.Length; i++)
-                if (_buckets[i] != null) Place(i, _buckets[i]);
+                if (_buckets[i] != null) Put(i, _buckets[i]);
+            Restored?.Invoke();
         }
     }
 }

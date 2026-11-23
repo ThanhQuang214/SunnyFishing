@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aaa77b3392f4b04f8da5937a258aa06, type: 3}
+  m_Name: LV_Sandbox
+  m_EditorClassIdentifier: 
+  _displayName: Sandbox
+  _thumbnail: {fileID: 0}
+  _tutorials: []
+  _rows:
+  - .......
+  - .RRYYB.
+  - .RRYBB.
+  - .GGYBB.
+  - .GGRRB.
+  - .......
+  _obstacles:
+  - Kind: 0
+    Cell: {x: 0, y: 3}
+    Size: {x: 1, y: 2}
+    Cells: []
+    Counter: 2
+  - Kind: 1
+    Cell: {x: 6, y: 1}
+    Size: {x: 1, y: 2}
+    Cells: []
+    Counter: 0
+  - Kind: 2
+    Cell: {x: 4, y: 2}
+    Size: {x: 2, y: 2}
+    Cells:
+    - {x: 0, y: 0}
+    - {x: 1, y: 0}
+    - {x: 0, y: 1}
+    Counter: 2
+  _baskets:
+  - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
+    Count: 4
+    SeaOnly: 0
+  _boatPrefab: {fileID: 746950590175134629, guid: 10b4fb6dcf2800546b97bff8681ca89e,
+    type: 3}
+  _direction: 0
+  _turnsPerRotation: 0
+  _buckets: []
+  _generator:
+    Seed: 7
+    CapMin: 3
+    CapMax: 5
+    Slack: 2
+    Blind: 2
+    MaxDeficit: 2
+    Depth: 1
