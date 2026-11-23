@@ -24,6 +24,13 @@ namespace SunnyFishing
 
         private Board _board;
 
+        /// <summary>Hình chữ nhật mép trong khung (x, z theo toạ độ LV_Base); có sau khi Built.</summary>
+        public Rect Area { get; private set; }
+        public bool IsBuilt { get; private set; }
+
+        /// <summary>Khung vừa dựng xong (CurrentView đặt dải mũi tên theo mép).</summary>
+        public event System.Action Built;
+
         private void Awake()
         {
             _board = GetComponentInParent<Board>();
@@ -48,6 +55,9 @@ namespace SunnyFishing
             BuildEdge("W", new Vector3(left, 0, top), Vector3.back, top - bottom, 270f, 2);
             BuildEdge("E", new Vector3(right, 0, bottom), Vector3.forward, top - bottom, 90f, 0);
             BuildDecor(left, right, bottom);
+            Area = Rect.MinMaxRect(left, bottom, right, top);
+            IsBuilt = true;
+            Built?.Invoke();
         }
 
         private void BuildCorners(float l, float r, float b, float t)
