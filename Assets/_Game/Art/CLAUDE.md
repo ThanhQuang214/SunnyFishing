@@ -32,7 +32,7 @@
 ## VFX
 
 - **Particle System** (không VFX Graph). Prefab `VFX_*`, Play On Awake tắt; gọi `Play()` từ UnityEvent.
-- ≤ ~200 hạt mỗi hiệu ứng; atlas chung `Textures/T_VFX_Particles` + material `VFX/M_VFX_Particle` (`SG_Particle`). **Hạt chỉ dùng các sao và `Water_Bead`** (ô 2, 4–7 của lưới 4 × 2); giọt khác trong atlas không dùng. Gợn nước làm bằng `SG_Ripple`, không bằng hạt. Vệt bay cá: giọt màu biển + sao nhỏ. Ngoại lệ: mảnh vật cản vỡ là hạt **Mesh** (`SM_Crate_Cell`/`SM_Crate_Brace` + `M_Prop`, `SM_IceCell` + `M_Ice`), không cần sprite mới.
+- ≤ ~200 hạt mỗi hiệu ứng; atlas chung `Textures/T_VFX_Particles` + material `VFX/M_VFX_Particle` (`SG_Particle`). **Hạt chỉ dùng các sao và `Water_Bead`** (ô 2, 4–7 của lưới 4 × 2); giọt khác trong atlas không dùng. Gợn nước làm bằng `SG_Ripple`, không bằng hạt. Vệt bay cá: giọt màu biển + sao nhỏ. Ngoại lệ: vệt gió dùng sprite `SPR_Wind_*` của atlas `Textures/T_CloudWind` (material `VFX/M_VFX_CloudWind`); mảnh vật cản vỡ là hạt **Mesh** (`SM_Crate_Cell`/`SM_Crate_Brace` + `M_Prop`, `SM_IceCell` + `M_Ice`), không cần sprite mới.
 - Hạt gắn trên prefab đặt trong con `VFX/` **tắt sẵn** (nhiều cá → không tốn gì khi đứng yên); View bật khi cần. Ngoại lệ: vật cản ít nên `VFX/` để bật (hạt chỉ phát khi `Emit`/`Play`); sao lấp lánh của băng lặp sẵn trong `Visual/Block`.
 
 ## Hiệu năng

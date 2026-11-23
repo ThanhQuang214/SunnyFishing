@@ -22,6 +22,9 @@ namespace SunnyFishing
         [Tooltip("Phần mang màu cá (dải băng Visual/Band quanh thân).")]
         [SerializeField] private Renderer[] _colorRenderers = new Renderer[0];
 
+        [Tooltip("Cá mini bơi trong xô (Visual/PF_BucketFish): số con = cá đã ở trong (giỏ: cá còn lại), không tính cá đang bay tới.")]
+        [SerializeField] private BucketFishView _fish;
+
         [Header("Chuyển động")]
         [Tooltip("Thời gian trượt lên tàu. Bật InstantMode → không diễn.")]
         [SerializeField] private GameConfig _config;
@@ -112,6 +115,8 @@ namespace SunnyFishing
             int badge = _bucket.Badge + Pending;
             if (_label != null) _label.text = badge > 0 ? badge.ToString() : "";
             UpdateBadgeAnimation(badge);
+            // Xô: Count (luật đã cộng cả cá đang bay) − Pending; giỏ: FishLeft (Count của giỏ luôn 0).
+            if (_fish != null) _fish.Show(_bucket.Count + _bucket.FishLeft - Pending, _bucket.Color);
             if (_bucket.Color == null) return;
             _block.SetColor(BaseColor, _bucket.Color.Color);
             foreach (var r in _colorRenderers)

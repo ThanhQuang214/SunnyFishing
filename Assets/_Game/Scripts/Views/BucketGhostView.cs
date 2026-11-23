@@ -42,6 +42,12 @@ namespace SunnyFishing
         [Tooltip("Giữ thêm sau POP để hạt kịp tan (giây).")]
         [SerializeField, Min(0f)] private float _linger = 0.4f;
 
+        [Tooltip("Cá mini bơi trong xô (BucketLook/PF_BucketFish); thêm dần khi cá cuối rơi vào.")]
+        [SerializeField] private BucketFishView _fish;
+
+        private int _inside;
+        private FishColor _fishColor;
+
         private QueueItemView _look;
         private Animator _animator;
         private Coroutine _run;
@@ -69,11 +75,22 @@ namespace SunnyFishing
             _look.Show(b is Basket basket ? new QueueEntry(basket) : new QueueEntry(b.Color, b.Capacity));
             if (_label != null) _label.text = "";
             (Owner, Session, _pending, Busy) = (visit.View, visit.View != null ? visit.View.Session : -1, visit.Pending, true);
+            (_inside, _fishColor) = (b.Count + b.FishLeft, b.Color);
+            ShowFish();
             _run = StartCoroutine(Run(b.CountsAsFilled, timeout, fullTime));
         }
 
         /// <summary>Một cá đang bay tới vừa rơi vào.</summary>
-        public void Catch() => _pending--;
+        public void Catch()
+        {
+            _pending--;
+            ShowFish();
+        }
+
+        private void ShowFish()
+        {
+            if (_fish != null) _fish.Show(_inside - _pending, _fishColor);
+        }
 
         /// <summary>Animation Event của A_BucketGhost_Full lúc xô bung.</summary>
         public void Pop()
