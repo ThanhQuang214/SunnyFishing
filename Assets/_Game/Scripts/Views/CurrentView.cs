@@ -18,6 +18,9 @@ namespace SunnyFishing
         [Tooltip("Thời gian mờ/hiện khi xoay. Bật InstantMode → đổi ngay.")]
         [SerializeField] private GameConfig _config;
 
+        [Tooltip("Phát khi mũi tên sang mép mới lúc xoay hướng (không phát khi mở màn / mô phỏng gợi ý).")]
+        [SerializeField] private GameEvent _changedEvent;
+
         [Header("Hình dải")]
         [Tooltip("Bề ngang dải (m), tính từ mép trong khung vào.")]
         [SerializeField, Min(0.1f)] private float _width = 0.8f;
@@ -48,6 +51,7 @@ namespace SunnyFishing
         private MaterialPropertyBlock _block;
         private Coroutine _swap;
         private ExitDirection _shown;
+        private bool _hasDirection;
 
         private bool Instant => _config == null || _config.InstantMode || !isActiveAndEnabled;
 
@@ -73,11 +77,13 @@ namespace SunnyFishing
         {
             var d = Directions.ToVector(_current.Direction);
             Shader.SetGlobalVector(CurrentDirId, new Vector4(d.x, d.y, 0f, 0f));
+            // Lần đầu nhận hướng (Current.Init, trước hoặc sau khi khung dựng) → đặt ngay, không nháy, không phát sự kiện.
+            bool first = !_hasDirection;
+            _hasDirection = true;
             if (_frame == null || !_frame.IsBuilt || _arrows == null) return;
             if (_swap != null) StopCoroutine(_swap);
             _swap = null;
-            // Mở màn (Init sau khi khung dựng) cùng hướng đang hiện → đặt ngay, không nháy.
-            if (Instant || !_arrows.enabled || _shown == _current.Direction) Place(1f);
+            if (first || Instant || !_arrows.enabled || _shown == _current.Direction) Place(1f);
             else _swap = StartCoroutine(Swap());
         }
 
@@ -85,6 +91,7 @@ namespace SunnyFishing
         {
             yield return Fade(1f, 0f);
             Place(0f);
+            if (_changedEvent != null) _changedEvent.Raise();
             yield return Fade(0f, 1f);
             _swap = null;
         }

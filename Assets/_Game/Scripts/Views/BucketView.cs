@@ -38,6 +38,9 @@ namespace SunnyFishing
         [Tooltip("Huy hiệu còn ≤ số này thì nhịp liên tục.")]
         [SerializeField, Min(0)] private int _lowBadge = 2;
 
+        [Tooltip("Phát khi xô trượt vào chỗ trên tàu xong (sau khung hình đầu, nên bot/gợi ý mô phỏng không phát).")]
+        [SerializeField] private GameEvent _arrivedEvent;
+
         private Bucket _bucket;
         private Animator _animator;
         private MaterialPropertyBlock _block;
@@ -158,6 +161,7 @@ namespace SunnyFishing
             }
             ResetPose();
             _arrive = null;
+            if (_arrivedEvent != null) _arrivedEvent.Raise();
         }
 
         private void ResetPose()

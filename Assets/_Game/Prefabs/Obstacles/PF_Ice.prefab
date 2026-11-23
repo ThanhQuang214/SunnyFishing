@@ -253,6 +253,8 @@ MonoBehaviour:
   _hitBurst: 5
   _breakVfx: {fileID: 5467742084793345205}
   _breakLinger: 1
+  _hitEvent: {fileID: 11400000, guid: 156fa2a4fae9d6a47a296ded6a2243f3, type: 2}
+  _brokenEvent: {fileID: 11400000, guid: 8d49125472466b249b08b791a6538a35, type: 2}
 --- !u!95 &528580155261469600
 Animator:
   serializedVersion: 5

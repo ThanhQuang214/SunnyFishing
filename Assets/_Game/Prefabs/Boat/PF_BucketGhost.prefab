@@ -162,6 +162,7 @@ MonoBehaviour:
   _pop: {fileID: 6962994494342181060}
   _linger: 0.3
   _fish: {fileID: 7171003426988856288}
+  _filledEvent: {fileID: 11400000, guid: 219b455adc4a9b84e9b6445390671de1, type: 2}
 --- !u!1001 &1156380802408567620
 PrefabInstance:
   m_ObjectHideFlags: 0

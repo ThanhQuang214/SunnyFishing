@@ -546,6 +546,7 @@ MonoBehaviour:
   _arriveArc: 1.2
   _rampScale: 0.55
   _lowBadge: 2
+  _arrivedEvent: {fileID: 11400000, guid: 55bdb3dbd1edcf24bba42fb80e9a7735, type: 2}
 --- !u!95 &3667441084766765954
 Animator:
   serializedVersion: 5

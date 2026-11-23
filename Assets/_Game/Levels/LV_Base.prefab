@@ -204,6 +204,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _arrows: {fileID: 5726719160196190641}
   _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
+  _changedEvent: {fileID: 11400000, guid: 3884aeeb10e4a1c4d9a5ec8be05471b2, type: 2}
   _width: 0.8
   _inset: 0.05
   _endTrim: 0.6

@@ -35,6 +35,10 @@ namespace SunnyFishing
         [Tooltip("Từ lúc bắt đầu vỡ tới khi ẩn hẳn (giây) — chờ hạt tan.")]
         [SerializeField, Min(0f)] private float _breakLinger = 1f;
 
+        [Header("Sự kiện chung (phát đúng lúc hình trúng / vỡ)")]
+        [SerializeField] private GameEvent _hitEvent;
+        [SerializeField] private GameEvent _brokenEvent;
+
         private Obstacle _obstacle;
         private Animator _animator;
         private bool _expectChange;
@@ -101,6 +105,7 @@ namespace SunnyFishing
             SetLabel(count);
             Trigger(HitTrigger);
             if (_hitVfx != null && _hitBurst > 0) _hitVfx.Emit(_hitBurst);
+            if (_hitEvent != null) _hitEvent.Raise();
         }
 
         private IEnumerator PlayBreak()
@@ -110,6 +115,7 @@ namespace SunnyFishing
             Trigger(BreakTrigger);
             FitVfx();
             if (_breakVfx != null) _breakVfx.Play(true);
+            if (_brokenEvent != null) _brokenEvent.Raise();
             yield return new WaitForSeconds(_breakLinger);
             _pending--;
             gameObject.SetActive(false);

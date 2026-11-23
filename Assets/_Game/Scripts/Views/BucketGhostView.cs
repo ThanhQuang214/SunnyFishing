@@ -45,6 +45,9 @@ namespace SunnyFishing
         [Tooltip("Cá mini bơi trong xô (BucketLook/PF_BucketFish); thêm dần khi cá cuối rơi vào.")]
         [SerializeField] private BucketFishView _fish;
 
+        [Tooltip("Phát lúc xô bắt đầu nảy \"Đầy!\" (rung camera, tàu chòng chành, sau này: tiếng, rung máy).")]
+        [SerializeField] private GameEvent _filledEvent;
+
         private int _inside;
         private FishColor _fishColor;
 
@@ -109,9 +112,12 @@ namespace SunnyFishing
 
         private IEnumerator Run(bool filled, float timeout, float fullTime)
         {
+            // Chờ ít nhất một khung hình: bot/gợi ý mô phỏng nước rồi hoàn tác ngay trong khung đó → không phát sự kiện giả.
+            yield return null;
             for (float t = 0f; _pending > 0 && t < timeout; t += Time.deltaTime) yield return null;
             if (filled && _label != null) _label.text = _fullText;
             if (filled && _stars != null) _stars.Play(true);
+            if (filled && _filledEvent != null) _filledEvent.Raise();
             if (_animator != null) _animator.SetTrigger(FullTrigger);
             yield return new WaitForSeconds(fullTime);
             Busy = false;
