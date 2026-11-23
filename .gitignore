@@ -1,13 +1,13 @@
-# Unity
-/[Ll]ibrary/
-/[Tt]emp/
-/[Oo]bj/
-/[Bb]uild/
-/[Bb]uilds/
-/[Ll]ogs/
-/[Uu]ser[Ss]ettings/
-/[Mm]emoryCaptures/
-/[Rr]ecordings/
+# Chỉ commit Assets/, Packages/, ProjectSettings/ (2026-11-23).
+# Mọi thứ khác ở gốc repo (Docs, Blender, ArtReview, ArtSource, .claude, CLAUDE.md, Library…) chỉ nằm trên máy.
+/*
+!/Assets/
+!/Packages/
+!/ProjectSettings/
+!/.gitignore
+!/.gitattributes
+
+# Unity (bên trong Assets)
 /Assets/Plugins/Editor/JetBrains*
 *.pidb.meta
 *.pdb.meta
@@ -26,16 +26,3 @@ crashlytics-build.properties
 *.sln
 *.suo
 *.user
-
-# Blender
-*.blend1
-*.blend2
-
-# graphify (sinh lại bằng /graphify .)
-graphify-out/
-
-# Claude Code: cấu hình cá nhân
-.claude/settings.local.json
-
-# Unity MCP: URL server riêng từng máy, plugin tự sinh lại (skill unity-initial-setup)
-.mcp.json
