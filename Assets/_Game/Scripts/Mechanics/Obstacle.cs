@@ -16,7 +16,10 @@ namespace SunnyFishing
         /// <summary>Bộ đếm đổi (trúng hoặc hoàn tác); View cập nhật số.</summary>
         public event Action Changed;
 
-        /// <summary>Vỡ/tan; View chạy hiệu ứng rồi ẩn.</summary>
+        /// <summary>Xô đầy trừ 1 mà chưa vỡ; phát trước Changed để View biết lần đổi này cần animation.</summary>
+        public event Action Hit;
+
+        /// <summary>Vỡ/tan; phát trước Changed. View chạy hiệu ứng rồi ẩn.</summary>
         public event Action Broken;
 
         public override bool HasCounter => OnBoard && _count > 0;
@@ -36,8 +39,9 @@ namespace SunnyFishing
         {
             if (_count <= 0) return;
             _count--;
-            Changed?.Invoke();
             if (_count == 0) Break();
+            else Hit?.Invoke();
+            Changed?.Invoke();
         }
 
         /// <summary>Gọi khi bộ đếm về 0.</summary>

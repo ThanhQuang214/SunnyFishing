@@ -117,12 +117,14 @@ PF_Fish          [Fish]        → PF_Fish_R, PF_Fish_O … (chỉ đổi FishCo
                  VFX (tắt sẵn, FishView bật khi bay) = VFX_Splash, VFX_Ripple (cao 0.03), VFX_Jet (cao 0.3), VFX_Trail (cao 0.33), VFX_Stars (cao 0.2) — prefab lồng từ `Art/VFX/`
 PF_FishGolden    [GoldenFish]  → … (ví dụ loại mới sau này)
 
-PF_Crate         [Crate]       → PF_Crate_1x2, _2x1, _1x3, _3x1, _2x2, _2x3, _3x2   (đổi Cells; = CRATE_SHAPES)
+PF_Crate         [Crate, ObstacleView, Animator AC_Obstacle] → PF_Crate_1x2, _2x1, _1x3, _3x1, _2x2, _2x3, _3x2   (đổi Cells; = CRATE_SHAPES)
                  Visual = mảnh ghép: Cell_i_j (SM_Crate_Cell, ô (i,j) ở (i,0,j)) + Brace_i_j_S/W/N/E (SM_Crate_Brace, chỉ mặt ngoài; xoay Y 0/90/180/270); variant tắt thanh chéo mặt trong, thêm ô
+                 VFX/ = VFX_CrateHit (cao 0.45) + VFX_CrateBreak (cao 0.4); ObstacleView kéo VFX/ về giữa vùng các ô, scale = số ô mỗi chiều (hạt Scaling Mode = Shape)
 PF_Stone         [Stone]       → PF_Stone_1x2, _2x1, _1x3, _3x1   (= STONE_SHAPES; counter 0)
                  Visual = Rock_i_j (SM_Stone_A–D, gốc 1×1 dùng B) + Bridge_k (SM_Stone_Bridge ở giữa hai ô kề); mọi mảnh vật cản dùng M_Prop
-PF_Ice           [Ice]           1 ô; trong màn: override Cells + nhân bản Visual/Block cho từng ô phủ
+PF_Ice           [Ice, ObstacleView, Animator AC_Obstacle] 1 ô; trong màn: override Cells + nhân bản Visual/Block cho từng ô phủ
                  Visual/Block* = SM_IceCell / SM_IceCell_B (xen kẽ, xoay 0/90/180/270 theo ô), gốc ngang mặt nước; material M_Ice (SG_Ice, trong suốt); Label cao 1.05
+                 Visual/Block/VFX_IceSparkle (sao lấp lánh lặp, cao 0.8 — nhân bản theo Block nên đúng từng ô); VFX/ = VFX_IceHit + VFX_IceBreak như thùng
 
 PF_Bucket        [Bucket, BucketView, Animator AC_Bucket] → PF_Basket [Basket] → PF_BasketSea (seaOnly + Visual/SeaIcon)   Visual: Shell · Inner (nước) · Band (màu cá)
 PF_Boat          [Boat, BoatBucketsView (_rampPoint = PF_Ramp/QueueSlot_0, _ghostPrefab = PF_BucketGhost)] → PF_Boat_Small (xoá Slot_2, dời Slot_0/1)
@@ -146,7 +148,7 @@ Thư mục: cá trong `Prefabs/Board/`, vật cản trong `Prefabs/Obstacles/`, 
 | Ô chiếm | `BoardItem.Cells`: offset từ ô gốc, trải theo +x (cột), +z (hàng). Gốc GameObject đặt ở tâm đáy **ô gốc** (x, z nguyên), không phải tâm cả khối |
 | Kích thước | Cá (`SK_Fish`, thật, khối vuông bo tròn): thân 0.58 × 0.50 × 0.60, cả vây 0.82 × 0.675 × 0.83 (rộng × cao × dài, đầu hướng +z, đuôi chẻ đứng), gốc ở tâm thân; `PF_Fish/Visual` phóng ×1.3 và cao 0.325 (đáy chạm mặt nước) để cá kín ô, tranh pixel không thưa — cá thật trên lưới ≈ 1.07 × 0.88 × 1.08 tính cả vây; còn tạm: collider 0.9 × 0.5 × 0.9. Xô (`SM_Bucket`, xô kim loại): miệng r 0.42, cao 0.57, nước ở 0.44, dải băng z 0.08–0.43 (≈ 2/3 thân), gốc tâm đáy, quai gập nằm ngang phía +z; giỏ (`SM_Basket`, xô gỗ 12 thanh): miệng r 0.37, cao 0.52 (tai cầm hai bên x tới 0.60), nước ở 0.40, dải băng z 0.08–0.43, huy hiệu sóng nằm trên dải băng phía −z; trong game `PF_Bucket/Visual` phóng ×2.2 (xô ≈ 1.85 rộng, giỏ thừa kế), collider 1.98 × 1.76 × 1.98, `Label` cao 1.7. Thùng cao 0.8, đá 0.70–1.00, băng 0.62. Tàu (`SM_Boat`): thân 5.3 × 1.8 (x/z), mặt boong cao 0.70, cabin ở +x, gốc tâm đáy (= mặt nước); `PF_Boat/Visual` ×2.2 (≈ 11.7 × 4.0), `Slot_*` cũng ×2.2 (x −3.3 / −0.88 / 1.54, cao 1.54; `PF_Boat_Small` −2.42 / 0.44); phao câu nằm ở z ≈ −5.7 so với gốc tàu, ngay trong khung khi `LevelSession._boatGap` = 5.06 (đổi gap → phao lệch khỏi khung); theo chiều ngang phao ở ≈ +7.1 / −6.8 so với tâm lưới (đã tính `BoatRoot` x −0.5 trong `Main`), vừa trong khung rộng tối thiểu 15 ô của mọi màn |
 | Collider + Layer | Cá: `Fish`; xô/giỏ: `Bucket` |
-| Animator | (Animator của cá, xô, hình xô đầy bật *Write Default Values On Disable* vì bị ẩn rồi dùng lại) Cá (`AC_Fish`, có): `Swim`, `Fly` (sau: `Energy`, `Hint`) · Xô (`AC_Bucket`, có): lớp Body `Receive` (thân nhún, `A_Bucket_Receive`), lớp Badge `Pulse` (huy hiệu nảy) + bool `Low` (nhịp lặp `A_Bucket_Low` khi huy hiệu ≤ 2) · Hình xô đầy (`AC_BucketGhost`): `Full` (`A_BucketGhost_Full` dài 1.0 s = `GameConfig.BucketFullTime`: nảy 0–0.22 s, giữ chữ "Đầy!" tới 0.45 s, xoay một vòng quanh Y + nhích lên 0.45–0.85 s, POP: phồng 0.85–0.9 s rồi về 0 lúc 0.97 s; Animation Event `Pop` lúc 0.9 s → `VFX_Pop`; đổi thời gian thì sửa cả clip) · Vật cản: `Hit`, `Break` |
+| Animator | (Animator của cá, xô, hình xô đầy bật *Write Default Values On Disable* vì bị ẩn rồi dùng lại) Cá (`AC_Fish`, có): `Swim`, `Fly` (sau: `Energy`, `Hint`) · Xô (`AC_Bucket`, có): lớp Body `Receive` (thân nhún, `A_Bucket_Receive`), lớp Badge `Pulse` (huy hiệu nảy) + bool `Low` (nhịp lặp `A_Bucket_Low` khi huy hiệu ≤ 2) · Hình xô đầy (`AC_BucketGhost`): `Full` (`A_BucketGhost_Full` dài 1.0 s = `GameConfig.BucketFullTime`: nảy 0–0.22 s, giữ chữ "Đầy!" tới 0.45 s, xoay một vòng quanh Y + nhích lên 0.45–0.85 s, POP: phồng 0.85–0.9 s rồi về 0 lúc 0.97 s; Animation Event `Pop` lúc 0.9 s → `VFX_Pop`; đổi thời gian thì sửa cả clip) · Vật cản (`AC_Obstacle`, gốc `PF_Crate`/`PF_Ice`; đá không có): trigger `Hit` (`A_Obstacle_Hit` 0.35 s: `Visual` nhún theo Y, `Label` nảy ×1.5), `Break` (`A_Obstacle_Break` 0.3 s: phồng rồi bẹp Y về 0 + chìm, `Label` về 0, tắt `Visual` lúc 0.3 s — chưa có nước che nên phải tắt hẳn); `Idle` ghi lại dáng gốc. Chỉ co giãn theo Y để đúng mọi cỡ (gốc `Visual` ở ô 0,0, không ở tâm) |
 | Màu cá | `FishView` áp `FishColor.material` (`M_Fish_<Mã>`, variant của `M_Fish` dùng `SG_Fish`) lên `Visual` trong `OnValidate` (thấy ngay trong Editor). `SG_Fish` đọc mặt nạ `Col`: thân `_BaseColor`, vây sáng hơn `_FinLighten`, mắt `_EyeColor`, con ngươi `_PupilColor`, ánh sáng giả `_LightDir` + `_ShadeRange` |
 | Component trên gốc | Mechanic + View cùng cặp (`Fish` + `FishView`, `Crate` + `ObstacleView`) |
 | Số chỗ trên tàu | = số con `Slot_*` |
@@ -167,7 +169,7 @@ BoardItem (abstract, IUndoable)   ô chiếm (Cells), OnBoard, Save/Load vị tr
 │   virtual BlocksCell = true · HasCounter = false · CounterLeft = 0 · LocksFish(fish) = false · OnBucketFilled()
 ├─ Fish                           virtual CanTake() · OnTaken() · event Taken(bucket)
 │   └─ (sau) GoldenFish, ShellFish, BigFish …
-├─ Obstacle (abstract)            counter, trừ 1 mỗi xô đầy · virtual Break() · event Changed, Broken
+├─ Obstacle (abstract)            counter, trừ 1 mỗi xô đầy · virtual Break() · event Hit, Broken (phát trước Changed), Changed
 │   ├─ Crate                      chặn ô, vỡ khi counter = 0 (hành vi mặc định)
 │   ├─ Stone                      chặn ô, bỏ qua bộ đếm (HasCounter = false)
 │   └─ Ice                        BlocksCell = false, LocksFish khi counter > 0
@@ -185,7 +187,7 @@ View ─────────────────────────
 ItemView (abstract)               Animator + trigger, Play VFX/âm thanh theo hook của mechanic
 ├─ FishView                       FlyTo (bơi 1 ô → lặn + Splash → bật lên + Jet → bay vòng + Trail → Stars ở xô → ẩn), Energy, Hint (chưa)
 ├─ BucketView                     trượt từ Ramp (Bucket.Arrived), Receive khi cá rơi vào (FishView gọi Expect/Catch), Pulse/Low huy hiệu (số = Badge + cá đang bay tới)
-└─ ObstacleView                   Hit, Break, số đếm
+└─ ObstacleView                   số đếm; Hit/Break trễ GameConfig.ObstacleHitDelay (khớp "Đầy!"), hạt trúng/vỡ, hoàn tác giữa chừng về dáng cũ
 QueueView (MonoBehaviour)         trên PF_Ramp: nghe Boat.QueueChanged → QueueItemView.Show/Hide cho từng chỗ chờ
 QueueItemView (MonoBehaviour)     xô hay giỏ, màu dải băng (MaterialPropertyBlock), số = sức chứa (giỏ: số cá)
 ```
@@ -217,7 +219,7 @@ QueueItemView (MonoBehaviour)     xô hay giỏ, màu dải băng (MaterialPrope
 | | `TapInput` | Input System (`<Pointer>/press`) → raycast layer `Fish`, `Bucket` → `LevelSession.OnTap` |
 | Data | `LevelData`, `LevelSpecs` (`ObstacleSpec`, `BasketSpec`, `BucketSpec`, `BucketGenParams`), `LevelKit` | Màn dạng dữ liệu (mục 5.1) |
 | | Cây 6.1 | `BoardItem`, `Fish`, `Obstacle`…, `PlayerAction`…, `Bucket`, `WinCondition`… |
-| View | Cây 6.1 | `ItemView`, `FishView` (màu, quay theo hải lưu, ẩn khi vào xô), `BucketView` (màu dải băng `Band`, huy hiệu tính cả cá đang bay tới, trượt từ Ramp lên tàu, nhún khi cá rơi vào), `ObstacleView` (số đếm, ẩn khi vỡ) |
+| View | Cây 6.1 | `ItemView`, `FishView` (màu, quay theo hải lưu, ẩn khi vào xô), `BucketView` (màu dải băng `Band`, huy hiệu tính cả cá đang bay tới, trượt từ Ramp lên tàu, nhún khi cá rơi vào), `ObstacleView` (số đếm; trúng = nhún + vụn, vỡ = bẹp + nổ mảnh rồi ẩn; hình trễ `ObstacleHitDelay` sau luật) |
 | | `BoatBucketsView`, `BucketGhostView` | Luật cất xô đầy và đưa xô mới lên ngay; hình thì: `Boat.Departed` → `BoatBucketsView` lấy một `PF_BucketGhost` (kho dùng lại) đặt ở chỗ cũ, **nguyên cỡ tới khi mọi cá đang bay tới đã rơi vào** — chờ theo sự kiện: `BucketView.Session` tăng mỗi lần xô rời tàu/hoàn tác, cá nhớ lượt lúc `Expect`, rơi vào lượt cũ thì `BucketView.Catch` chuyển sang `BoatBucketsView.CatchDeparted` → hình của lượt đó đếm lùi (hết giờ chờ = `FishArriveTime` + 0.6 s phòng hờ) — rồi "Đầy!" + sao, xoay một vòng, POP (giỏ hết cá: không chữ/sao); chỗ còn hình chưa POP thì `IsSlotBusy` → `BucketView` của xô mới đợi rồi mới trượt vào. `Boat.Restored` (hoàn tác) → cất hết hình. Bot/gợi ý mô phỏng cũng phát các event này nhưng `Restored` cuối mỗi lần thử dọn sạch trong cùng khung hình |
 | | `FrameBuilder` | Khung gỗ quanh lưới từ `Board.Bounds` (nghe `Board.Initialized`), mục 5.1 |
 | | `QueueView`, `QueueItemView` | Ramp cạnh tàu hiện 2 xô/giỏ kế tiếp. Hàng chờ nằm ở `BucketSpawner` (màn) còn Ramp thuộc tàu → `BucketSpawner` gọi `Boat.ShowQueue` sau `Refill` và `Load`, `Boat` phát `QueueChanged` cho `QueueView` cùng prefab |
@@ -263,7 +265,7 @@ flowchart LR
 | Asset | Nội dung |
 |---|---|
 | `FishColors/FC_R.asset` … | mã, tên, màu (bảng GAME_DESIGN mục 4), material |
-| `GameConfig` | thời gian bơi/bay/xô đầy, đường cong bay, số hoàn tác 5, gợi ý 3, ngưỡng sao, độ cao cá 0.25 |
+| `GameConfig` | thời gian bơi/bay/xô đầy, trễ hình vật cản (`ObstacleHitDelay` 0.8), đường cong bay, số hoàn tác 5, gợi ý 3, ngưỡng sao, độ cao cá 0.25 |
 | `LevelCatalog` | danh sách `LevelData` theo thứ tự |
 | `LevelKit` | bảng màu + prefab vật cản/giỏ để dựng màn |
 | `SaveData` | màn đã mở, sao, hướng dẫn đã xem → JSON trong `PlayerPrefs` |

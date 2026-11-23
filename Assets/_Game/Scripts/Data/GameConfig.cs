@@ -22,6 +22,9 @@ namespace SunnyFishing
         [Tooltip("Xô mới trượt từ Ramp lên chỗ trên tàu.")]
         [SerializeField, Min(0f)] private float _bucketArriveTime = 0.35f;
 
+        [Tooltip("Vật cản trúng/vỡ trễ sau lúc chạm, để khớp lúc xô hiện \"Đầy!\" (cá cuối rơi vào). Luật vẫn trừ đếm ngay.")]
+        [SerializeField, Min(0f)] private float _obstacleHitDelay = 0.8f;
+
         [Tooltip("Từ lúc thắng tới khi hiện bảng thắng.")]
         [SerializeField, Min(0f)] private float _winDelay = 3.8f;
 
@@ -62,6 +65,7 @@ namespace SunnyFishing
         public float FlyTime => _flyTime;
         public float BucketFullTime => _bucketFullTime;
         public float BucketArriveTime => _bucketArriveTime;
+        public float ObstacleHitDelay => _obstacleHitDelay;
         /// <summary>Từ lúc chạm tới khi cá rơi vào xô (bơi + lặn + bay).</summary>
         public float FishArriveTime => _swimTime + _diveTime + _flyTime;
         public float WinDelay => _winDelay;

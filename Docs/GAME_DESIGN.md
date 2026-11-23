@@ -109,9 +109,9 @@ Nước: gradient `#42aefb → #92dff5`.
 | **Cá bay vào xô** | Bơi 1 ô → lặn nhẹ (gợn 2 vòng + bắn nước) → bật lên (tia nước theo hướng bay) → bay vòng lên tàu, nhỏ dần. Vệt bay: giọt nước màu biển nhạt dần + sao 4 cánh nhỏ. |
 | **Xô** | Xô kim loại bạc (vành cuộn, 2 gờ đáy, quai tròn to gập về phía xa camera), **dải băng màu cá** rất rộng phủ ~2/3 thân (màu của xô); bên trong là **nước xanh biển** có gợn (không mang màu cá), cá nhỏ màu cá bơi vòng. Huy hiệu = **số cá còn cần** (tính cả cá đang bay tới — trừ khi cá rơi vào; nảy khi đổi, nhịp khi ≤ 2, ✓ khi đầy — tạm hiện chữ "Đầy!" vì font tạm chưa có ✓). Xô mới trượt vòng cung từ Ramp lên chỗ trống sau khi xô đầy POP. Nhận cá: rung/nhún + toé nước. Đầy: đứng nguyên cỡ tới khi cá cuối rơi vào → nảy, toả sao, chữ "Đầy!" → xoay một vòng → POP (bụi nước + sao bung ra) rồi biến mất (đổi 2026-11-22 theo góp ý). |
 | **Giỏ cá** | Xô gỗ kiểu đất sét (thanh gỗ nâu vàng, mép lượn, 2 tai cầm hai bên), dải băng màu cá phủ ~2/3 thân, nước xanh bên trong, có số cá bên trong; giỏ `sea` có biểu tượng sóng trên dải băng. |
-| **Thùng gỗ** | Gỗ có đai, số đếm. |
+| **Thùng gỗ** | Gỗ có đai, số đếm. Trúng (cùng lúc xô hiện "Đầy!"): nhún, số nảy, vài mảnh gỗ văng. Vỡ: phồng rồi bẹp xuống, bụi nước + sao + mảnh gỗ (khối nhỏ, thanh chéo) văng ra khắp vùng thùng. |
 | **Đá** | Xám có rêu. |
-| **Băng** | Xanh `#86cfff`, độ đục 0.8, vết nứt, viền trắng, vệt loá, sao lấp lánh; cá bên trong ngả xanh ~30%. |
+| **Băng** | Xanh `#86cfff`, độ đục 0.8, vết nứt, viền trắng, vệt loá, sao lấp lánh; cá bên trong ngả xanh ~30%. Trúng: nhún, số nảy, vài mảnh băng. Tan: bẹp xuống, mảnh băng + bụi nước + nhiều sao. |
 | **Tàu** | Đỏ–trắng–sọc xanh, cabin mái xanh, cờ bay theo gió, 2 cần câu có phao (thỉnh thoảng chìm tạo gợn), lắc theo sóng, vệt sóng quanh thân. |
 | **Bối cảnh** | 6 hải âu (vỗ cánh / lượn), vệt gió, dải mũi tên ở mép thoát. |
 | **Thắng** | Cầu vồng (sprite `T_Rainbow`) hiện ở **giữa màn chơi**, trong suốt (~60%), quay về camera, rộng gần bằng khung; hiện dần từ chân phải sang chân trái, 18 cá nhảy khỏi mặt biển có gợn → ~3.8 s sau hiện bảng thắng (ruy-băng theo số sao, sao bật lần lượt, ảnh tranh kiểu polaroid, thống kê, pháo giấy). Cầu vồng **không được che thân tàu**. |
