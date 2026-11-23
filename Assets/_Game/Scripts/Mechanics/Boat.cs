@@ -28,7 +28,8 @@ namespace SunnyFishing
 
         private void Awake()
         {
-            foreach (Transform child in transform)
+            // Slot_* nằm trong con Rock (lắc theo sóng cùng boong) — tìm ở mọi cấp, giữ thứ tự cây.
+            foreach (var child in GetComponentsInChildren<Transform>(true))
                 if (child.name.StartsWith(SlotPrefix)) _slots.Add(child);
             _buckets = new Bucket[_slots.Count];
         }

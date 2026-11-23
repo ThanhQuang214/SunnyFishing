@@ -133,7 +133,10 @@ PF_Boat          [Boat, BoatBucketsView (_rampPoint = PF_Ramp/QueueSlot_0, _ghos
                    Visual (×2.2) = SM_Ramp (M_Prop) · QueueSlot_0 (x +1.23, phía tàu = xô kế tiếp), QueueSlot_1 (x −1.23), cao 1.12 = PF_QueueItem
 PF_QueueItem     [QueueItemView] hình xô chờ, chỉ để xem (không Bucket, không collider): BucketLook (Visual của PF_Bucket) · BasketLook (Visual của PF_BasketSea, có SeaIcon) · Label
                  → PF_BucketGhost [BucketGhostView, Animator AC_BucketGhost] hình xô vừa rời tàu (cỡ xô thật): + VFX_Stars (×2.2, cao 1.2, lúc "Đầy!"), VFX_Pop (×1.6, cao 1.2, lúc POP); Label không ngắt dòng ("Đầy!")
-                 Visual (×2.2, Animator AC_Boat: A_Boat_Idle lặp 4 s) = model SM_Boat [con SM_Boat_Flag (gốc ở cột cờ), SM_Boat_RodA/B (gốc ở chân cần, chỉ xoay Y; clip gật quanh X)], M_Prop
+                 Rock (local (0, 0.17, −5.70) = trục dọc đi qua hai phao câu; Animator AC_BoatRock: A_BoatRock lặp 8 s, nghiêng quanh X ±1.7° + quanh Z ±0.35° → phao gần như đứng yên, thân tàu nhấp nhô) chứa:
+                   Visual (×2.2, Animator AC_Boat: lớp Base A_Boat_Idle lặp 4 s + lớp cộng Bite A_Boat_Bite lặp 10 s — cần A chìm ở 3 s, cần B ở 7.2 s, Animation Event PlayVfx(0/1); AnimationEventVfx) = model SM_Boat [con SM_Boat_Flag (gốc ở cột cờ), SM_Boat_RodA/B (gốc ở chân cần, chỉ xoay Y; clip gật quanh X; phao ở đầu dây là một phần mesh cần)], M_Prop
+                   Slot_0..2 (xô/giỏ và hình "Đầy!" gắn vào → lắc cùng boong; Boat tìm Slot_* ở mọi cấp con; PF_Boat_Small chỉ override x nên giữ nguyên)
+                 VFX/ (không lắc): VFX_Wake (vòng sóng elip 17 × 6.6 quanh thân, lặp, Local), VFX_BuoyRippleA/B (VFX_Ripple ×2.4 ở hai phao, mặt nước y 0.02 — không gắn vào cần vì cần chìm làm gợn xuống dưới nước)
 PF_Water         (Prefabs/World) Surface = Quad xoay X 90°, scale 160 × 160, M_Water (SG_Water), không bóng; instance World/Water ở y −0.02 (cá lặn 0.25 thì chìm dưới mặt nước)
 PF_Whirlpool     [CurrentZone]   PF_TargetCell [TargetCell]   (mở rộng)
 ```
@@ -191,6 +194,7 @@ ItemView (abstract)               Animator + trigger, Play VFX/âm thanh theo ho
 ├─ BucketView                     trượt từ Ramp (Bucket.Arrived), Receive khi cá rơi vào (FishView gọi Expect/Catch), Pulse/Low huy hiệu (số = Badge + cá đang bay tới)
 └─ ObstacleView                   số đếm; Hit/Break trễ GameConfig.ObstacleHitDelay (khớp "Đầy!"), hạt trúng/vỡ, hoàn tác giữa chừng về dáng cũ
 QueueView (MonoBehaviour)         trên PF_Ramp: nghe Boat.QueueChanged → QueueItemView.Show/Hide cho từng chỗ chờ
+AnimationEventVfx (MonoBehaviour) cùng GameObject với Animator: Animation Event PlayVfx(i) → _vfx[i].Play (phao chìm → gợn)
 QueueItemView (MonoBehaviour)     xô hay giỏ, màu dải băng (MaterialPropertyBlock), số = sức chứa (giỏ: số cá)
 ```
 
