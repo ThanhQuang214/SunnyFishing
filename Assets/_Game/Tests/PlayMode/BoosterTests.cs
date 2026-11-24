@@ -21,9 +21,11 @@ namespace SunnyFishing.Tests
             SceneManager.LoadScene("Main");
             yield return null;
             _session = Object.FindObjectOfType<LevelSession>();
+            TestScene.SkipTutorials();
             Assert.IsNotNull(_session, "Scene Main thiếu LevelSession");
             Assert.AreEqual(3, _session.BoosterCount, "LevelSession phải có 3 booster");
             _session.Config.InstantMode = true;
+            _session.GetComponent<ProgressStore>().enabled = false; // không ghi tiến độ thật khi bot thắng
         }
 
         [TearDown]

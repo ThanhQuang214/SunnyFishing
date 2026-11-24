@@ -202,6 +202,8 @@ GameObject:
   - component: {fileID: 521504243978097775}
   - component: {fileID: 2085956796378917513}
   - component: {fileID: 2193294304207196568}
+  - component: {fileID: 7536483342125429865}
+  - component: {fileID: 1693327357502742941}
   m_Layer: 0
   m_Name: PF_Systems
   m_TagString: Untagged
@@ -244,6 +246,7 @@ MonoBehaviour:
   _levelTemplate: {fileID: 3592908811862596919, guid: b8474b6b3cc709848bd2440807eb1010,
     type: 3}
   _kit: {fileID: 11400000, guid: 0662664a4afae89448c6cbe68e3f8507, type: 2}
+  _progress: {fileID: 7536483342125429865}
   _levelRoot: {fileID: 0}
   _boatRoot: {fileID: 0}
   _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
@@ -290,3 +293,45 @@ MonoBehaviour:
       m_Flags: 0
     m_Flags: 0
   _maxDistance: 200
+--- !u!114 &7536483342125429865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445460768428584421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07863e3b9b2d7ec459dce23fbdd0f9cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _session: {fileID: 2085956796378917513}
+  _prefsKey: SunnyFishing.Save
+--- !u!114 &1693327357502742941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445460768428584421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8697398a4d3db7b4c97fe90b73cf5f9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _event: {fileID: 11400000, guid: 9f8af62c5be7d534f927141a1f2b686c, type: 2}
+  _response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7536483342125429865}
+        m_TargetAssemblyTypeName: SunnyFishing.ProgressStore, SunnyFishing
+        m_MethodName: RecordWin
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2

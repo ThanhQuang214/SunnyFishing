@@ -15,6 +15,8 @@ namespace SunnyFishing
         [SerializeField] private GameObject _levelTemplate;
         [Tooltip("Bảng màu cá + prefab vật cản/giỏ để dựng màn từ LevelData.")]
         [SerializeField] private LevelKit _kit;
+        [Tooltip("Tiến độ: mở game vào màn đầu tiên chưa qua. Trống = màn 0.")]
+        [SerializeField] private ProgressStore _progress;
         [SerializeField] private Transform _levelRoot;
         [SerializeField] private Transform _boatRoot;
         [SerializeField] private GameConfig _config;
@@ -82,7 +84,7 @@ namespace SunnyFishing
         private void Start()
         {
             if (_startLevel != null) Spawn(_startLevel);
-            else if (_catalog != null && _catalog.Count > 0) Load(0);
+            else if (_catalog != null && _catalog.Count > 0) Load(_progress != null ? _progress.ResumeLevel(_catalog.Count) : 0);
         }
 
         public void Load(int index)
