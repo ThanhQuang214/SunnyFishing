@@ -93,6 +93,8 @@ MonoBehaviour:
   _jet: {fileID: 2105112445970790695}
   _trail: {fileID: 5071175259046604748}
   _arrive: {fileID: 8634741390682719775}
+  _takenEvent: {fileID: 11400000, guid: f73791ef26f811a4ba9c262431dc5a8b, type: 2}
+  _arrivedEvent: {fileID: 11400000, guid: bce0a2f838981a640937862deb3e4941, type: 2}
   _diveDepth: 0.25
   _bucketHeight: 1
   _vfxLinger: 0.7

@@ -12,18 +12,20 @@ namespace SunnyFishing
     {
         private static readonly int FullTrigger = Animator.StringToHash("Full");
 
-        /// <summary>Một lượt xô rời tàu: xô, view của nó và số cá còn đang bay tới.</summary>
+        /// <summary>Một lượt xô rời tàu: xô, view của nó, số cá còn đang bay tới và mức combo của nước vừa đi.</summary>
         public readonly struct Visit
         {
             public readonly Bucket Bucket;
             public readonly BucketView View;
             public readonly int Pending;
+            public readonly int Combo;
 
-            public Visit(Bucket bucket, BucketView view, int pending)
+            public Visit(Bucket bucket, BucketView view, int pending, int combo)
             {
                 Bucket = bucket;
                 View = view;
                 Pending = pending;
+                Combo = combo;
             }
         }
 
@@ -48,6 +50,22 @@ namespace SunnyFishing
         [Tooltip("Phát lúc xô bắt đầu nảy \"Đầy!\" (rung camera, tàu chòng chành, sau này: tiếng, rung máy).")]
         [SerializeField] private GameEvent _filledEvent;
 
+        [Header("Combo")]
+        [Tooltip("Phát khi xô đầy đúng lúc combo đạt _comboSoundLevel (tiếng combo + nhịp zoom mạnh); combo cao hơn không phát lại.")]
+        [SerializeField] private GameEvent _comboEvent;
+
+        [Tooltip("Âm thanh combo chỉ tăng tới mức này (tiếng xô đầy cao dần tới đây rồi giữ nguyên).")]
+        [SerializeField, Min(2)] private int _comboSoundLevel = 2;
+
+        [Tooltip("Tiếng lúc POP (Animation Event Pop).")]
+        [SerializeField] private RandomSound _popSound;
+
+        [Tooltip("Tiếng xô đầy; combo n cao hơn n − 1 bán cung.")]
+        [SerializeField] private RandomSound _fullSound;
+
+        [Tooltip("Sao bắn thêm cho mỗi mức combo trên 1 (hiệu ứng mạnh dần).")]
+        [SerializeField, Min(0)] private int _comboStars = 6;
+
         private int _inside;
         private FishColor _fishColor;
 
@@ -55,6 +73,7 @@ namespace SunnyFishing
         private Animator _animator;
         private Coroutine _run;
         private int _pending;
+        private int _combo;
 
         /// <summary>Còn chiếm chỗ trên tàu (chờ cá hoặc đang diễn, chưa POP).</summary>
         public bool Busy { get; private set; }
@@ -78,7 +97,7 @@ namespace SunnyFishing
             _look.Show(b is Basket basket ? new QueueEntry(basket) : new QueueEntry(b.Color, b.Capacity));
             if (_label != null) _label.text = "";
             (Owner, Session, _pending, Busy) = (visit.View, visit.View != null ? visit.View.Session : -1, visit.Pending, true);
-            (_inside, _fishColor) = (b.Count + b.FishLeft, b.Color);
+            (_inside, _fishColor, _combo) = (b.Count + b.FishLeft, b.Color, visit.Combo);
             ShowFish();
             _run = StartCoroutine(Run(b.CountsAsFilled, timeout, fullTime));
         }
@@ -99,6 +118,7 @@ namespace SunnyFishing
         public void Pop()
         {
             if (_pop != null) _pop.Play(true);
+            if (_popSound != null) _popSound.Play();
         }
 
         /// <summary>Huỷ ngay (hoàn tác).</summary>
@@ -110,14 +130,24 @@ namespace SunnyFishing
             gameObject.SetActive(false);
         }
 
+        private void ShowFull()
+        {
+            bool combo = _combo >= 2;
+            if (_label != null) _label.text = combo ? $"{_fullText}\nx{_combo}" : _fullText;
+            if (_stars != null) _stars.Play(true);
+            if (_stars != null && combo) _stars.Emit(_comboStars * (_combo - 1));
+            // Tiếng chỉ tăng tới _comboSoundLevel; combo dài hơn giữ nguyên tiếng, không phát tiếng combo lần nữa (đỡ dồn dập).
+            if (_fullSound != null) _fullSound.PlayStep(Mathf.Clamp(_combo, 1, _comboSoundLevel) - 1);
+            if (_filledEvent != null) _filledEvent.Raise();
+            if (_combo == _comboSoundLevel && _comboEvent != null) _comboEvent.Raise();
+        }
+
         private IEnumerator Run(bool filled, float timeout, float fullTime)
         {
             // Chờ ít nhất một khung hình: bot/gợi ý mô phỏng nước rồi hoàn tác ngay trong khung đó → không phát sự kiện giả.
             yield return null;
             for (float t = 0f; _pending > 0 && t < timeout; t += Time.deltaTime) yield return null;
-            if (filled && _label != null) _label.text = _fullText;
-            if (filled && _stars != null) _stars.Play(true);
-            if (filled && _filledEvent != null) _filledEvent.Raise();
+            if (filled) ShowFull();
             if (_animator != null) _animator.SetTrigger(FullTrigger);
             yield return new WaitForSeconds(fullTime);
             Busy = false;

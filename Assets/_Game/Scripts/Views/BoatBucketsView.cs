@@ -24,12 +24,14 @@ namespace SunnyFishing
 
         private readonly List<BucketGhostView> _ghosts = new List<BucketGhostView>();
         private Boat _boat;
+        private ComboCounter _combo;
 
         public Transform RampPoint => _rampPoint;
 
         private void Awake()
         {
             _boat = GetComponent<Boat>();
+            _combo = GetComponent<ComboCounter>();
             _boat.Departed += OnDeparted;
             _boat.Restored += OnRestored;
         }
@@ -62,7 +64,8 @@ namespace SunnyFishing
             var view = bucket.GetComponent<BucketView>();
             int pending = view != null ? view.Pending : 0;
             float timeout = _config.FishArriveTime + _catchTimeout;
-            FreeGhost().Play(new BucketGhostView.Visit(bucket, view, pending), bucket.transform.parent, timeout, _config.BucketFullTime);
+            var visit = new BucketGhostView.Visit(bucket, view, pending, _combo != null ? _combo.Level : 0);
+            FreeGhost().Play(visit, bucket.transform.parent, timeout, _config.BucketFullTime);
         }
 
         private void OnRestored()

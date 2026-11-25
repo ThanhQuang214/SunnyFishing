@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 729cd970f7326d9408ea364d5a118d57, type: 3}
   m_Name: EV_FishTaken
   m_EditorClassIdentifier: 
-  _description: "M\u1ED9t \u0111\xE0n c\xE1 v\u1EEBa \u0111\u01B0\u1EE3c l\u1EA5y
-    (tr\u1EA1ng th\xE1i \u0111\xE3 \u0111\u1ED5i)."
+  _description: "FishView: m\u1ED9t c\xE1 b\u1EADt kh\u1ECFi m\u1EB7t n\u01B0\u1EDBc
+    bay l\xEAn x\xF4 (c\u1EA3 \u0111\xE0n c\xF9ng khung h\xECnh \u2192 RandomSound
+    g\u1ED9p)."
