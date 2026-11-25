@@ -41,7 +41,6 @@ namespace SunnyFishing
 
         [Header("Trợ giúp mỗi màn")]
         [SerializeField, Min(0)] private int _undoCount = 5;
-        [SerializeField, Min(0)] private int _hintCount = 3;
 
         [Header("Sao (theo số lần hoàn tác đã dùng)")]
         [Tooltip("Dùng ≤ số này → 3 sao.")]
@@ -73,7 +72,6 @@ namespace SunnyFishing
         public AnimationCurve FlyScale => _flyScale;
         public float FlyPeak => _flyPeak;
         public int UndoCount => _undoCount;
-        public int HintCount => _hintCount;
         public int ThreeStarMaxUndo => _threeStarMaxUndo;
         public int TwoStarMaxUndo => _twoStarMaxUndo;
         public float FishHeight => _fishHeight;

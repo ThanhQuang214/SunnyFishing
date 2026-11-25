@@ -17,6 +17,9 @@ namespace SunnyFishing
         [Tooltip("Chạy khi mở (ví dụ huỷ booster đang chọn, về trang đầu).")]
         [SerializeField] private UnityEvent _shown = new UnityEvent();
 
+        [Tooltip("Chạy khi đóng (tiếng đóng popup).")]
+        [SerializeField] private UnityEvent _hidden = new UnityEvent();
+
         private Animator _animator;
 
         public bool IsOpen { get; private set; }
@@ -40,6 +43,7 @@ namespace SunnyFishing
             _animator.ResetTrigger(ShowTrigger);
             _animator.SetTrigger(HideTrigger);
             if (_pauseGame) Time.timeScale = 1f;
+            _hidden.Invoke();
         }
 
         // Rời scene / tắt khi đang mở thì trả thời gian lại.

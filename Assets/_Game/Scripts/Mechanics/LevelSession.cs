@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Phiên chơi: sinh màn/tàu, nhận chạm, hoàn tác, gợi ý, sao, thắng/thua. Hàm public cho Button.</summary>
+    /// <summary>Phiên chơi: sinh màn/tàu, nhận chạm, hoàn tác, sao, thắng/thua. Hàm public cho Button.</summary>
     public class LevelSession : MonoBehaviour
     {
         [Header("Màn")]
@@ -41,7 +41,7 @@ namespace SunnyFishing
         private LevelData _levelData;
         private Component _selected;
         private int _index;
-        private int _undoLeft, _hintLeft, _undoUsed;
+        private int _undoLeft, _undoUsed;
         private int _activeBooster = -1;
 
         public LevelContext Context => _ctx;
@@ -57,7 +57,6 @@ namespace SunnyFishing
         public LevelStatus Status { get; private set; }
         public int Moves { get; private set; }
         public int UndoLeft => _undoLeft;
-        public int HintLeft => _hintLeft;
         public Component Selected => _selected;
         /// <summary>Booster đang chờ chạm mục tiêu; −1 = không.</summary>
         public int ActiveBooster => _activeBooster;
@@ -68,9 +67,6 @@ namespace SunnyFishing
 
         /// <summary>Trạng thái đổi sau mỗi nước / hoàn tác / sinh màn; UI và test nghe.</summary>
         public event Action Changed;
-
-        /// <summary>Gợi ý một nước; View làm nổi bật mục tiêu.</summary>
-        public event Action<Move> Hinted;
 
         public int Stars
         {
@@ -120,18 +116,6 @@ namespace SunnyFishing
             _selected = null;
             _activeBooster = -1;
             Status = LevelStatus.Playing;
-            Changed?.Invoke();
-        }
-
-        [ContextMenu("Gợi ý")]
-        public void Hint()
-        {
-            if (_hintLeft <= 0 || Status != LevelStatus.Playing) return;
-            if (!_search.TryBest(out var move)) return;
-            _hintLeft--;
-            // Chưa có hình gợi ý (giai đoạn 4): ghi Console để thử luật.
-            Debug.Log($"Gợi ý: {move.Action.GetType().Name} → {move.Target.name}", move.Target);
-            Hinted?.Invoke(move);
             Changed?.Invoke();
         }
 
@@ -248,7 +232,6 @@ namespace SunnyFishing
         {
             _undo.Clear();
             _undoLeft = _config.UndoCount;
-            _hintLeft = _config.HintCount;
             _undoUsed = 0;
             Moves = 0;
             _selected = null;

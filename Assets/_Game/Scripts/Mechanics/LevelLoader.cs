@@ -53,6 +53,7 @@ namespace SunnyFishing
                 Boat = Object.Instantiate(boatPrefab, _boatRoot),
             };
             ctx.Supply = new SupplyCounter(ctx.Board, ctx.Current);
+            ctx.Combo = ctx.Boat.GetComponent<ComboCounter>();
             return ctx;
         }
 

@@ -12,6 +12,7 @@ namespace SunnyFishing
         public BucketSpawner Spawner;
         public WinCondition WinCondition;
         public SupplyCounter Supply;
+        public ComboCounter Combo;
 
         /// <summary>Cộng vào seed sinh xô (bot test đảo seed); 0 khi chơi thật.</summary>
         public int SeedOffset;

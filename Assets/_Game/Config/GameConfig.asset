@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83c79d7c43aea464789b035519b5903c, type: 3}
   m_Name: GameConfig
   m_EditorClassIdentifier: 
-  _swimTime: 0.15
-  _diveTime: 0.12
-  _flyTime: 0.45
+  _swimTime: 0.1
+  _diveTime: 0.08
+  _flyTime: 0.35
   _bucketFullTime: 1
   _bucketArriveTime: 0.35
+  _obstacleHitDelay: 0.8
   _winDelay: 3.8
   _flyHeight:
     serializedVersion: 2
@@ -75,9 +76,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  _flyPeak: 2
+  _flyPeak: 1.5
   _undoCount: 5
-  _hintCount: 3
   _threeStarMaxUndo: 1
   _twoStarMaxUndo: 3
   _instantMode: 0

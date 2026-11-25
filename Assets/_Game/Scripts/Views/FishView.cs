@@ -37,6 +37,14 @@ namespace SunnyFishing
         [Tooltip("Sao bật ra khi cá rơi vào xô (VFX_Stars).")]
         [SerializeField] private ParticleSystem _arrive;
 
+        [Header("Sự kiện")]
+        [Tooltip("Phát lúc cá bật lên khỏi mặt nước (EV_FishTaken → tiếng nước).")]
+        [SerializeField] private GameEvent _takenEvent;
+
+        [Tooltip("Phát lúc cá rơi vào xô (EV_FishArrived → tiếng tõm).")]
+        [SerializeField] private GameEvent _arrivedEvent;
+
+        [Header("Dáng bay")]
         [Tooltip("Độ sâu lặn nhẹ (m).")]
         [SerializeField, Min(0f)] private float _diveDepth = 0.25f;
 
@@ -136,6 +144,7 @@ namespace SunnyFishing
             Trigger(FlyTrigger);
             Play(_jet);
             Play(_trail);
+            if (_takenEvent != null) _takenEvent.Raise();
             return Tween(_config.FlyTime, t => FlyStep(from, target.position + Vector3.up * _bucketHeight, t));
         }
 
@@ -152,6 +161,7 @@ namespace SunnyFishing
         {
             if (_trail != null) _trail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             Play(_arrive);
+            if (_arrivedEvent != null) _arrivedEvent.Raise();
             // Xô còn trên tàu: nhún + trừ huy hiệu; xô đã rời tàu (đầy): BucketView chuyển cho hình "Đầy!".
             if (_target != null) _target.Catch(_targetSession);
             _target = null;
