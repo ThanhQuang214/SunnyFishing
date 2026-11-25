@@ -79,6 +79,7 @@ namespace SunnyFishing
 
         private void Start()
         {
+            Application.targetFrameRate = _config.TargetFrameRate;
             if (_startLevel != null) Spawn(_startLevel);
             else if (_catalog != null && _catalog.Count > 0) Load(_progress != null ? _progress.ResumeLevel(_catalog.Count) : 0);
         }
@@ -165,7 +166,7 @@ namespace SunnyFishing
             UseBooster(booster, hit, cell);
         }
 
-        /// <summary>Gọi từ TapInput; `hit` null = chạm vào chỗ trống (bỏ chọn).</summary>
+        /// <summary>Gọi từ TapInput; `hit` null = chạm vào chỗ trống (bỏ chọn); chạm lại vật đang chọn cũng bỏ chọn.</summary>
         public void OnTap(Component hit)
         {
             if (_ctx == null || Status != LevelStatus.Playing) return;
@@ -174,7 +175,8 @@ namespace SunnyFishing
                 Perform(move);
                 return;
             }
-            _selected = SelectFrom(hit);
+            // Chạm lại đúng vật đang chọn = bỏ chọn.
+            _selected = hit != null && hit == _selected ? null : SelectFrom(hit);
             Changed?.Invoke();
         }
 

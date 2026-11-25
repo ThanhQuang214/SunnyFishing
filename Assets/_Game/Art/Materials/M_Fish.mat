@@ -123,6 +123,7 @@ Material:
     - _ReceiveShadows: 1
     - _ScaleSize: 0.16
     - _ScaleStrength: 0.07
+    - _ShadowStrength: 0.75
     - _Smoothness: 0.3
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
@@ -139,5 +140,6 @@ Material:
     - _LightDir: {r: -0.3, g: 0.84, b: -0.45, a: 0}
     - _PupilColor: {r: 0.10196077, g: 0.10196077, b: 0.18039218, a: 1}
     - _ShadeRange: {r: 0.78, g: 1.08, b: 0, a: 0}
+    - _ShadowColor: {r: 0.54999995, g: 0.68, b: 0.92, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

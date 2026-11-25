@@ -1,5 +1,8 @@
 // Mặt biển của SG_Water (Custom Function "Water"): màu theo chiều dọc màn hình, đáy cát + caustics nhìn xuyên
-// qua nước đục, sóng nhẹ, bóng mây trôi, vệt hải lưu chạy theo hướng thoát, lấp lánh. Không texture.
+// qua nước đục, sóng nhẹ, bóng mây trôi, vệt hải lưu chạy theo hướng thoát, lấp lánh.
+// Nhiễu + vân đáy đọc từ T_WaterNoise (thuộc tính _WaterNoise của SG_Water, khai báo trước phần include của graph):
+// R nhiễu giá trị (64 ô / tile), GB đạo hàm (/3 + 0.5), A mạng Voronoi (16 ô / tile) — rẻ hơn nhiều so với tính hash
+// trên GPU di động (Mali-G57 tụt còn 15–20 fps với bản tính bằng phép toán).
 #ifndef SF_WATER_INCLUDED
 #define SF_WATER_INCLUDED
 
@@ -19,16 +22,17 @@ float2 SfHash2(float2 p)
     return float2(n, SfHash(p + n + 17.17));
 }
 
+#define SF_NOISE_CELLS 64.0
+#define SF_CAUSTIC_CELLS 16.0
+
+float4 SfNoiseTex(float2 p)
+{
+    return SAMPLE_TEXTURE2D(_WaterNoise, sampler_WaterNoise, p * (1.0 / SF_NOISE_CELLS));
+}
+
 float SfNoise(float2 p)
 {
-    float2 i = floor(p);
-    float2 f = frac(p);
-    float2 u = f * f * (3.0 - 2.0 * f);
-    float a = SfHash(i);
-    float b = SfHash(i + float2(1, 0));
-    float c = SfHash(i + float2(0, 1));
-    float d = SfHash(i + float2(1, 1));
-    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+    return SfNoiseTex(p).r;
 }
 
 float SfFbm(float2 p)
@@ -36,24 +40,12 @@ float SfFbm(float2 p)
     return SfNoise(p) * 0.6 + SfNoise(p * 2.03 + 7.1) * 0.3 + SfNoise(p * 4.01 + 3.7) * 0.1;
 }
 
-// Vân sáng đáy: khoảng cách giữa hai điểm Voronoi gần nhất nhỏ → đường sáng; điểm trôi chậm theo thời gian.
+// Vân sáng đáy: mạng Voronoi nướng sẵn (kênh A), uốn lượn theo nhiễu trôi chậm → trông như ánh sáng loang qua sóng.
 float SfCaustic(float2 p, float t)
 {
-    float2 i = floor(p);
-    float2 f = frac(p);
-    float f1 = 8.0, f2 = 8.0;
-    for (int y = -1; y <= 1; y++)
-    {
-        for (int x = -1; x <= 1; x++)
-        {
-            float2 g = float2(x, y);
-            float2 o = 0.5 + 0.45 * sin(t + 6.2831 * SfHash2(i + g));
-            float d = length(g + o - f);
-            f2 = min(f2, max(d, f1));
-            f1 = min(f1, d);
-        }
-    }
-    return pow(saturate(1.0 - (f2 - f1) * 2.6), 8.0);
+    float2 wobble = SfNoiseTex(p * 1.5 + float2(t * 0.6, -t * 0.45)).gb - 0.5;
+    float2 uv = (p + wobble * 0.35) * (1.0 / SF_CAUSTIC_CELLS);
+    return SAMPLE_TEXTURE2D(_WaterNoise, sampler_WaterNoise, uv).a;
 }
 
 // Vị trí dọc trên màn hình (0 dưới → 1 trên) của một điểm mặt nước: màu nền bám màn hình như bản web.
@@ -92,7 +84,7 @@ float SfSparkle(float2 w, float t)
 
 void Water_float(float2 UV, float4 ColorTop, float4 ColorBottom, float4 SandColor, float PlaneSize,
     float Seabed, float Caustics, float CausticScale, float Waves, float Streaks, float StreakSpeed,
-    float Clouds, float Sparkle, out float3 Color)
+    float Clouds, float Sparkle, UnityTexture2D Noise, out float3 Color)
 {
     float2 w = (UV - 0.5) * PlaneSize;
     float t = _TimeParameters.x;
@@ -102,7 +94,10 @@ void Water_float(float2 UV, float4 ColorTop, float4 ColorBottom, float4 SandColo
     float patch = smoothstep(0.25, 0.75, SfNoise(w * 0.12 + float2(t * 0.02, -t * 0.015)));
     float caustic = SfCaustic(w * CausticScale, t * 0.7) * patch;
     float3 bed = SandColor.rgb * (0.85 + 0.3 * SfNoise(w * 0.8)) + caustic * Caustics;
-    water = lerp(water, bed, Seabed) + caustic * Caustics * 0.15;
+    // Sâu / nông loang theo mảng rất lớn (trôi cực chậm): chỗ nông thấy cát rõ, chỗ sâu xanh hơn — tạo chiều sâu, không tối màu.
+    float shallow = smoothstep(0.3, 0.75, SfNoise(w * 0.045 + float2(13.0, t * 0.004)));
+    water = lerp(water, bed, saturate(Seabed * lerp(0.45, 1.6, shallow))) + caustic * Caustics * (0.08 + 0.14 * shallow);
+    water *= lerp(0.95, 1.02, shallow);
 
     float wave = SfFbm(w * 0.45 + float2(t * 0.12, t * 0.07)) - SfFbm(w * 0.45 - float2(t * 0.09, -t * 0.05) + 5.0);
     water *= 1.0 + wave * Waves;
@@ -116,10 +111,10 @@ void Water_float(float2 UV, float4 ColorTop, float4 ColorBottom, float4 SandColo
 
 void Water_half(float2 UV, float4 ColorTop, float4 ColorBottom, float4 SandColor, float PlaneSize,
     float Seabed, float Caustics, float CausticScale, float Waves, float Streaks, float StreakSpeed,
-    float Clouds, float Sparkle, out float3 Color)
+    float Clouds, float Sparkle, UnityTexture2D Noise, out float3 Color)
 {
     Water_float(UV, ColorTop, ColorBottom, SandColor, PlaneSize, Seabed, Caustics, CausticScale, Waves,
-        Streaks, StreakSpeed, Clouds, Sparkle, Color);
+        Streaks, StreakSpeed, Clouds, Sparkle, Noise, Color);
 }
 
 #endif

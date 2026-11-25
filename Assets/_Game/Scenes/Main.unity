@@ -278,7 +278,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 278218904}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821794, y: -0.23456973, z: 0.10938166, w: 0.8754261}
+  m_LocalRotation: {x: 0.25366852, y: 0.73006016, z: -0.34978625, w: 0.529447}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -902,6 +902,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: Water
       objectReference: {fileID: 0}
+    - target: {fileID: 3602512178081515045, guid: 30b736957bd02ee4d9dce9ecea995abf,
+        type: 3}
+      propertyPath: _session
+      value: 
+      objectReference: {fileID: 2041434388}
     - target: {fileID: 8480847563748321205, guid: 30b736957bd02ee4d9dce9ecea995abf,
         type: 3}
       propertyPath: m_LocalPosition.x

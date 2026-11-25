@@ -49,6 +49,10 @@ namespace SunnyFishing
         [Tooltip("Dùng ≤ số này → 2 sao; nhiều hơn → 1 sao.")]
         [SerializeField, Min(0)] private int _twoStarMaxUndo = 3;
 
+        [Header("Thiết bị")]
+        [Tooltip("Khung hình mục tiêu (Application.targetFrameRate). Android mặc định 30 nếu không đặt.")]
+        [SerializeField, Range(30, 120)] private int _targetFrameRate = 60;
+
         [Header("Kiểm thử")]
         [Tooltip("Bỏ mọi animation: View đặt trạng thái cuối ngay (test, bot).")]
         [SerializeField] private bool _instantMode;
@@ -75,6 +79,7 @@ namespace SunnyFishing
         public int ThreeStarMaxUndo => _threeStarMaxUndo;
         public int TwoStarMaxUndo => _twoStarMaxUndo;
         public float FishHeight => _fishHeight;
+        public int TargetFrameRate => _targetFrameRate;
 
         /// <summary>Chế độ tức thì: bật trong Inspector, hoặc lúc chạy (test) — giá trị lúc chạy không lưu vào asset.</summary>
         public bool InstantMode

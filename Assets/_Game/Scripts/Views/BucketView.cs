@@ -7,7 +7,7 @@ namespace SunnyFishing
     /// <summary>Hình của xô/giỏ: dải băng (Visual/Band) mang màu cá, nước bên trong luôn xanh biển; huy hiệu = số cá còn cần
     /// (giỏ: số cá bên trong), tính cả cá đang bay tới (luật đã trừ ngay, hình trừ khi cá rơi vào). Lên tàu: trượt từ Ramp
     /// (đợi hình "Đầy!" của xô trước rời chỗ). Cá rơi vào: thân nhún (AC_Bucket "Receive"), huy hiệu nảy ("Pulse"),
-    /// còn ≤ 2 thì nhịp liên tục ("Low"). Xô đầy rời tàu do BoatBucketsView diễn.</summary>
+    /// còn ≤ 2 thì nhịp liên tục ("Low"). Xô đầy rời tàu do BoatBucketsView diễn. Chọn giỏ: "Selected" / "Target" (SelectionView).</summary>
     [RequireComponent(typeof(Bucket))]
     public class BucketView : ItemView
     {
@@ -15,6 +15,8 @@ namespace SunnyFishing
         private static readonly int ReceiveTrigger = Animator.StringToHash("Receive");
         private static readonly int PulseTrigger = Animator.StringToHash("Pulse");
         private static readonly int LowBool = Animator.StringToHash("Low");
+        private static readonly int SelectedBool = Animator.StringToHash("Selected");
+        private static readonly int TargetBool = Animator.StringToHash("Target");
 
         [Tooltip("Huy hiệu số.")]
         [SerializeField] private TMP_Text _label;
@@ -110,6 +112,18 @@ namespace SunnyFishing
             if (Pending > 0) Pending--;
             Refresh();
             if (_animator != null && isActiveAndEnabled) _animator.SetTrigger(ReceiveTrigger);
+        }
+
+        /// <summary>SelectionView: giỏ đang được chọn (AC_Bucket lớp Select: nhấc lên, nhún lặp).</summary>
+        public void SetSelected(bool on) => SetBool(SelectedBool, on);
+
+        /// <summary>SelectionView: xô đổ vào được từ giỏ đang chọn (nhún nhẹ lặp).</summary>
+        public void SetTarget(bool on) => SetBool(TargetBool, on);
+
+        // Animator tắt (xô đã cất) tự về mặc định khi bật lại → bỏ qua.
+        private void SetBool(int id, bool on)
+        {
+            if (_animator != null && _animator.isActiveAndEnabled) _animator.SetBool(id, on);
         }
 
         private void Refresh()

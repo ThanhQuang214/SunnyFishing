@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SunnyFishing
 {
@@ -63,6 +64,7 @@ namespace SunnyFishing
         private Vector3 _visualPos;
         private Vector3 _visualScale = Vector3.one;
         private Coroutine _fly;
+        private Coroutine _hint;
 
         private void Awake()
         {
@@ -103,6 +105,25 @@ namespace SunnyFishing
             _target = bucket.GetComponent<BucketView>();
             if (_target != null) _targetSession = _target.Expect();
             _fly = StartCoroutine(FlyTo(bucket));
+        }
+
+        /// <summary>SelectionView: đàn này nhận được cá thả ra biển từ giỏ đang chọn → một nhịp gợn nước quanh cá.</summary>
+        public void Hint()
+        {
+            if (_fly != null || _ripple == null || _vfxRoot == null || !isActiveAndEnabled) return;
+            if (_hint != null) StopCoroutine(_hint);
+            _hint = StartCoroutine(HintRipple());
+        }
+
+        private IEnumerator HintRipple()
+        {
+            _vfxRoot.SetActive(true);
+            Play(_ripple);
+            var main = _ripple.main;
+            yield return new WaitForSeconds(main.duration + main.startLifetime.constantMax);
+            _hint = null;
+            // Đang bay thì VFX/ thuộc về chuyến bay, để SetFlying tắt.
+            if (_fly == null) _vfxRoot.SetActive(false);
         }
 
         // Hoàn tác giữa chừng (Load đặt lại OnBoard) → dừng mọi bước, về dáng cũ.
@@ -250,8 +271,9 @@ namespace SunnyFishing
             if (_fish == null || Visual == null || _fish.Color == null) return;
             var material = _fish.Color.Material;
             if (material == null) return;
+            // ShadowProxy (Shadows Only) giữ M_Prop chung: không cần màu, không tạo override trên variant.
             foreach (var r in Visual.GetComponentsInChildren<Renderer>(true))
-                if (r.sharedMaterial != material) r.sharedMaterial = material;
+                if (r.shadowCastingMode != ShadowCastingMode.ShadowsOnly && r.sharedMaterial != material) r.sharedMaterial = material;
         }
     }
 }
