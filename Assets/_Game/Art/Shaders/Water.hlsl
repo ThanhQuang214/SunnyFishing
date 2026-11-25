@@ -102,7 +102,10 @@ void Water_float(float2 UV, float4 ColorTop, float4 ColorBottom, float4 SandColo
     float patch = smoothstep(0.25, 0.75, SfNoise(w * 0.12 + float2(t * 0.02, -t * 0.015)));
     float caustic = SfCaustic(w * CausticScale, t * 0.7) * patch;
     float3 bed = SandColor.rgb * (0.85 + 0.3 * SfNoise(w * 0.8)) + caustic * Caustics;
-    water = lerp(water, bed, Seabed) + caustic * Caustics * 0.15;
+    // Sâu / nông loang theo mảng rất lớn (trôi cực chậm): chỗ nông thấy cát rõ, chỗ sâu xanh hơn — tạo chiều sâu, không tối màu.
+    float shallow = smoothstep(0.3, 0.75, SfFbm(w * 0.045 + float2(13.0, t * 0.004)));
+    water = lerp(water, bed, saturate(Seabed * lerp(0.45, 1.6, shallow))) + caustic * Caustics * (0.08 + 0.14 * shallow);
+    water *= lerp(0.95, 1.02, shallow);
 
     float wave = SfFbm(w * 0.45 + float2(t * 0.12, t * 0.07)) - SfFbm(w * 0.45 - float2(t * 0.09, -t * 0.05) + 5.0);
     water *= 1.0 + wave * Waves;

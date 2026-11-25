@@ -902,6 +902,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: Water
       objectReference: {fileID: 0}
+    - target: {fileID: 3602512178081515045, guid: 30b736957bd02ee4d9dce9ecea995abf,
+        type: 3}
+      propertyPath: _session
+      value: 
+      objectReference: {fileID: 2041434388}
     - target: {fileID: 8480847563748321205, guid: 30b736957bd02ee4d9dce9ecea995abf,
         type: 3}
       propertyPath: m_LocalPosition.x
