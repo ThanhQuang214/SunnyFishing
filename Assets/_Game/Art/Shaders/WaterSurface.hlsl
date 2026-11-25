@@ -15,18 +15,28 @@ SAMPLER(sampler_ContactMask);
 float4 _ContactRect;
 
 #ifndef SHADERGRAPH_PREVIEW
-// Độ cao sóng giống Water_float (UV của mặt nước = toạ độ thế giới x, z).
-float SfWaveHeight(float2 w, float t)
+// SfNoise kèm đạo hàm (kênh GB của T_WaterNoise, lưu d/3 + 0.5): x = giá trị, yz = d/dp.
+float3 SfNoiseD(float2 p)
 {
-    return SfFbm(w * 0.45 + float2(t * 0.12, t * 0.07)) - SfFbm(w * 0.45 - float2(t * 0.09, -t * 0.05) + 5.0);
+    float3 n = SfNoiseTex(p).rgb;
+    return float3(n.r, (n.gb - 0.5) * 3.0);
+}
+
+float2 SfFbmSlope(float2 p)
+{
+    return SfNoiseD(p).yz * 0.6 + SfNoiseD(p * 2.03 + 7.1).yz * (0.3 * 2.03) + SfNoiseD(p * 4.01 + 3.7).yz * (0.1 * 4.01);
+}
+
+// Độ dốc sóng lớn của Water_float (UV của mặt nước = toạ độ thế giới x, z): 6 lần nhiễu thay vì 18 (sai phân hữu hạn).
+float2 SfWaveSlope(float2 w, float t)
+{
+    return 0.45 * (SfFbmSlope(w * 0.45 + float2(t * 0.12, t * 0.07)) - SfFbmSlope(w * 0.45 - float2(t * 0.09, -t * 0.05) + 5.0));
 }
 
 // Khối sóng: sườn quay về nắng sáng lên, sườn khuất hơi tối (−1..1); kèm vài đốm lấp lánh nhỏ chỉ trên sườn được nắng.
 float SfWaveLight(float2 w, float t, out float sparkle)
 {
-    const float e = 0.25;
-    float h = SfWaveHeight(w, t);
-    float2 slope = float2(SfWaveHeight(w + float2(e, 0), t) - h, SfWaveHeight(w + float2(0, e), t) - h) / e;
+    float2 slope = SfWaveSlope(w, t);
     float3 n = normalize(float3(-slope.x * 1.5, 1.0, -slope.y * 1.5));
     float facing = dot(n, _MainLightPosition.xyz) - _MainLightPosition.y;
     sparkle = smoothstep(0.9, 0.97, SfNoise(w * 5.0 + float2(t * 0.9, -t * 0.7))) * smoothstep(0.04, 0.12, facing);
@@ -68,7 +78,8 @@ void WaterSurface_float(float3 Color, float3 PosWS, float3 NormalWS, float4 Shad
     float3 view = GetWorldSpaceNormalizeViewDir(PosWS);
     // Điểm đáy cát nhìn thấy qua điểm này: đi tiếp theo tia nhìn xuống sâu BedDepth.
     float3 bed = PosWS - view * (BedDepth / max(view.y, 0.2));
-    float3 c = SfShadowTint(Color, SfMainShadow(bed), ShadowColor, BedShadow);
+    // Bóng đáy mờ sẵn (BedShadow thấp) → đọc cứng 1 lần là đủ.
+    float3 c = SfShadowTint(Color, SfMainShadow(bed, false), ShadowColor, BedShadow);
     c = SfFoam(c, PosWS.xz, t, Foam);
     float sparkle;
     float relief = SfWaveLight(PosWS.xz, t, sparkle);

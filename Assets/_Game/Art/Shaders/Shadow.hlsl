@@ -7,12 +7,13 @@
 
 #ifndef SHADERGRAPH_PREVIEW
 // 1 = sáng hoàn toàn, 0 = trong bóng (đã tính độ mạnh bóng của đèn và mờ dần ở rìa khoảng cách bóng).
-float SfMainShadow(float3 posWS)
+// soft = false: 1 lần đọc cứng (rẻ) dù URP bật bóng mềm.
+float SfMainShadow(float3 posWS, bool soft = true)
 {
     float4 coord = float4(mul(_MainLightWorldToShadow[0], float4(posWS, 1.0)).xyz, 0.0);
     ShadowSamplingData data = GetMainLightShadowSamplingData();
     half4 shadowParams = GetMainLightShadowParams();
-    float atten = shadowParams.y > 0.0
+    float atten = soft && shadowParams.y > 0.0
         ? SampleShadowmapFiltered(TEXTURE2D_SHADOW_ARGS(_MainLightShadowmapTexture, sampler_LinearClampCompare), coord, data)
         : SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, coord.xyz);
     atten = LerpWhiteTo(atten, shadowParams.x);

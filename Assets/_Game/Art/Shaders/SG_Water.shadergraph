@@ -56,6 +56,9 @@
         },
         {
             "m_Id": "6499fccde1a54cddbbe57edbb802ad32"
+        },
+        {
+            "m_Id": "7004522efaf24bd49479533f1e7205cd"
         }
     ],
     "m_Keywords": [],
@@ -149,6 +152,9 @@
         },
         {
             "m_Id": "c9bc8bf2c158447c92d24e1dfee1c6cd"
+        },
+        {
+            "m_Id": "e22fb3877ef54bfdaaa91a9a640a4066"
         }
     ],
     "m_GroupDatas": [],
@@ -474,6 +480,20 @@
                     "m_Id": "ab0d7993f0104c709912fe208aa47200"
                 },
                 "m_SlotId": 9
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "e22fb3877ef54bfdaaa91a9a640a4066"
+                },
+                "m_SlotId": 0
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "b701ce31059c4ed0b657bae57144efc6"
+                },
+                "m_SlotId": 14
             }
         }
     ],
@@ -1963,6 +1983,9 @@
             "m_Id": "9705ebde67c74c8da97ce0394a49d16d"
         },
         {
+            "m_Id": "951cdd7db6e94aa6bae425dcf7ea4127"
+        },
+        {
             "m_Id": "6698d6fab4b945929fba6200f0aec3a4"
         }
     ],
@@ -2297,6 +2320,9 @@
         },
         {
             "m_Id": "6499fccde1a54cddbbe57edbb802ad32"
+        },
+        {
+            "m_Id": "7004522efaf24bd49479533f1e7205cd"
         }
     ]
 }
@@ -3160,4 +3186,101 @@
     "m_Value": 0.6,
     "m_DefaultValue": 0.0,
     "m_Labels": []
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Internal.Texture2DShaderProperty",
+    "m_ObjectId": "7004522efaf24bd49479533f1e7205cd",
+    "m_Guid": {
+        "m_GuidSerialized": "ae6423d9-589a-468f-a494-3e96d183e781"
+    },
+    "m_Name": "Water Noise",
+    "m_DefaultRefNameVersion": 1,
+    "m_RefNameGeneratedByDisplayName": "Water Noise",
+    "m_DefaultReferenceName": "_WaterNoise",
+    "m_OverrideReferenceName": "",
+    "m_GeneratePropertyBlock": true,
+    "m_UseCustomSlotLabel": false,
+    "m_CustomSlotLabel": "",
+    "m_DismissedVersion": 0,
+    "m_Precision": 0,
+    "overrideHLSLDeclaration": false,
+    "hlslDeclarationOverride": 0,
+    "m_Hidden": false,
+    "m_Value": {
+        "m_SerializedTexture": "{\"texture\":{\"fileID\":2800000,\"guid\":\"3a09510e9e1451246a34f146be552377\",\"type\":3}}",
+        "m_Guid": ""
+    },
+    "isMainTexture": false,
+    "useTilingAndOffset": false,
+    "m_Modifiable": true,
+    "m_DefaultType": 0
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Texture2DMaterialSlot",
+    "m_ObjectId": "a4b0d23a70c042518a3d3e4acf405f8f",
+    "m_Id": 0,
+    "m_DisplayName": "Water Noise",
+    "m_SlotType": 1,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Out",
+    "m_StageCapability": 3,
+    "m_BareResource": false
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
+    "m_ObjectId": "e22fb3877ef54bfdaaa91a9a640a4066",
+    "m_Group": {
+        "m_Id": ""
+    },
+    "m_Name": "Property",
+    "m_DrawState": {
+        "m_Expanded": true,
+        "m_Position": {
+            "serializedVersion": "2",
+            "x": -680,
+            "y": 580,
+            "width": 0.0,
+            "height": 0.0
+        }
+    },
+    "m_Slots": [
+        {
+            "m_Id": "a4b0d23a70c042518a3d3e4acf405f8f"
+        }
+    ],
+    "synonyms": [],
+    "m_Precision": 0,
+    "m_PreviewExpanded": false,
+    "m_DismissedVersion": 0,
+    "m_PreviewMode": 0,
+    "m_CustomColors": {
+        "m_SerializableColors": []
+    },
+    "m_Property": {
+        "m_Id": "7004522efaf24bd49479533f1e7205cd"
+    }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Texture2DInputMaterialSlot",
+    "m_ObjectId": "951cdd7db6e94aa6bae425dcf7ea4127",
+    "m_Id": 14,
+    "m_DisplayName": "Noise",
+    "m_SlotType": 0,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Noise",
+    "m_StageCapability": 3,
+    "m_BareResource": false,
+    "m_Texture": {
+        "m_SerializedTexture": "{\"texture\":{\"fileID\":2800000,\"guid\":\"3a09510e9e1451246a34f146be552377\",\"type\":3}}",
+        "m_Guid": ""
+    },
+    "m_DefaultType": 0
 }

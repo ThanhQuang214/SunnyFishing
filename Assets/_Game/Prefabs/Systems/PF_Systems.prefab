@@ -1836,6 +1836,7 @@ GameObject:
   - component: {fileID: 7536483342125429865}
   - component: {fileID: 1693327357502742941}
   - component: {fileID: 7924305527083260955}
+  - component: {fileID: 8815252900202359241}
   m_Layer: 0
   m_Name: PF_Systems
   m_TagString: Untagged
@@ -1983,6 +1984,19 @@ MonoBehaviour:
   _selectSound: {fileID: 3870935186603225667}
   _deselectSound: {fileID: 6674943076061517944}
   _hintInterval: 1.1
+--- !u!114 &8815252900202359241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445460768428584421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f31be9fe6be835f43b162357f8ece175, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _window: 30
 --- !u!1 &7490164241311462108
 GameObject:
   m_ObjectHideFlags: 0

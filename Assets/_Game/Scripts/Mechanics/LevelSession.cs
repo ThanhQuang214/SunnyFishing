@@ -79,6 +79,7 @@ namespace SunnyFishing
 
         private void Start()
         {
+            Application.targetFrameRate = _config.TargetFrameRate;
             if (_startLevel != null) Spawn(_startLevel);
             else if (_catalog != null && _catalog.Count > 0) Load(_progress != null ? _progress.ResumeLevel(_catalog.Count) : 0);
         }

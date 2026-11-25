@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SunnyFishing
 {
@@ -270,8 +271,9 @@ namespace SunnyFishing
             if (_fish == null || Visual == null || _fish.Color == null) return;
             var material = _fish.Color.Material;
             if (material == null) return;
+            // ShadowProxy (Shadows Only) giữ M_Prop chung: không cần màu, không tạo override trên variant.
             foreach (var r in Visual.GetComponentsInChildren<Renderer>(true))
-                if (r.sharedMaterial != material) r.sharedMaterial = material;
+                if (r.shadowCastingMode != ShadowCastingMode.ShadowsOnly && r.sharedMaterial != material) r.sharedMaterial = material;
         }
     }
 }
