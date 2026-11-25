@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace SunnyFishing
@@ -30,13 +32,27 @@ namespace SunnyFishing
             _tap.Disable();
         }
 
+        private readonly List<RaycastResult> _uiHits = new List<RaycastResult>();
+
         private void OnTap(InputAction.CallbackContext context)
         {
             var pointer = Pointer.current;
             if (pointer == null || _camera == null || _session == null) return;
-            var ray = _camera.ScreenPointToRay(pointer.position.ReadValue());
+            var position = pointer.position.ReadValue();
+            if (IsOverUi(position)) return;
+            var ray = _camera.ScreenPointToRay(position);
             bool hit = Physics.Raycast(ray, out var info, _maxDistance, _layers);
-            _session.OnTap(hit ? info.collider : null);
+            _session.OnTap(hit ? info.collider : null, ray);
+        }
+
+        // Chạm vào nút / popup thì không lọt xuống bàn (IsPointerOverGameObject không dùng được trong callback Input System).
+        private bool IsOverUi(Vector2 position)
+        {
+            var es = EventSystem.current;
+            if (es == null) return false;
+            _uiHits.Clear();
+            es.RaycastAll(new PointerEventData(es) { position = position }, _uiHits);
+            return _uiHits.Count > 0;
         }
     }
 }

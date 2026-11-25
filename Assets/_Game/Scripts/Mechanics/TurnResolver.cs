@@ -23,12 +23,12 @@ namespace SunnyFishing
             return Status();
         }
 
-        /// <summary>Gọi ngay sau mỗi nước đi.</summary>
-        public LevelStatus EndMove()
+        /// <summary>Gọi ngay sau mỗi nước đi. `countTurn` = false: booster không tính lượt (không trừ lượt xoay).</summary>
+        public LevelStatus EndMove(bool countTurn = true)
         {
             int filled = ClearDoneBuckets();
             for (int i = 0; i < filled; i++) _ctx.Board.NotifyBucketFilled();
-            _ctx.Current.EndTurn();
+            if (countTurn) _ctx.Current.EndTurn();
             _ctx.Board.Refresh();
             _ctx.Spawner.Refill();
             Settle();

@@ -58,6 +58,13 @@ namespace SunnyFishing
             return true;
         }
 
+        /// <summary>Booster Bánh lái: xoay một nấc ngay, giữ nguyên bộ đếm lượt xoay.</summary>
+        public void RotateNow()
+        {
+            _dir = Directions.Next(_dir);
+            Rotated?.Invoke();
+        }
+
         private void Rotate()
         {
             _dir = Directions.Next(_dir);

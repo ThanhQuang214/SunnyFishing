@@ -88,6 +88,19 @@ namespace SunnyFishing
             return list;
         }
 
+        /// <summary>Đưa cá vào các xô cùng màu, xô gần đầy nhận trước (chạm đàn cá, booster Chọn cá).</summary>
+        public void Deliver(List<Fish> fish, FishColor color)
+        {
+            int k = 0;
+            foreach (var bucket in ReceiversFor(color))
+            {
+                int n = Mathf.Min(bucket.SpaceFor(color), fish.Count - k);
+                for (int i = 0; i < n; i++) fish[k + i].Take(bucket);
+                k += n;
+                if (n > 0) bucket.Receive(n);
+            }
+        }
+
         public object Save() => (Bucket[])_buckets.Clone();
 
         public void Load(object state)

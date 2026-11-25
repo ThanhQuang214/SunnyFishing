@@ -29,9 +29,11 @@ namespace SunnyFishing.Tests
             SceneManager.LoadScene(SceneName);
             yield return null;
             _session = Object.FindObjectOfType<LevelSession>();
+            TestScene.SkipTutorials();
             Assert.IsNotNull(_session, "Scene Main thiếu LevelSession");
             Assert.AreEqual(LevelCount, _session.LevelCount, "LevelCatalog phải có 12 màn");
             _session.Config.InstantMode = true;
+            _session.GetComponent<ProgressStore>().enabled = false; // không ghi tiến độ thật khi bot thắng
         }
 
         [TearDown]
