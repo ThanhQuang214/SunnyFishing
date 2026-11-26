@@ -82,6 +82,7 @@ MonoBehaviour:
   _items:
   - {fileID: 8504245834091678239}
   - {fileID: 1158978629976297513}
+  _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
 --- !u!1001 &1169206063036296199
 PrefabInstance:
   m_ObjectHideFlags: 0

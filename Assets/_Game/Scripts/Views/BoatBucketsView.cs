@@ -43,6 +43,17 @@ namespace SunnyFishing
             _boat.Restored -= OnRestored;
         }
 
+        /// <summary>Còn hình xô đầy đang diễn ở bất kỳ chỗ nào — QueueView đợi hết rồi mới đổi hàng chờ (khớp lúc xô mới bay lên).</summary>
+        public bool AnySlotBusy
+        {
+            get
+            {
+                foreach (var g in _ghosts)
+                    if (g.Busy) return true;
+                return false;
+            }
+        }
+
         /// <summary>Chỗ `slot` còn hình xô đầy đang diễn (xô mới chưa được vào).</summary>
         public bool IsSlotBusy(Transform slot)
         {
