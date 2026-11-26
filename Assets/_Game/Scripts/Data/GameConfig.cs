@@ -68,6 +68,24 @@ namespace SunnyFishing
         [Tooltip("Dùng ≤ số này → 2 sao; nhiều hơn → 1 sao.")]
         [SerializeField, Min(0)] private int _twoStarMaxUndo = 3;
 
+        [Header("Xu, mạng (GAME_DESIGN luật 12; giá booster đặt trên từng Booster)")]
+        [Tooltip("Xu nhận mỗi lần thắng một màn.")]
+        [SerializeField, Min(0)] private int _winCoins = 50;
+
+        [Tooltip("Xu cộng khi bấm nút + (tạm, chưa có cửa hàng).")]
+        [SerializeField, Min(0)] private int _freeCoins = 100;
+
+        [Tooltip("Số xu tối đa (HUD đủ chỗ cho 5 chữ số).")]
+        [SerializeField, Min(1)] private int _maxCoins = 99999;
+
+        [SerializeField, Min(1)] private int _maxLives = 5;
+
+        [Tooltip("Thời gian hồi một mạng (phút).")]
+        [SerializeField, Min(0.01f)] private float _lifeRegenMinutes = 30f;
+
+        [Tooltip("Giá một mạng (xu).")]
+        [SerializeField, Min(0)] private int _lifePrice = 500;
+
         [Header("Thiết bị")]
         [Tooltip("Khung hình mục tiêu (Application.targetFrameRate). Android mặc định 30 nếu không đặt.")]
         [SerializeField, Range(30, 120)] private int _targetFrameRate = 60;
@@ -105,6 +123,12 @@ namespace SunnyFishing
         public int TwoStarMaxUndo => _twoStarMaxUndo;
         public float FishHeight => _fishHeight;
         public int TargetFrameRate => _targetFrameRate;
+        public int WinCoins => _winCoins;
+        public int FreeCoins => _freeCoins;
+        public int MaxCoins => _maxCoins;
+        public int MaxLives => _maxLives;
+        public System.TimeSpan LifeRegen => System.TimeSpan.FromMinutes(_lifeRegenMinutes);
+        public int LifePrice => _lifePrice;
 
         /// <summary>Chế độ tức thì: bật trong Inspector, hoặc lúc chạy (test) — giá trị lúc chạy không lưu vào asset.</summary>
         public bool InstantMode

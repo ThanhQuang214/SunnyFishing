@@ -1341,6 +1341,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 901307e9bac74d24cab4e4f728a6dacb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _price: 100
+  _startStock: 1
 --- !u!114 &3697228886360605659
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1353,6 +1355,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71dff7e48af23844194be9445eafc8a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _price: 150
+  _startStock: 1
 --- !u!114 &1893679665623778245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1365,6 +1369,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 441bc5aafc7d0104dbcdf9e612d68732, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _price: 250
+  _startStock: 1
 --- !u!1 &6079187198973532175
 GameObject:
   m_ObjectHideFlags: 0
@@ -1837,6 +1843,9 @@ GameObject:
   - component: {fileID: 1693327357502742941}
   - component: {fileID: 7924305527083260955}
   - component: {fileID: 8815252900202359241}
+  - component: {fileID: 4266971632283859792}
+  - component: {fileID: 9090672906988346714}
+  - component: {fileID: 3411656387531220456}
   m_Layer: 0
   m_Name: PF_Systems
   m_TagString: Untagged
@@ -1888,6 +1897,7 @@ MonoBehaviour:
   - {fileID: 5048702815823269813}
   - {fileID: 3697228886360605659}
   - {fileID: 1893679665623778245}
+  _wallet: {fileID: 4266971632283859792}
   _levelStarted: {fileID: 11400000, guid: 2eb907c164b5de044ba00bdf37b236d3, type: 2}
   _levelWon: {fileID: 11400000, guid: 9f8af62c5be7d534f927141a1f2b686c, type: 2}
   _levelLost: {fileID: 11400000, guid: f48b92566311f564795a53115fb91fc7, type: 2}
@@ -1968,6 +1978,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 4266971632283859792}
+        m_TargetAssemblyTypeName: SunnyFishing.Wallet, SunnyFishing
+        m_MethodName: OnWon
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &7924305527083260955
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1997,6 +2019,77 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _window: 30
+--- !u!114 &4266971632283859792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445460768428584421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8a26dfc4dee9cb4c8d21b33be601770, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _session: {fileID: 2085956796378917513}
+  _progress: {fileID: 7536483342125429865}
+  _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
+--- !u!114 &9090672906988346714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445460768428584421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8697398a4d3db7b4c97fe90b73cf5f9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _event: {fileID: 11400000, guid: 2eb907c164b5de044ba00bdf37b236d3, type: 2}
+  _response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 4266971632283859792}
+        m_TargetAssemblyTypeName: SunnyFishing.Wallet, SunnyFishing
+        m_MethodName: OnLevelStarted
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &3411656387531220456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6445460768428584421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8697398a4d3db7b4c97fe90b73cf5f9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _event: {fileID: 11400000, guid: f48b92566311f564795a53115fb91fc7, type: 2}
+  _response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 4266971632283859792}
+        m_TargetAssemblyTypeName: SunnyFishing.Wallet, SunnyFishing
+        m_MethodName: OnLost
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &7490164241311462108
 GameObject:
   m_ObjectHideFlags: 0

@@ -12,6 +12,9 @@ namespace SunnyFishing
         [SerializeField, Min(0f)] private float _delay = 1.2f;
         [Tooltip("Ẩn khi hết lượt hoàn tác.")]
         [SerializeField] private GameObject _undoButton;
+        [Tooltip("Tim xám + \"-1\" sau hình minh hoạ; chỉ hiện khi lần thua này trừ mạng.")]
+        [SerializeField] private GameObject _lifeLoss;
+        [SerializeField] private Wallet _wallet;
 
         public void ShowLater()
         {
@@ -36,6 +39,7 @@ namespace SunnyFishing
         {
             if (_session.Status != LevelStatus.Lost) return;
             _undoButton.SetActive(_session.UndoLeft > 0);
+            if (_lifeLoss != null) _lifeLoss.SetActive(_wallet != null && _wallet.LastLossCostLife);
             _panel.Show();
         }
     }

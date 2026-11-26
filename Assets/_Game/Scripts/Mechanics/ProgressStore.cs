@@ -14,7 +14,8 @@ namespace SunnyFishing
         private SaveData _data;
 
         // Đọc lười: không phụ thuộc thứ tự Awake/Start với LevelSession.
-        private SaveData Data => _data ??= Read();
+        /// <summary>Dữ liệu đang giữ; Wallet đọc/ghi xu, mạng rồi gọi Write.</summary>
+        public SaveData Data => _data ??= Read();
 
         public int StarsAt(int index) => index >= 0 && index < Data.Stars.Count ? Data.Stars[index] : 0;
 
@@ -71,7 +72,7 @@ namespace SunnyFishing
             }
         }
 
-        private void Write()
+        public void Write()
         {
             PlayerPrefs.SetString(_prefsKey, JsonUtility.ToJson(Data));
             PlayerPrefs.Save();
