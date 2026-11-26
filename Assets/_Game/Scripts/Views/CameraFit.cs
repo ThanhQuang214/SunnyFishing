@@ -33,6 +33,9 @@ namespace SunnyFishing
 
         private Camera _camera;
 
+        /// <summary>Sau mỗi lần Fit: khung chữ nhật nội dung (tàu + màn) theo trục camera (chỉ xoay, không dời) — SceneryView đặt bờ sát mép.</summary>
+        public event System.Action<Vector2, Vector2> Fitted;
+
         private void Awake() => _camera = GetComponent<Camera>();
 
         /// <summary>Gọi khi mở màn (UnityEvent). Màn cũ đã bị ẩn nên chỉ tính renderer đang hiện (trừ hạt).</summary>
@@ -52,6 +55,7 @@ namespace SunnyFishing
             Place((min + max) * 0.5f, size, toView);
             _camera.orthographicSize = size;
             MoveFollowers(size);
+            Fitted?.Invoke(min, max);
         }
 
         // Điểm mặt nước (y = 0) mà tâm màn hình nhìn xuống; khung nhìn to hơn → đường bay to theo.

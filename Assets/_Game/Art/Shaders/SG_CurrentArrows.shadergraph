@@ -761,7 +761,7 @@
 
 {
     "m_SGVersion": 1,
-    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector2ShaderProperty",
+    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector4ShaderProperty",
     "m_ObjectId": "ae5004df306849aaa8ee0cda872e462b",
     "m_Guid": {
         "m_GuidSerialized": "3d218898-3d45-470a-a8ba-543c223b7191"
@@ -780,10 +780,10 @@
     "hlslDeclarationOverride": 0,
     "m_Hidden": false,
     "m_Value": {
-        "x": 0.09,
+        "x": 0.13,
         "y": 1.0,
-        "z": 0.0,
-        "w": 0.0
+        "z": 0.05,
+        "w": 0.85
     }
 }
 
@@ -825,7 +825,7 @@
 
 {
     "m_SGVersion": 0,
-    "m_Type": "UnityEditor.ShaderGraph.Vector2MaterialSlot",
+    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
     "m_ObjectId": "5a557bee007d4b28a2003fc36418f191",
     "m_Id": 0,
     "m_DisplayName": "Look",
@@ -835,11 +835,15 @@
     "m_StageCapability": 2,
     "m_Value": {
         "x": 0.0,
-        "y": 0.0
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
     },
     "m_DefaultValue": {
         "x": 0.0,
-        "y": 0.0
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
     },
     "m_Labels": []
 }
@@ -897,7 +901,7 @@
     "m_FunctionName": "CurrentArrows",
     "m_FunctionSource": "",
     "m_FunctionSourceUsePragmas": true,
-    "m_FunctionBody": "// Dải mũi tên hải lưu: UV.x theo hướng chảy (0 phía trong → 1 phía ngoài khung), UV.y dọc mép, lặp Flow.x nhóm.\n// Mỗi nhóm 3 nét \">\"; một dải sáng chạy ra ngoài theo thời gian (Flow.y vòng/giây).\nfloat2 p = float2(UV.x, frac(UV.y * Flow.x) - 0.5);\nfloat t = frac(_TimeParameters.x * Flow.y);\nfloat a = 0.0;\nfor (int i = 0; i < 3; i++)\n{\n    float c = 0.25 + 0.27 * i;\n    float x = p.x - c + abs(p.y) * 0.8;\n    float band = 1.0 - smoothstep(Look.x * 0.5, Look.x * 0.5 + 0.04, abs(x));\n    band *= 1.0 - smoothstep(0.26, 0.32, abs(p.y));\n    float wave = saturate(cos((c - t) * 6.2832) * 0.5 + 0.5);\n    a = max(a, band * (0.3 + 0.7 * wave * wave));\n}\nfloat ends = smoothstep(0.0, 0.04, UV.y) * smoothstep(1.0, 0.96, UV.y);\nColor = Tint.rgb;\nAlpha = a * Tint.a * Look.y * ends;"
+    "m_FunctionBody": "// Dải mũi tên hải lưu: UV.x theo hướng chảy (0 phía trong → 1 phía ngoài khung), UV.y dọc mép, lặp Flow.x nhóm.\n// Mỗi nhóm 3 nét \">\" màu Tint, viền xanh đậm (Look.z dày, Look.w đậm) để nổi trên nước sáng; dải sáng chạy ra ngoài (Flow.y vòng/giây).\nfloat2 p = float2(UV.x, frac(UV.y * Flow.x) - 0.5);\nfloat t = frac(_TimeParameters.x * Flow.y);\nfloat fill = 0.0;\nfloat rim = 0.0;\nfor (int i = 0; i < 3; i++)\n{\n    float c = 0.25 + 0.27 * i;\n    float x = abs(p.x - c + abs(p.y) * 0.8);\n    float w = Look.x * 0.5;\n    float tip = 1.0 - smoothstep(0.26, 0.32, abs(p.y));\n    float tipR = 1.0 - smoothstep(0.26 + Look.z, 0.32 + Look.z, abs(p.y));\n    float wave = saturate(cos((c - t) * 6.2832) * 0.5 + 0.5);\n    float lit = 0.55 + 0.45 * wave * wave;\n    fill = max(fill, (1.0 - smoothstep(w, w + 0.03, x)) * tip * lit);\n    rim = max(rim, (1.0 - smoothstep(w + Look.z, w + Look.z + 0.03, x)) * tipR * lit);\n}\nfloat ends = smoothstep(0.0, 0.04, UV.y) * smoothstep(1.0, 0.96, UV.y);\nfloat inner = saturate(fill / max(rim, 1e-3));\n// Viền: xanh biển đậm cùng tông viền chữ \"Đầy!\" (#1F4E8C).\nColor = lerp(float3(0.12, 0.31, 0.55), Tint.rgb, inner);\nAlpha = max(fill, rim * Look.w) * Tint.a * Look.y * ends;"
 }
 
 {
@@ -969,7 +973,7 @@
 
 {
     "m_SGVersion": 0,
-    "m_Type": "UnityEditor.ShaderGraph.Vector2MaterialSlot",
+    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
     "m_ObjectId": "e41a3fe9ed6546419211c71561241a32",
     "m_Id": 3,
     "m_DisplayName": "Look",
@@ -979,11 +983,15 @@
     "m_StageCapability": 2,
     "m_Value": {
         "x": 0.0,
-        "y": 0.0
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
     },
     "m_DefaultValue": {
         "x": 0.0,
-        "y": 0.0
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
     },
     "m_Labels": []
 }

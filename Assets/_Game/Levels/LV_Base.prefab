@@ -210,7 +210,9 @@ MonoBehaviour:
   _endTrim: 0.6
   _groupSpacing: 1
   _speed: 0.8
-  _thickness: 0.09
+  _thickness: 0.13
+  _outline: 0.05
+  _outlineStrength: 0.85
   _height: 0.005
   _fadeTime: 0.25
 --- !u!1 &7290005857343611195

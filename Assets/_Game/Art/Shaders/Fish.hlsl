@@ -1,4 +1,5 @@
-// Thân cá của SG_Fish (Custom Function "FishBody"): bụng sáng nhẹ, lưng đậm nhẹ cùng tông, vảy cung so le hai bên sườn.
+// Thân cá của SG_Fish (Custom Function "FishBody"): bụng sáng nhẹ, lưng đậm nhẹ cùng tông, vảy cung so le hai bên sườn,
+// sườn tối dần từ mép trên xuống mặt nước để mặt trên tách khỏi thân (thấy khối).
 // Chỉ áp lên thân (mặt nạ Col: R vây, G lòng trắng mắt, B con ngươi = 0 ở thân). Không texture.
 #ifndef SF_FISH_INCLUDED
 #define SF_FISH_INCLUDED
@@ -15,7 +16,7 @@ float SfScaleArcs(float3 posOS, float size)
 }
 
 void FishBody_float(float3 Color, float4 Mask, float3 PosOS, float3 NormalOS, float BellyLighten, float BackDarken,
-    float ScaleStrength, float ScaleSize, out float3 Out)
+    float ScaleStrength, float ScaleSize, float SideDarken, out float3 Out)
 {
     float body = 1.0 - saturate(Mask.r + Mask.g + Mask.b);
     float up = normalize(NormalOS).y;
@@ -24,13 +25,16 @@ void FishBody_float(float3 Color, float4 Mask, float3 PosOS, float3 NormalOS, fl
     c = lerp(c, c * (1.0 - BackDarken), saturate(up) * body);
     float side = pow(saturate(1.0 - abs(up)), 3.0);
     c *= 1.0 - SfScaleArcs(PosOS, ScaleSize) * ScaleStrength * body * side;
+    // Thân cao từ y -0.25 (mặt nước) tới 0.25 (mép trên) — Fish_v2.blend.
+    float low = saturate((0.25 - PosOS.y) * 2.0);
+    c *= 1.0 - SideDarken * (1.0 - saturate(up)) * (0.3 + 0.7 * low) * body;
     Out = c;
 }
 
 void FishBody_half(float3 Color, float4 Mask, float3 PosOS, float3 NormalOS, float BellyLighten, float BackDarken,
-    float ScaleStrength, float ScaleSize, out float3 Out)
+    float ScaleStrength, float ScaleSize, float SideDarken, out float3 Out)
 {
-    FishBody_float(Color, Mask, PosOS, NormalOS, BellyLighten, BackDarken, ScaleStrength, ScaleSize, Out);
+    FishBody_float(Color, Mask, PosOS, NormalOS, BellyLighten, BackDarken, ScaleStrength, ScaleSize, SideDarken, Out);
 }
 
 #endif

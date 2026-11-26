@@ -38,6 +38,9 @@
         },
         {
             "m_Id": "67e36eae54f149b7a70ed19f13154766"
+        },
+        {
+            "m_Id": "68235ec618e1453b974020a7a90c1ea5"
         }
     ],
     "m_Keywords": [],
@@ -146,6 +149,9 @@
         },
         {
             "m_Id": "bba660f68df040c685dd9353399d58d1"
+        },
+        {
+            "m_Id": "28a9da91856f45c7aa3856b7c08894ec"
         }
     ],
     "m_GroupDatas": [],
@@ -611,6 +617,20 @@
                     "m_Id": "3170a6ce8ac948a6a89aa0f76733eca5"
                 },
                 "m_SlotId": 0
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "28a9da91856f45c7aa3856b7c08894ec"
+                },
+                "m_SlotId": 0
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "8720ee7b76fe4906895be05693356318"
+                },
+                "m_SlotId": 9
             }
         }
     ],
@@ -2816,6 +2836,9 @@
         },
         {
             "m_Id": "67e36eae54f149b7a70ed19f13154766"
+        },
+        {
+            "m_Id": "68235ec618e1453b974020a7a90c1ea5"
         }
     ]
 }
@@ -3297,6 +3320,9 @@
         },
         {
             "m_Id": "6868231090b94ea1869faaff4b7d57ce"
+        },
+        {
+            "m_Id": "07fcdb5127144236b6dec60dc02cfb61"
         },
         {
             "m_Id": "70900a37e51d43cdb4bf5604e99beb1d"
@@ -3968,4 +3994,98 @@
     "m_FunctionSource": "062a633b604864241a5c56c4aab24355",
     "m_FunctionSourceUsePragmas": true,
     "m_FunctionBody": ""
+}
+
+{
+    "m_SGVersion": 1,
+    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty",
+    "m_ObjectId": "68235ec618e1453b974020a7a90c1ea5",
+    "m_Guid": {
+        "m_GuidSerialized": "828da16d-cd0f-42b0-9a79-6c638deddc08"
+    },
+    "m_Name": "Side Darken",
+    "m_DefaultRefNameVersion": 1,
+    "m_RefNameGeneratedByDisplayName": "Side Darken",
+    "m_DefaultReferenceName": "_SideDarken",
+    "m_OverrideReferenceName": "",
+    "m_GeneratePropertyBlock": true,
+    "m_UseCustomSlotLabel": false,
+    "m_CustomSlotLabel": "",
+    "m_DismissedVersion": 0,
+    "m_Precision": 0,
+    "overrideHLSLDeclaration": false,
+    "hlslDeclarationOverride": 0,
+    "m_Hidden": false,
+    "m_Value": 0.3,
+    "m_FloatType": 1,
+    "m_RangeValues": {
+        "x": 0,
+        "y": 1
+    }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
+    "m_ObjectId": "28a9da91856f45c7aa3856b7c08894ec",
+    "m_Group": {
+        "m_Id": ""
+    },
+    "m_Name": "Property",
+    "m_DrawState": {
+        "m_Expanded": true,
+        "m_Position": {
+            "serializedVersion": "2",
+            "x": -900.0,
+            "y": 1060.0,
+            "width": 0.0,
+            "height": 0.0
+        }
+    },
+    "m_Slots": [
+        {
+            "m_Id": "bbddc4f92da74ec3811f8efbed329f59"
+        }
+    ],
+    "synonyms": [],
+    "m_Precision": 0,
+    "m_PreviewExpanded": false,
+    "m_DismissedVersion": 0,
+    "m_PreviewMode": 0,
+    "m_CustomColors": {
+        "m_SerializableColors": []
+    },
+    "m_Property": {
+        "m_Id": "68235ec618e1453b974020a7a90c1ea5"
+    }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "bbddc4f92da74ec3811f8efbed329f59",
+    "m_Id": 0,
+    "m_DisplayName": "Side Darken",
+    "m_SlotType": 1,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Side Darken",
+    "m_StageCapability": 3,
+    "m_Value": 1.0,
+    "m_DefaultValue": 1.0,
+    "m_Labels": []
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "07fcdb5127144236b6dec60dc02cfb61",
+    "m_Id": 9,
+    "m_DisplayName": "SideDarken",
+    "m_SlotType": 0,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "SideDarken",
+    "m_StageCapability": 3,
+    "m_Value": 0.3,
+    "m_DefaultValue": 1.0,
+    "m_Labels": []
 }

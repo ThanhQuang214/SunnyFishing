@@ -55,6 +55,6 @@ Material:
     - _QueueOffset: 0
     m_Colors:
     - _Flow: {r: 1, g: 0.8, b: 0, a: 0}
-    - _Look: {r: 0.09, g: 1, b: 0, a: 0}
-    - _Tint: {r: 1, g: 1, b: 1, a: 0.7019608}
+    - _Look: {r: 0.13, g: 1, b: 0.05, a: 0.85}
+    - _Tint: {r: 1, g: 1, b: 1, a: 0.95}
   m_BuildTextureStacks: []
