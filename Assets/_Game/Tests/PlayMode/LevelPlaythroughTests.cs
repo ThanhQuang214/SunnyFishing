@@ -12,7 +12,7 @@ namespace SunnyFishing.Tests
     public class LevelPlaythroughTests
     {
         private const string SceneName = "Main";
-        private const int LevelCount = 12;
+        private const int LevelCount = 14;
         private const int RandomRuns = 16;
         private const int SeedStride = 1000;
 
@@ -31,7 +31,7 @@ namespace SunnyFishing.Tests
             _session = Object.FindObjectOfType<LevelSession>();
             TestScene.SkipTutorials();
             Assert.IsNotNull(_session, "Scene Main thiếu LevelSession");
-            Assert.AreEqual(LevelCount, _session.LevelCount, "LevelCatalog phải có 12 màn");
+            Assert.AreEqual(LevelCount, _session.LevelCount, $"LevelCatalog phải có {LevelCount} màn");
             _session.Config.InstantMode = true;
             _session.GetComponent<ProgressStore>().enabled = false; // không ghi tiến độ thật khi bot thắng
         }

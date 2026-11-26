@@ -69,6 +69,13 @@ namespace SunnyFishing
 
         protected void RaiseChanged() => Changed?.Invoke();
 
+        /// <summary>Đặt số đã nhận không phát Received (xô mục tiêu đếm sẵn ô đã sáng khi lên tàu).</summary>
+        protected void SetCount(int count)
+        {
+            _count = count;
+            Changed?.Invoke();
+        }
+
         public virtual object Save() => new State { Color = _color, Capacity = _capacity, Count = _count };
 
         public virtual void Load(object state)

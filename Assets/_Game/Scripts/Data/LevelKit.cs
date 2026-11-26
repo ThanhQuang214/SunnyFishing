@@ -18,6 +18,9 @@ namespace SunnyFishing
         [Tooltip("PF_Ice (1 ô); nhiều ô thì nhân bản Visual/Block.")]
         [SerializeField] private Ice _ice;
 
+        [Tooltip("PF_TargetCell (ô mục tiêu, tô màu theo LevelData).")]
+        [SerializeField] private TargetCell _targetCell;
+
         [Tooltip("Mesh băng kiểu B, xen kẽ với kiểu A ở các ô băng.")]
         [SerializeField] private Mesh _iceAltMesh;
 
@@ -30,6 +33,7 @@ namespace SunnyFishing
         public Ice Ice => _ice;
         public Mesh IceAltMesh => _iceAltMesh;
         public Basket Basket => _basket;
+        public TargetCell TargetCell => _targetCell;
         public Basket SeaBasket => _seaBasket;
     }
 }

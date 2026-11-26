@@ -24,6 +24,7 @@ namespace SunnyFishing
             BuildFish(data.Rows, Child(level, "Fish"));
             foreach (var o in data.Obstacles) BuildObstacle(o, Child(level, "Obstacles"));
             foreach (var b in data.Baskets) BuildBasket(b, Child(level, "Baskets"));
+            foreach (var t in data.Targets) BuildTarget(t, Child(level, "Zones"));
             level.GetComponent<Current>().Configure(data.Direction, data.TurnsPerRotation);
             level.GetComponent<BucketSpawner>().Configure(data.Generator, data.Buckets);
         }
@@ -62,6 +63,18 @@ namespace SunnyFishing
             o.transform.localPosition = new Vector3(spec.Cell.x, 0f, spec.Cell.y);
             o.SetCounter(spec.Counter);
             if (spec.Kind == ObstacleKind.Ice) IceShape.Apply(o, spec.Cells, _kit.IceAltMesh);
+        }
+
+        private void BuildTarget(TargetSpec spec, Transform parent)
+        {
+            if (_kit.TargetCell == null)
+            {
+                Debug.LogError("LevelKit thiếu PF_TargetCell.", _kit);
+                return;
+            }
+            var t = Object.Instantiate(_kit.TargetCell, parent);
+            t.transform.localPosition = new Vector3(spec.Cell.x, 0f, spec.Cell.y);
+            t.SetColor(spec.Color);
         }
 
         private Obstacle FindBySize(ObstacleSpec spec)

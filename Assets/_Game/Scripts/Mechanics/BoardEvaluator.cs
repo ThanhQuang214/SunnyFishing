@@ -13,6 +13,8 @@ namespace SunnyFishing
         private const float ReachableWeight = 1.5f;
         private const float StuckWeight = 3f;
         private const float CounterWeight = 1.2f;
+        // Ô mục tiêu chưa sáng (luật 13): nặng hơn 5 cá thêm trên bàn để bot chịu thả giỏ ra biển.
+        private const float GoalWeight = 20f;
 
         private readonly LevelContext _ctx;
         private readonly Dictionary<FishColor, int> _available = new Dictionary<FishColor, int>();
@@ -28,7 +30,7 @@ namespace SunnyFishing
             for (int s = 0; s < _ctx.Boat.SlotCount; s++)
                 score += SlotScore(_ctx.Boat.Get(s));
             foreach (var item in _ctx.Board.Items)
-                score -= CounterWeight * item.CounterLeft;
+                score -= CounterWeight * item.CounterLeft + (item.GoalPending ? GoalWeight : 0f);
             return score;
         }
 

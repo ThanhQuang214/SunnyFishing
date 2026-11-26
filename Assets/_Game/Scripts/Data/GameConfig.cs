@@ -84,7 +84,14 @@ namespace SunnyFishing
         [SerializeField, Min(0.01f)] private float _lifeRegenMinutes = 30f;
 
         [Tooltip("Giá một mạng (xu).")]
-        [SerializeField, Min(0)] private int _lifePrice = 500;
+        [SerializeField, Min(0)] private int _lifePrice = 300;
+
+        [Tooltip("Giá \"Tiếp tục\" khi thua: lấp đầy các xô cá trên tàu, không mất mạng (xu).")]
+        [SerializeField, Min(0)] private int _revivePrice = 500;
+
+        [Header("Độ khó theo số màn (GAME_DESIGN luật 14; 0 = tắt)")]
+        [SerializeField, Min(0)] private int _hardEvery = 5;
+        [SerializeField, Min(0)] private int _superHardEvery = 20;
 
         [Header("Thiết bị")]
         [Tooltip("Khung hình mục tiêu (Application.targetFrameRate). Android mặc định 30 nếu không đặt.")]
@@ -126,9 +133,12 @@ namespace SunnyFishing
         public int WinCoins => _winCoins;
         public int FreeCoins => _freeCoins;
         public int MaxCoins => _maxCoins;
+        public int HardEvery => _hardEvery;
+        public int SuperHardEvery => _superHardEvery;
         public int MaxLives => _maxLives;
         public System.TimeSpan LifeRegen => System.TimeSpan.FromMinutes(_lifeRegenMinutes);
         public int LifePrice => _lifePrice;
+        public int RevivePrice => _revivePrice;
 
         /// <summary>Chế độ tức thì: bật trong Inspector, hoặc lúc chạy (test) — giá trị lúc chạy không lưu vào asset.</summary>
         public bool InstantMode

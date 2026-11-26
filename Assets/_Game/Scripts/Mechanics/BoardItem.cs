@@ -29,6 +29,15 @@ namespace SunnyFishing
         /// <summary>Gọi mỗi lần một xô đầy (và khi lưới an toàn làm yếu vật cản).</summary>
         public virtual void OnBucketFilled() { }
 
+        /// <summary>Cá màu `color` thả từ giỏ rơi vào ô này được không: −1 cấm, 0 được, 1 ưu tiên. Hỏi khi chọn ô thả ra biển.</summary>
+        public virtual int DropRank(FishColor color) => 0;
+
+        /// <summary>Gọi khi một cá từ giỏ vừa rơi vào ô của vật này.</summary>
+        public virtual void OnFishDropped(Fish fish) { }
+
+        /// <summary>Còn mục tiêu chưa xong (ô mục tiêu chưa sáng) → chưa thắng. Hỏi bởi FillTargets.</summary>
+        public virtual bool GoalPending => false;
+
         public Vector2Int Cell(int i) => Origin + _cells[i];
 
         /// <summary>Đặt các ô chiếm (LevelBuilder dựng băng nhiều ô từ LevelData).</summary>

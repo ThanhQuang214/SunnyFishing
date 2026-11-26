@@ -78,14 +78,7 @@ namespace SunnyFishing
         /// <summary>Vừa dùng booster `index` (Wallet trừ lượt).</summary>
         public event Action<int> BoosterUsed;
 
-        public int Stars
-        {
-            get
-            {
-                if (_undoUsed <= _config.ThreeStarMaxUndo) return 3;
-                return _undoUsed <= _config.TwoStarMaxUndo ? 2 : 1;
-            }
-        }
+        public int Stars => _undoUsed <= _config.ThreeStarMaxUndo ? 3 : _undoUsed <= _config.TwoStarMaxUndo ? 2 : 1;
 
         private void Start()
         {
@@ -178,7 +171,7 @@ namespace SunnyFishing
                 return;
             }
             int index = _activeBooster;
-            var cell = CellUnder(ray);
+            var cell = _ctx.Board.CellUnder(ray);
             if (!_boosters[index].IsTarget(hit, cell)) return;
             _activeBooster = -1;
             UseBooster(index, hit, cell);
@@ -219,22 +212,27 @@ namespace SunnyFishing
             return true;
         }
 
-        // Như một nước: chụp hoàn tác, đổi trạng thái, kết thúc nước (không trừ lượt nếu booster không tính lượt).
-        private void UseBooster(int index, Component hit, Vector2Int cell)
+        /// <summary>Booster ngoài khay (Tiếp tục khi thua — Wallet gọi): như một nước, chạy được cả khi đã thua.</summary>
+        public bool UseSpecial(Booster booster)
         {
-            var booster = _boosters[index];
-            _undo.Push(_ctx.Level, _ctx.Boat.gameObject);
-            booster.Apply(hit, cell);
-            BoosterUsed?.Invoke(index);
-            if (booster.CountsAsTurn) Moves++;
-            SetStatus(_turns.EndMove(booster.CountsAsTurn));
+            if (_ctx == null || Status == LevelStatus.Won || !booster.HasTarget()) return false;
+            ApplyBooster(booster, null, Vector2Int.zero);
+            return true;
         }
 
-        private Vector2Int CellUnder(Ray ray)
+        private void UseBooster(int index, Component hit, Vector2Int cell)
         {
-            var board = _ctx.Board.transform;
-            var plane = new Plane(board.up, board.position);
-            return plane.Raycast(ray, out float d) ? _ctx.Board.CellOf(ray.GetPoint(d)) : new Vector2Int(int.MinValue, int.MinValue);
+            ApplyBooster(_boosters[index], hit, cell);
+            BoosterUsed?.Invoke(index);
+        }
+
+        // Như một nước: chụp hoàn tác, đổi trạng thái, kết thúc nước (không trừ lượt nếu booster không tính lượt).
+        private void ApplyBooster(Booster booster, Component hit, Vector2Int cell)
+        {
+            _undo.Push(_ctx.Level, _ctx.Boat.gameObject);
+            booster.Apply(hit, cell);
+            if (booster.CountsAsTurn) Moves++;
+            SetStatus(_turns.EndMove(booster.CountsAsTurn));
         }
 
         private void Spawn(LevelData data)

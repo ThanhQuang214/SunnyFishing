@@ -48,6 +48,13 @@ namespace SunnyFishing
             return new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z));
         }
 
+        /// <summary>Ô trên mặt bàn dưới tia chạm (booster chọn vật cản không có collider).</summary>
+        public Vector2Int CellUnder(Ray ray)
+        {
+            var plane = new Plane(transform.up, transform.position);
+            return plane.Raycast(ray, out float d) ? CellOf(ray.GetPoint(d)) : new Vector2Int(int.MinValue, int.MinValue);
+        }
+
         public Vector3 WorldOf(Vector2Int cell) => transform.TransformPoint(new Vector3(cell.x, 0f, cell.y));
 
         public bool InBounds(Vector2Int cell) => _bounds.Contains(cell);
@@ -67,6 +74,36 @@ namespace SunnyFishing
                 if (ignore == null || !ignore.Contains(item)) return false;
             }
             return true;
+        }
+
+        /// <summary>Cá màu `color` thả từ giỏ vào ô: −1 không được (ô bị chặn / vùng cấm), 0 được, 1 ưu tiên.</summary>
+        public int DropRank(Vector2Int cell, FishColor color)
+        {
+            if (!IsFree(cell)) return -1;
+            int rank = 0;
+            foreach (var item in ItemsAt(cell))
+            {
+                if (!item.OnBoard) continue;
+                int r = item.DropRank(color);
+                if (r < 0) return -1;
+                rank = Mathf.Max(rank, r);
+            }
+            return rank;
+        }
+
+        /// <summary>Đặt cá từ giỏ xuống ô và báo các vật trên ô đó (ô mục tiêu sáng). Gọi Refresh sau cùng.</summary>
+        public void Drop(Fish fish, Vector2Int cell)
+        {
+            fish.PlaceAt(cell, this);
+            foreach (var item in ItemsAt(cell))
+                if (item.OnBoard && item != fish) item.OnFishDropped(fish);
+        }
+
+        public bool AnyGoalPending()
+        {
+            foreach (var item in _items)
+                if (item.GoalPending) return true;
+            return false;
         }
 
         public bool IsLocked(Fish fish)

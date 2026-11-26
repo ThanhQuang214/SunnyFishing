@@ -21,6 +21,13 @@ namespace SunnyFishing
         [Tooltip("Màu phủ lên ảnh tranh khi còn khoá (bóng tối).")]
         [SerializeField] private Color _lockedTint = new Color(0.1f, 0.2f, 0.35f, 1f);
 
+        [Header("Độ khó (GAME_DESIGN luật 14), theo thứ tự Normal, Hard, SuperHard")]
+        [SerializeField] private GameObject _difficulty;
+        [SerializeField] private Image _difficultyBody;
+        [SerializeField] private TMP_Text _difficultyText;
+        [SerializeField] private string[] _difficultyTexts = { "", "Khó", "Siêu khó" };
+        [SerializeField] private Color[] _difficultyColors = { Color.white, new Color(1f, 0.2f, 0.275f), new Color(0.55f, 0.36f, 0.96f) };
+
         private int _index;
 
         public event Action<int> Clicked;
@@ -41,6 +48,15 @@ namespace SunnyFishing
             _lock.SetActive(!unlocked);
             _starRow.SetActive(unlocked);
             for (int i = 0; i < _stars.Length; i++) _stars[i].sprite = i < stars ? _starOn : _starOff;
+        }
+
+        public void ShowDifficulty(Difficulty d)
+        {
+            if (_difficulty == null) return;
+            int i = (int)d;
+            _difficulty.SetActive(d != Difficulty.Normal);
+            if (_difficultyText != null && i < _difficultyTexts.Length) _difficultyText.text = _difficultyTexts[i];
+            if (_difficultyBody != null && i < _difficultyColors.Length) _difficultyBody.color = _difficultyColors[i];
         }
     }
 }

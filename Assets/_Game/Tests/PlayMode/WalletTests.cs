@@ -40,7 +40,7 @@ namespace SunnyFishing.Tests
         }
 
         [Test]
-        public void WinGivesCoinsAndLoseTakesOneLifePerAttempt()
+        public void WinGivesCoinsAndRestartTakesOneLifePerAttempt()
         {
             Assert.AreEqual(0, _wallet.Coins);
             Assert.AreEqual(5, _wallet.Lives);
@@ -48,13 +48,12 @@ namespace SunnyFishing.Tests
             Assert.AreEqual(50, _wallet.Coins);
 
             _wallet.OnLevelStarted();
-            _wallet.OnLost();
-            _wallet.OnLost(); // thua lại sau hoàn tác: không trừ thêm
+            Assert.IsTrue(_wallet.RestartCostsLife);
+            _wallet.PayRestart();
+            Assert.IsFalse(_wallet.RestartCostsLife, "bấm Chơi lại lần nữa (sau khi mua mạng) không trừ thêm");
+            _wallet.PayRestart();
             Assert.AreEqual(4, _wallet.Lives);
             Assert.Greater(_wallet.NextLifeIn.TotalMinutes, 29.0);
-            Assert.IsTrue(_wallet.LastLossCostLife);
-            _wallet.OnLost();
-            Assert.IsFalse(_wallet.LastLossCostLife, "bảng thua không hiện -1 khi lần thua này không trừ mạng");
 
             _wallet.AddCoins(200000);
             Assert.AreEqual(99999, _wallet.Coins, "trần xu");
@@ -81,14 +80,40 @@ namespace SunnyFishing.Tests
             _session.Load(1);
             Assert.AreEqual(0, _session.LevelIndex, "hết mạng không vào màn khác");
             Assert.AreEqual(1, asked);
-            Assert.IsFalse(_wallet.BuyLife(), "chưa đủ 500 xu");
+            Assert.IsFalse(_wallet.BuyLife(), "chưa đủ 300 xu");
 
-            _wallet.AddCoins(500);
+            _wallet.AddCoins(300);
             Assert.IsTrue(_wallet.BuyLife());
             Assert.AreEqual(1, _wallet.Lives);
             Assert.AreEqual(0, _wallet.Coins);
             _session.Load(1);
             Assert.AreEqual(1, _session.LevelIndex);
+        }
+
+        [Test]
+        public void ReviveCostsCoinsAndFillsBoatBucketsWithoutLosingLife()
+        {
+            Assert.IsTrue(_wallet.CanRevive);
+            Assert.IsFalse(_wallet.Revive(), "chưa đủ 500 xu");
+            int fish = _session.Context.Board.CountFishOnBoard();
+            int space = 0;
+            for (int s = 0; s < _session.Context.Boat.SlotCount; s++)
+            {
+                var b = _session.Context.Boat.Get(s);
+                if (b != null) space += b.SpaceFor(b.Color);
+            }
+            _wallet.AddCoins(500);
+            Assert.IsTrue(_wallet.Revive());
+            Assert.AreEqual(0, _wallet.Coins);
+            Assert.AreEqual(5, _wallet.Lives);
+            Assert.AreEqual(fish - space, _session.Context.Board.CountFishOnBoard(), "lấy đúng số cá lấp đầy các xô trên tàu");
+        }
+
+        [Test]
+        public void LifePriceIs300()
+        {
+            Assert.AreEqual(300, _wallet.LifePrice);
+            Assert.AreEqual(500, _wallet.RevivePrice);
         }
 
         [Test]
@@ -117,7 +142,7 @@ namespace SunnyFishing.Tests
             for (int i = 0; i < n; i++)
             {
                 _wallet.OnLevelStarted();
-                _wallet.OnLost();
+                _wallet.PayRestart();
             }
         }
     }

@@ -10,7 +10,7 @@ namespace SunnyFishing.Tests
     public class BoosterTests
     {
         private const int Pick = 0, Helm = 1, Break = 2;
-        private const int RainbowLevel = 6;              // màn 7: xoay 8 lượt, có đá
+        private const int RainbowLevel = 4;              // màn 5 (Cầu vồng, đổi chỗ 2026-11-26): xoay 8 lượt, có đá
         private static readonly int[] IceLevels = { 3, 5, 7, 9, 10, 11 };
 
         private LevelSession _session;

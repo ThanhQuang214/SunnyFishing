@@ -44,6 +44,7 @@ namespace SunnyFishing
             if (!CheckMap()) return false;
             for (int i = 0; i < data.Obstacles.Count; i++) CheckObstacle(i, data.Obstacles[i]);
             CheckBaskets();
+            CheckTargets();
             MapValid = Errors.Count == 0;
             CheckBuckets();
             return Errors.Count == 0;
@@ -151,6 +152,46 @@ namespace SunnyFishing
                 else Add(_fishByColor, b.Color, b.Count);
                 if (b.Count < 1) Errors.Add($"Giỏ {i + 1}: số cá phải ≥ 1.");
             }
+        }
+
+        // Ô mục tiêu: nằm trên ô nước, không trùng vật cản/ô khác, đủ cá cùng màu trong giỏ để thả (GAME_DESIGN luật 13).
+        private void CheckTargets()
+        {
+            var need = new Dictionary<FishColor, int>();
+            var seen = new HashSet<Vector2Int>();
+            for (int i = 0; i < _data.Targets.Count; i++)
+            {
+                var t = _data.Targets[i];
+                string name = $"Ô mục tiêu {i + 1} {t.Cell}";
+                if (t.Color == null) Errors.Add($"{name}: thiếu màu.");
+                else Add(need, t.Color, 1);
+                bool inMap = t.Cell.x >= 0 && t.Cell.y >= 0 && t.Cell.y < _data.Rows.Length && t.Cell.x < _data.Rows[0].Length;
+                if (!inMap || CodeAt(_data.Rows, t.Cell) != Water) Errors.Add($"{name}: phải là ô nước trong bản đồ.");
+                if (_taken.ContainsKey(t.Cell)) Errors.Add($"{name}: trùng vật cản.");
+                if (!seen.Add(t.Cell)) Errors.Add($"{name}: trùng ô mục tiêu khác.");
+            }
+            if (_data.Targets.Count > 0 && SlotCount(_data.BoatPrefab) != 3)
+                Errors.Add("Màn có ô mục tiêu phải dùng tàu 3 chỗ (chỗ đầu dành cho xô mục tiêu).");
+            foreach (var pair in need)
+                if (BasketFish(pair.Key) < pair.Value)
+                    Errors.Add($"Ô mục tiêu màu {pair.Key.Code}: cần ≥ {pair.Value} cá màu này trong giỏ (đang có {BasketFish(pair.Key)}).");
+        }
+
+        private static int SlotCount(Boat boat)
+        {
+            int n = 0;
+            if (boat == null) return n;
+            foreach (var t in boat.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("Slot_")) n++;
+            return n;
+        }
+
+        private int BasketFish(FishColor color)
+        {
+            int n = 0;
+            foreach (var b in _data.Baskets)
+                if (b.Color == color) n += b.Count;
+            return n;
         }
 
         // Tổng sức chứa xô từng màu phải bằng số cá màu đó (lưới + giỏ) — cùng luật với BucketListSearch.CheckCapacity.

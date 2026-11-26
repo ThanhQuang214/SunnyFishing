@@ -9,6 +9,8 @@ namespace SunnyFishing
     {
         [Tooltip("Prefab xô (PF_Bucket) sinh lúc chạy.")]
         [SerializeField] private Bucket _bucketPrefab;
+        [Tooltip("Xô mục tiêu (PF_TargetBucket): màn có ô mục tiêu giữ chỗ đầu tàu cho nó (GAME_DESIGN luật 13).")]
+        [SerializeField] private TargetBucket _targetBucketPrefab;
 
         [Header("Bộ sinh xô (công cụ; LevelData.Configure ghi đè)")]
         [SerializeField] private int _seed = 1;
@@ -35,6 +37,7 @@ namespace SunnyFishing
         private readonly List<BucketSpec> _sequence = new List<BucketSpec>();
         private readonly List<QueueEntry> _planned = new List<QueueEntry>();
         private int _next;
+        private TargetBucketSlot _targets;
 
         public int CapMin => _capMin;
         public int CapMax => _capMax;
@@ -68,6 +71,7 @@ namespace SunnyFishing
             _planned.Clear();
             _next = 0;
             _started = false;
+            SetupTargets();
             PlaceBaskets(baskets);
             Refill();
             _started = true;
@@ -80,6 +84,7 @@ namespace SunnyFishing
             for (int s = 0; s < _ctx.Boat.SlotCount; s++)
             {
                 if (_ctx.Boat.Get(s) != null) continue;
+                if (s == TargetBucketSlot.Slot && _targets != null && _targets.TryPlace()) continue;
                 if (_queue.Count == 0) TopUp();
                 if (_queue.Count == 0) break;
                 var entry = _queue[0];
@@ -95,9 +100,21 @@ namespace SunnyFishing
             int slot = 0;
             foreach (var b in baskets)
             {
+                while (slot < _ctx.Boat.SlotCount && _ctx.Boat.Get(slot) != null) slot++;
                 if (slot < _ctx.Boat.SlotCount) _ctx.Boat.Place(slot++, b);
                 else EnqueueBasket(b);
             }
+        }
+
+        // Màn có ô mục tiêu: xô mục tiêu lên chỗ đầu tàu trước cả giỏ.
+        private void SetupTargets()
+        {
+            _targets = null;
+            var cells = _ctx.Level.GetComponentsInChildren<TargetCell>(true);
+            if (cells.Length == 0 || _targetBucketPrefab == null) return;
+            var bucket = Instantiate(_targetBucketPrefab, _ctx.Boat.transform);
+            _targets = new TargetBucketSlot(bucket, _ctx.Boat, cells);
+            _targets.TryPlace();
         }
 
         private void EnqueueBasket(Basket b)
@@ -148,6 +165,7 @@ namespace SunnyFishing
         public object Save() => new State
         {
             Rng = _rng.State, Started = _started, Next = _next, Planned = _planned.Count, Queue = _queue.ToArray(),
+            TargetNext = _targets != null ? _targets.Next : 0,
         };
 
         public void Load(object state)
@@ -156,6 +174,7 @@ namespace SunnyFishing
             _rng.State = s.Rng;
             _started = s.Started;
             _next = s.Next;
+            if (_targets != null) _targets.Next = s.TargetNext;
             // Bot nhìn trước rồi hoàn tác: bỏ các xô sinh trong nhánh đã huỷ.
             if (_planned.Count > s.Planned) _planned.RemoveRange(s.Planned, _planned.Count - s.Planned);
             _queue.Clear();
@@ -168,6 +187,7 @@ namespace SunnyFishing
             public uint Rng;
             public bool Started;
             public int Next;
+            public int TargetNext;
             public int Planned;
             public QueueEntry[] Queue;
         }

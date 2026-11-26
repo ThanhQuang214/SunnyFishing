@@ -5,12 +5,14 @@ namespace SunnyFishing
 {
     /// <summary>Xu, mạng, kho booster (GAME_DESIGN luật 12), lưu trong SaveData qua ProgressStore.
     /// ProgressStore tắt (test) → Wallet không giới hạn: luôn còn mạng, booster không trừ lượt.
-    /// OnWon / OnLost / OnLevelStarted nối từ GameEventListener (EV_LevelWon / Lost / Started); nút + gọi AddFreeCoins.</summary>
+    /// OnWon / OnLevelStarted nối từ GameEventListener (EV_LevelWon / Started); LoseView gọi Revive / PayRestart; nút + gọi AddFreeCoins.</summary>
     public class Wallet : MonoBehaviour
     {
         [SerializeField] private LevelSession _session;
         [SerializeField] private ProgressStore _progress;
         [SerializeField] private GameConfig _config;
+        [Tooltip("Booster ẩn của nút Tiếp tục trên bảng thua (ReviveBooster trên PF_Systems/Boosters).")]
+        [SerializeField] private Booster _revive;
 
         private bool _lifeTaken;
 
@@ -36,9 +38,13 @@ namespace SunnyFishing
         }
 
         public bool HasLife => Lives > 0;
+        public int RevivePrice => _config.RevivePrice;
 
-        /// <summary>Lần thua gần nhất có trừ mạng không (thua lại sau hoàn tác trong cùng lượt thì không) — bảng thua đọc.</summary>
-        public bool LastLossCostLife { get; private set; }
+        /// <summary>Chơi lại lần này sẽ mất 1 mạng (mỗi lượt vào màn mất tối đa 1) — bảng thua hiện tim xám "-1".</summary>
+        public bool RestartCostsLife => Active && InCatalog && !_lifeTaken;
+
+        /// <summary>Lúc này "Tiếp tục" có xô cá nào để lấp không.</summary>
+        public bool CanRevive => _revive != null && _revive.HasTarget();
         public bool LivesFull => Lives >= _config.MaxLives;
 
         /// <summary>Còn bao lâu tới mạng kế tiếp; đầy mạng = 0.</summary>
@@ -89,22 +95,34 @@ namespace SunnyFishing
 
         // ---- Sự kiện màn (chỉ màn trong catalog; Index −1 = chơi thử / công cụ) ----
 
-        public void OnLevelStarted() => _lifeTaken = false;
+        public void OnLevelStarted()
+        {
+            _lifeTaken = false;
+            if (_revive != null) _revive.Init(_session.Context);
+        }
 
         public void OnWon()
         {
             if (InCatalog) AddCoins(_config.WinCoins);
         }
 
-        /// <summary>Thua → mất 1 mạng ngay; mỗi lượt vào màn mất tối đa 1 mạng (thua lại sau hoàn tác không trừ thêm).</summary>
-        public void OnLost()
+        /// <summary>Thua rồi chọn "Chơi lại" → mất 1 mạng (thua không trừ ngay; "Tiếp tục" thì không mất).</summary>
+        public void PayRestart()
         {
-            LastLossCostLife = Active && InCatalog && !_lifeTaken;
-            if (!LastLossCostLife) return;
+            if (!RestartCostsLife) return;
             _lifeTaken = true;
             if (LivesFull) Data.LifeClock = DateTime.UtcNow.Ticks; // đồng hồ hồi chạy từ lúc mất mạng đầu tiên
             Data.Lives = Mathf.Max(0, Lives - 1);
             Save();
+        }
+
+        /// <summary>"Tiếp tục" khi thua: trả xu, lấp đầy các xô cá trên tàu (ReviveBooster), không mất mạng.</summary>
+        public bool Revive()
+        {
+            if (!CanAfford(RevivePrice) || _revive == null || !_session.UseSpecial(_revive)) return false;
+            if (Active) Spend(RevivePrice);
+            if (Active) Save();
+            return true;
         }
 
         public bool BuyLife()
