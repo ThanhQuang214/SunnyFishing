@@ -14,6 +14,8 @@ namespace SunnyFishing
         [SerializeField] private Sprite _thumbnail;
         [Tooltip("Mã thẻ hướng dẫn hiện khi vào màn (tap, boat, queue, crate…).")]
         [SerializeField] private string[] _tutorials = new string[0];
+        [Tooltip("Bộ bối cảnh bờ trên / dưới (SC_*). Để trống → bộ mặc định của SceneryView.")]
+        [SerializeField] private SceneryTheme _scenery;
 
         [Header("Bản đồ")]
         [Tooltip("Các hàng từ trên xuống, gồm cả 1 ô nước viền. '.' = nước, chữ cái = mã FishColor.")]
@@ -41,6 +43,7 @@ namespace SunnyFishing
         public string DisplayName => _displayName;
         public Sprite Thumbnail => _thumbnail;
         public string[] Tutorials => _tutorials;
+        public SceneryTheme Scenery => _scenery;
         public string[] Rows => _rows;
         public IReadOnlyList<ObstacleSpec> Obstacles => _obstacles;
         public IReadOnlyList<BasketSpec> Baskets => _baskets;

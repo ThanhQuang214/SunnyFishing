@@ -88,6 +88,7 @@ MonoBehaviour:
   _visual: {fileID: 8232776252250579933}
   _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
   _vfxRoot: {fileID: 8560563263779898714}
+  _wake: {fileID: 3556461601459453753}
   _splash: {fileID: 3203357392391732134}
   _ripple: {fileID: 3376172060558468747}
   _jet: {fileID: 2105112445970790695}
@@ -163,6 +164,7 @@ Transform:
   - {fileID: 4372729628482583438}
   - {fileID: 5832076088017662372}
   - {fileID: 3257353586561243131}
+  - {fileID: 1747053656054565579}
   m_Father: {fileID: 176879944269803967}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &299287027905167844
@@ -244,6 +246,86 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6109403074571022400, guid: 44fe4522db4da5c41885afb451f5c31f,
     type: 3}
   m_PrefabInstance: {fileID: 299287027905167844}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &382939418320941957
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1616934343836994072}
+    m_Modifications:
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5741816606894496877, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+        type: 3}
+      propertyPath: m_Name
+      value: VFX_SwimWake
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1a2c075dc985fe64fb1b6aa211722c36, type: 3}
+--- !u!4 &1747053656054565579 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2120827448926779726, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+    type: 3}
+  m_PrefabInstance: {fileID: 382939418320941957}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &3556461601459453753 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 3750213868971691196, guid: 1a2c075dc985fe64fb1b6aa211722c36,
+    type: 3}
+  m_PrefabInstance: {fileID: 382939418320941957}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1932604153585117751
 PrefabInstance:

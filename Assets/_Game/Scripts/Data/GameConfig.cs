@@ -7,8 +7,8 @@ namespace SunnyFishing
     public class GameConfig : ScriptableObject
     {
         [Header("Thời gian (giây)")]
-        [Tooltip("Cá bơi 1 ô trước khi lặn.")]
-        [SerializeField, Min(0f)] private float _swimTime = 0.15f;
+        [Tooltip("Thời gian bơi tối đa tới mép khung (cá xa mép bơi nhanh hơn để không quá thời gian này).")]
+        [SerializeField, Min(0f)] private float _swimTime = 0.4f;
 
         [Tooltip("Cá lặn nhẹ rồi bật lên.")]
         [SerializeField, Min(0f)] private float _diveTime = 0.12f;
@@ -27,6 +27,25 @@ namespace SunnyFishing
 
         [Tooltip("Từ lúc thắng tới khi hiện bảng thắng.")]
         [SerializeField, Min(0f)] private float _winDelay = 3.8f;
+
+        [Header("Đường bơi tới mép khung")]
+        [Tooltip("Mỗi cá chờ ngẫu nhiên 0 → số này (giây) rồi mới bơi, để cả đàn không xuất phát cùng lúc.")]
+        [SerializeField, Min(0f)] private float _swimStartJitter = 0.15f;
+
+        [Tooltip("Tốc độ bơi (ô/giây).")]
+        [SerializeField, Min(0.1f)] private float _swimSpeed = 24f;
+
+        [Tooltip("Biên độ uốn lượn sang ngang (ô).")]
+        [SerializeField, Min(0f)] private float _swimWaveAmplitude = 0.22f;
+
+        [Tooltip("Chiều dài một nhịp uốn dọc hướng bơi (ô).")]
+        [SerializeField, Min(0.1f)] private float _swimWaveLength = 3f;
+
+        [Tooltip("Độ sâu chìm khi bơi qua ô còn vật (m).")]
+        [SerializeField, Min(0f)] private float _swimSinkDepth = 0.8f;
+
+        [Tooltip("Thời gian chìm xuống / trồi lên (giây).")]
+        [SerializeField, Min(0f)] private float _swimSinkTime = 0.06f;
 
         [Header("Đường bay")]
         [Tooltip("Độ cao theo tiến độ bay (0→1).")]
@@ -64,13 +83,19 @@ namespace SunnyFishing
         [SerializeField] private float _fishHeight = 0.25f;
 
         public float SwimTime => _swimTime;
+        public float SwimStartJitter => _swimStartJitter;
+        public float SwimSpeed => _swimSpeed;
+        public float SwimWaveAmplitude => _swimWaveAmplitude;
+        public float SwimWaveLength => _swimWaveLength;
+        public float SwimSinkDepth => _swimSinkDepth;
+        public float SwimSinkTime => _swimSinkTime;
         public float DiveTime => _diveTime;
         public float FlyTime => _flyTime;
         public float BucketFullTime => _bucketFullTime;
         public float BucketArriveTime => _bucketArriveTime;
         public float ObstacleHitDelay => _obstacleHitDelay;
-        /// <summary>Từ lúc chạm tới khi cá rơi vào xô (bơi + lặn + bay).</summary>
-        public float FishArriveTime => _swimTime + _diveTime + _flyTime;
+        /// <summary>Từ lúc chạm tới khi cá rơi vào xô, lâu nhất (bơi tối đa + lặn + bay).</summary>
+        public float FishArriveTime => _swimStartJitter + _swimTime + _diveTime + _flyTime;
         public float WinDelay => _winDelay;
         public AnimationCurve FlyHeight => _flyHeight;
         public AnimationCurve FlyScale => _flyScale;

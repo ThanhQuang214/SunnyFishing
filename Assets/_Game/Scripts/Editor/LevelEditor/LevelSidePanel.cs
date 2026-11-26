@@ -12,7 +12,7 @@ namespace SunnyFishing.Editor
 
         // Field của LevelData sửa thẳng bằng Inspector chuẩn (giỏ là danh sách có sẵn nút thêm/bớt/kéo thứ tự).
         private static readonly string[] SettingFields =
-            { "_displayName", "_tutorials", "_boatPrefab", "_direction", "_turnsPerRotation", "_baskets", "_generator" };
+            { "_displayName", "_tutorials", "_scenery", "_boatPrefab", "_direction", "_turnsPerRotation", "_baskets", "_generator" };
 
         /// <summary>Hàng nút bút màu; trả về bút đang chọn.</summary>
         public static char DrawPalette(char brush, FishColor[] palette)

@@ -38,7 +38,13 @@ namespace SunnyFishing
         [SerializeField, Min(0f)] private float _speed = 0.8f;
 
         [Tooltip("Độ dày nét mũi tên (theo bề ngang dải).")]
-        [SerializeField, Range(0.02f, 0.3f)] private float _thickness = 0.09f;
+        [SerializeField, Range(0.02f, 0.3f)] private float _thickness = 0.13f;
+
+        [Tooltip("Độ dày viền xanh đậm quanh nét (theo bề ngang dải) — để mũi tên nổi trên nước sáng.")]
+        [SerializeField, Range(0f, 0.15f)] private float _outline = 0.05f;
+
+        [Tooltip("Độ đậm viền (0 = không viền).")]
+        [SerializeField, Range(0f, 1f)] private float _outlineStrength = 0.85f;
 
         [Tooltip("Độ cao trên mặt nước (m) — dưới cá.")]
         [SerializeField] private float _height = 0.005f;
@@ -130,7 +136,7 @@ namespace SunnyFishing
 
         private void SetLook(float alpha)
         {
-            _block.SetVector(LookId, new Vector4(_thickness, alpha, 0f, 0f));
+            _block.SetVector(LookId, new Vector4(_thickness, alpha, _outline, _outlineStrength));
             _arrows.SetPropertyBlock(_block);
         }
     }

@@ -97,7 +97,7 @@ Material:
     m_Floats:
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _BackDarken: 0.05
+    - _BackDarken: 0
     - _BellyLighten: 0.22
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
@@ -124,6 +124,7 @@ Material:
     - _ScaleSize: 0.16
     - _ScaleStrength: 0.07
     - _ShadowStrength: 0.75
+    - _SideDarken: 0.3
     - _Smoothness: 0.3
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1

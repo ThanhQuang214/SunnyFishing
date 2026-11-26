@@ -6,13 +6,14 @@ using UnityEngine.Rendering;
 namespace SunnyFishing
 {
     /// <summary>Hình của cá: màu theo FishColor (thấy ngay trong Editor), quay theo hải lưu,
-    /// khi bị lấy thì bơi 1 ô → lặn → bật lên → bay vòng vào xô (FlyTo) rồi ẩn.</summary>
+    /// khi bị lấy thì bơi uốn lượn tới mép khung (FishSwim) → lặn → bật lên → bay vòng vào xô (FlyTo) rồi ẩn.</summary>
     [RequireComponent(typeof(Fish))]
     public class FishView : ItemView
     {
         private static readonly int SwimTrigger = Animator.StringToHash("Swim");
         private static readonly int FlyTrigger = Animator.StringToHash("Fly");
         private static readonly int IdleState = Animator.StringToHash("Idle");
+        private static readonly int SwimState = Animator.StringToHash("Swim");
         private static readonly int IdleBoostState = Animator.StringToHash("IdleBoost");
         private const int IdleBoostLayer = 1;
 
@@ -22,6 +23,9 @@ namespace SunnyFishing
 
         [Tooltip("Con VFX: tắt sẵn để cá đứng yên không tốn gì, bật khi bắt đầu bay.")]
         [SerializeField] private GameObject _vfxRoot;
+
+        [Tooltip("Gợn + giọt nước theo quãng đường khi cá lướt tới mép khung (VFX_SwimWake).")]
+        [SerializeField] private ParticleSystem _wake;
 
         [Tooltip("Bắn nước lúc lặn (VFX_Splash).")]
         [SerializeField] private ParticleSystem _splash;
@@ -57,6 +61,8 @@ namespace SunnyFishing
 
         private Fish _fish;
         private Current _current;
+        private Board _board;
+        private FishSwim _swim;
         private Collider[] _colliders;
         private Animator _animator;
         private BucketView _target;
@@ -70,6 +76,7 @@ namespace SunnyFishing
         {
             _fish = GetComponent<Fish>();
             _current = GetComponentInParent<Current>();
+            _board = GetComponentInParent<Board>();
             _colliders = GetComponents<Collider>();
             _animator = GetComponentInChildren<Animator>(true);
             if (Visual != null) { _visualPos = Visual.localPosition; _visualScale = Visual.localScale; }
@@ -132,8 +139,12 @@ namespace SunnyFishing
         private IEnumerator FlyTo(Bucket bucket)
         {
             SetFlying(true);
-            Trigger(SwimTrigger);
-            yield return Swim(SwimDir());
+            yield return Tween(UnityEngine.Random.Range(0f, _config.SwimStartJitter), null);
+            // Vào Swim ở pha ngẫu nhiên để cả đàn không quẫy đuôi cùng nhịp.
+            if (_animator != null && _animator.isActiveAndEnabled) _animator.CrossFade(SwimState, 0.05f, 0, UnityEngine.Random.value);
+            Play(_wake);
+            yield return SwimToEdge();
+            if (_wake != null) _wake.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             if (!Undone) yield return Dive();
             if (!Undone) yield return Fly(bucket);
             if (!Undone) yield return Arrive();
@@ -142,11 +153,12 @@ namespace SunnyFishing
             else gameObject.SetActive(false);
         }
 
-        private IEnumerator Swim(Vector3 dir)
+        private IEnumerator SwimToEdge()
         {
-            var from = transform.position;
-            var to = from + dir;
-            return Tween(_config.SwimTime, t => transform.position = Vector3.Lerp(from, to, 1f - (1f - t) * (1f - t)));
+            if (_board == null || _current == null) return Tween(0f, null);
+            _swim ??= new FishSwim(transform, Visual, _board, _config);
+            _swim.Begin(_fish.Origin, _current.DirAt(_fish.Origin));
+            return Tween(_swim.Duration, t => { if (_swim.Step(t, _visualPos)) Play(_ripple); });
         }
 
         private IEnumerator Dive()
@@ -200,13 +212,6 @@ namespace SunnyFishing
                 yield return null;
             }
             if (!Undone) step?.Invoke(1f);
-        }
-
-        private Vector3 SwimDir()
-        {
-            if (_current == null) return Visual.forward;
-            var d = _current.DirAt(_fish.Origin);
-            return new Vector3(d.x, 0f, d.y);
         }
 
         private void AimJet(Vector3 toBucket)

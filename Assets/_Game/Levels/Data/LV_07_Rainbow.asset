@@ -16,6 +16,7 @@ MonoBehaviour:
   _thumbnail: {fileID: 21300000, guid: 29d946736b7efd54cb70012780ba50ff, type: 3}
   _tutorials:
   - rot
+  _scenery: {fileID: 11400000, guid: c0f80f1ff027b874cb3c9f2736445442, type: 2}
   _rows:
   - ...............
   - ....RRRRRRR....

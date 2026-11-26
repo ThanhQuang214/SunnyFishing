@@ -15,6 +15,7 @@ MonoBehaviour:
   _displayName: "B\u1EA1ch tu\u1ED9c"
   _thumbnail: {fileID: 21300000, guid: 1487e0d8a028d1d4a8af0b8899d6084d, type: 3}
   _tutorials: []
+  _scenery: {fileID: 11400000, guid: f4b44bfc80957124899830ab0bd7f777, type: 2}
   _rows:
   - ...............
   - .C...PPPPP.....

@@ -37,4 +37,4 @@
 
 ## Hiệu năng
 
-< 100k tam giác, < 100 draw call, texture ≤ 512, nén ASTC. Kiểm bằng Frame Debugger khi thêm shader/material.
+< 100k tam giác, < 100 draw call, texture ≤ 512, nén ASTC. Ngoại lệ (người dùng duyệt 2026-11-25): dải bối cảnh `T_Scenery_*` 1024×512 vì trải hết bề ngang màn hình. Kiểm bằng Frame Debugger khi thêm shader/material.
