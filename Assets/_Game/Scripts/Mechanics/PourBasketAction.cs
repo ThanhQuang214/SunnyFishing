@@ -135,7 +135,7 @@ namespace SunnyFishing
         private static void PourToBucket(Basket basket, Bucket bucket)
         {
             int n = Mathf.Min(bucket.SpaceFor(basket.Color), basket.FishCount);
-            basket.TakeOut(n);
+            for (int i = 0; i < n; i++) bucket.Keep(basket.ReleaseFish());
             bucket.Receive(n);
         }
 

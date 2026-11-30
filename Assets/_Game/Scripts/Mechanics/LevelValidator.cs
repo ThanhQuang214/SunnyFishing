@@ -173,8 +173,8 @@ namespace SunnyFishing
             if (_data.Targets.Count > 0 && SlotCount(_data.BoatPrefab) != 3)
                 Errors.Add("Màn có ô mục tiêu phải dùng tàu 3 chỗ (chỗ đầu dành cho xô mục tiêu).");
             foreach (var pair in need)
-                if (BasketFish(pair.Key) < pair.Value)
-                    Errors.Add($"Ô mục tiêu màu {pair.Key.Code}: cần ≥ {pair.Value} cá màu này trong giỏ (đang có {BasketFish(pair.Key)}).");
+                if (!_fishByColor.TryGetValue(pair.Key, out int have) || have < pair.Value)
+                    Errors.Add($"Ô mục tiêu màu {pair.Key.Code}: cần ≥ {pair.Value} cá màu này (đang có {have}).");
         }
 
         private static int SlotCount(Boat boat)
@@ -183,14 +183,6 @@ namespace SunnyFishing
             if (boat == null) return n;
             foreach (var t in boat.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("Slot_")) n++;
-            return n;
-        }
-
-        private int BasketFish(FishColor color)
-        {
-            int n = 0;
-            foreach (var b in _data.Baskets)
-                if (b.Color == color) n += b.Count;
             return n;
         }
 

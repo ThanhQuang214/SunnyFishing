@@ -29,6 +29,7 @@ namespace SunnyFishing
         [SerializeField, Range(0f, 1f)] private float _idleIconAlpha = 0.75f;
 
         private TargetCell _cell;
+        private Collider _tap;
         private bool _expectLit;
 
         private bool Instant => _config == null || _config.InstantMode || !isActiveAndEnabled;
@@ -36,6 +37,7 @@ namespace SunnyFishing
         private void Awake()
         {
             _cell = GetComponent<TargetCell>();
+            _tap = GetComponent<Collider>();
             _cell.LitUp += OnLitUp;
             _cell.Changed += OnChanged;
         }
@@ -84,6 +86,8 @@ namespace SunnyFishing
             _disc.color = new Color(c.r, c.g, c.b, lit ? 1f : _idleDiscAlpha);
             if (_pinDisc != null) _pinDisc.color = new Color(c.r, c.g, c.b, lit ? 1f : _idleIconAlpha);
             _icon.enabled = !lit;
+            // Chỉ ô chưa sáng nhận chạm (đổ xô mục tiêu); ô đã sáng nhường chạm cho cá đậu trên đó.
+            if (_tap != null) _tap.enabled = !lit;
             _check.enabled = lit;
         }
     }

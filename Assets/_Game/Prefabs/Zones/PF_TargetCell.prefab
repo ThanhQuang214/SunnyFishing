@@ -179,7 +179,8 @@ GameObject:
   - component: {fileID: 3146274816096877778}
   - component: {fileID: 1978503239569194131}
   - component: {fileID: 6392262199802304498}
-  m_Layer: 0
+  - component: {fileID: 3801220620799804482}
+  m_Layer: 8
   m_Name: PF_TargetCell
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -243,6 +244,27 @@ MonoBehaviour:
   _popTime: 0.35
   _idleDiscAlpha: 0.3
   _idleIconAlpha: 0.75
+--- !u!65 &3801220620799804482
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3987058900500617666}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.9, y: 1, z: 0.9}
+  m_Center: {x: 0, y: 0.5, z: 0}
 --- !u!1 &4525185405417032028
 GameObject:
   m_ObjectHideFlags: 0

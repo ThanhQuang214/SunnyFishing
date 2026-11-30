@@ -22,7 +22,7 @@ namespace SunnyFishing
 
         private readonly List<BucketView> _targets = new List<BucketView>();
         private readonly List<FishView> _fish = new List<FishView>();
-        private Basket _basket;
+        private Bucket _basket; // giỏ hoặc xô mục tiêu đang chọn
         private BucketView _basketView;
         private Coroutine _pulse;
         private int _movesAtSelect;
@@ -42,7 +42,7 @@ namespace SunnyFishing
         private void Refresh()
         {
             var selected = _session.Selected;
-            var basket = selected != null ? selected.GetComponentInParent<Basket>() : null;
+            var basket = selected != null ? selected.GetComponentInParent<Bucket>() : null;
             if (basket == _basket) return;
             if (basket == null && WasDeselected() && _deselectSound != null) _deselectSound.Play();
             Clear();
@@ -60,7 +60,7 @@ namespace SunnyFishing
             _basket != null && _basket.isActiveAndEnabled && _session.Moves == _movesAtSelect
             && _session.UndoLeft == _undoAtSelect && _session.ActiveBooster < 0;
 
-        private void CollectTargets(Basket basket)
+        private void CollectTargets(Bucket basket)
         {
             foreach (var move in _session.Hints.CollectMoves())
             {

@@ -6,8 +6,8 @@ using UnityEngine.TestTools;
 
 namespace SunnyFishing.Tests
 {
-    /// <summary>Ô mục tiêu (GAME_DESIGN luật 13) trên màn 13 "Hoa sen": thả giỏ ra biển làm sáng ô, hoàn tác trả lại,
-    /// cá khác màu không rơi vào ô, còn ô chưa sáng thì chưa thắng.</summary>
+    /// <summary>Ô mục tiêu + xô mục tiêu (GAME_DESIGN luật 13) trên màn 13 "Hoa sen": xô đầu tàu gom cá như xô thường,
+    /// chạm xô rồi chạm ô → cá rơi vào ô, ô sáng; sáng hết thì xô rời tàu; hoàn tác trả lại; cá khác màu không rơi vào ô.</summary>
     public class TargetCellTests
     {
         private const int LotusIndex = 12;
@@ -31,20 +31,47 @@ namespace SunnyFishing.Tests
         public void TearDown() => _session.Config.InstantMode = false;
 
         [Test]
-        public void SeaPourLightsTargetsAndUndoRestores()
+        public void TargetBucketCollectsFishThenPoursIntoTargets()
         {
+            var tb = _session.Context.Boat.Get(0) as TargetBucket;
+            Assert.IsNotNull(tb, "chỗ đầu tàu là xô mục tiêu");
             Assert.AreEqual(4, _targets.Length);
-            Assert.IsTrue(_session.Context.Board.AnyGoalPending());
-            Assert.IsTrue(FindSeaPour(out var pour), "giỏ xanh lá phải thả ra biển được ngay");
-            Assert.IsTrue(pour.Action.MakesProgress(pour), "làm sáng ô mục tiêu = nước có tiến triển");
+            Assert.AreEqual(4, tb.Badge, "số trên xô = số cá còn cần gom");
 
+            Assert.IsTrue(FindTake(tb.Color, out var take), "chạm đàn cùng màu được");
+            _session.Perform(take);
+            int held = tb.Count;
+            Assert.Greater(held, 0, "xô mục tiêu nhận cá như xô thường");
+            Assert.LessOrEqual(held, 4);
+
+            Assert.IsTrue(FindPour(out var pour), "xô có cá → đổ vào ô mục tiêu được");
             _session.Perform(pour);
-            Assert.AreEqual(2, CountLit(), "thả cạnh một lá sen → sáng 2 ô của lá đó");
+            Assert.AreEqual(held, CountLit(), "mỗi ô nhận 1 cá");
+            Assert.AreEqual(0, tb.Count);
             foreach (var t in _targets)
                 if (t.Lit) Assert.AreEqual(t.Color, _session.Context.Board.FishAt(t.Origin).Color);
 
             _session.Undo();
             Assert.AreEqual(0, CountLit());
+            Assert.AreEqual(held, tb.Count, "hoàn tác trả cá về xô");
+        }
+
+        [Test]
+        public void TargetBucketLeavesFirstSlotWhenAllLit()
+        {
+            var boat = _session.Context.Boat;
+            var tb = boat.Get(0) as TargetBucket;
+            for (int i = 0; i < 12 && CountLit() < _targets.Length; i++)
+            {
+                if (FindPour(out var pour)) _session.Perform(pour);
+                else if (FindTake(tb.Color, out var take)) _session.Perform(take);
+                else break;
+            }
+            Assert.AreEqual(_targets.Length, CountLit());
+            Assert.IsFalse(boat.Get(0) is TargetBucket, "sáng hết → xô mục tiêu rời tàu, chỗ đầu thành chỗ thường");
+
+            _session.Undo();
+            Assert.AreSame(tb, boat.Get(0), "hoàn tác trả xô mục tiêu về chỗ đầu");
         }
 
         [Test]
@@ -60,30 +87,6 @@ namespace SunnyFishing.Tests
         }
 
         [Test]
-        public void TargetBucketHoldsFirstSlotUntilAllTargetsLit()
-        {
-            var boat = _session.Context.Boat;
-            var tb = boat.Get(0) as TargetBucket;
-            Assert.IsNotNull(tb, "chỗ đầu tàu là xô mục tiêu");
-            Assert.AreEqual(4, tb.Capacity, "sức chứa = số ô mục tiêu cùng màu");
-            Assert.AreEqual(0, tb.SpaceFor(tb.Color), "xô mục tiêu không nhận cá");
-
-            Assert.IsTrue(FindSeaPour(out var pour));
-            _session.Perform(pour);
-            Assert.AreEqual(2, tb.Count, "đầy theo số ô đã sáng");
-            Assert.AreSame(tb, boat.Get(0));
-
-            Assert.IsTrue(FindSeaPour(out pour));
-            _session.Perform(pour);
-            Assert.AreEqual(4, CountLit());
-            Assert.IsFalse(boat.Get(0) is TargetBucket, "sáng hết → xô mục tiêu rời tàu, chỗ đầu thành chỗ thường");
-
-            _session.Undo();
-            Assert.AreSame(tb, boat.Get(0), "hoàn tác trả xô mục tiêu về chỗ đầu");
-            Assert.AreEqual(2, tb.Count);
-        }
-
-        [Test]
         public void GreedyBotLightsAllTargetsBeforeWinning()
         {
             LevelBot.PlayGreedy(_session);
@@ -91,18 +94,29 @@ namespace SunnyFishing.Tests
             Assert.AreEqual(_targets.Length, CountLit());
         }
 
-        // Nước thả ra biển làm sáng nhiều ô nhất (Score cộng thưởng theo số ô mục tiêu sáng).
-        private bool FindSeaPour(out Move pour)
+        private bool FindTake(FishColor color, out Move take)
         {
-            pour = default;
-            float best = float.MinValue;
             foreach (var m in _session.Hints.CollectMoves())
             {
-                if (!(m.Action is PourBasketAction) || m.Target.GetComponent<Fish>() == null || m.Action.Score(m) <= best) continue;
-                best = m.Action.Score(m);
-                pour = m;
+                var fish = m.Target != null ? m.Target.GetComponent<Fish>() : null;
+                if (!(m.Action is TakeSchoolAction) || fish == null || fish.Color != color) continue;
+                take = m;
+                return true;
             }
-            return best > float.MinValue;
+            take = default;
+            return false;
+        }
+
+        private bool FindPour(out Move pour)
+        {
+            foreach (var m in _session.Hints.CollectMoves())
+                if (m.Action is PourTargetAction)
+                {
+                    pour = m;
+                    return true;
+                }
+            pour = default;
+            return false;
         }
 
         private int CountLit()
