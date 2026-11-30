@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _displayName: Hoa sen
   _thumbnail: {fileID: 21300000, guid: 12791226aab9c5b44a4e821815de4ca9, type: 3}
-  _tutorials: []
+  _tutorials:
+  - target
+  - targetbucket
   _scenery: {fileID: 11400000, guid: 40c6fefb527311441a917ef9c8e4dde3, type: 2}
   _rows:
   - .............
