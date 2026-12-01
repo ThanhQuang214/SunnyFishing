@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aaa77b3392f4b04f8da5937a258aa06, type: 3}
+  m_Name: LV_15_Crab
+  m_EditorClassIdentifier: 
+  _displayName: Con cua
+  _thumbnail: {fileID: 21300000, guid: 4a5264b4d6f61ee4d82e5192605fc38c, type: 3}
+  _tutorials: []
+  _scenery: {fileID: 11400000, guid: 40c6fefb527311441a917ef9c8e4dde3, type: 2}
+  _rows:
+  - .................
+  - ..RRR.......RRR..
+  - .RR.RR.....RR.RR.
+  - .RR..R.....R..RR.
+  - .RRRRR.B.B.RRRRR.
+  - ..RRR..W.W..RRR..
+  - ....R.RRRRR.R....
+  - .....RRRRRRR.....
+  - ..OORRRYYYRRROO..
+  - .O..RRRRRRRRR..O.
+  - ..OO.RRRRRRR.OO..
+  - .O..O.O...O.O..O.
+  - .................
+  _obstacles:
+  - Kind: 0
+    Cell: {x: 2, y: 12}
+    Size: {x: 3, y: 1}
+    Cells: []
+    Counter: 4
+  - Kind: 0
+    Cell: {x: 7, y: 9}
+    Size: {x: 3, y: 1}
+    Cells: []
+    Counter: 3
+  - Kind: 2
+    Cell: {x: 7, y: 4}
+    Size: {x: 3, y: 1}
+    Cells:
+    - {x: 0, y: 0}
+    - {x: 1, y: 0}
+    - {x: 2, y: 0}
+    Counter: 3
+  - Kind: 2
+    Cell: {x: 6, y: 6}
+    Size: {x: 5, y: 1}
+    Cells:
+    - {x: 0, y: 0}
+    - {x: 1, y: 0}
+    - {x: 2, y: 0}
+    - {x: 3, y: 0}
+    - {x: 4, y: 0}
+    Counter: 4
+  - Kind: 1
+    Cell: {x: 0, y: 8}
+    Size: {x: 1, y: 3}
+    Cells: []
+    Counter: 0
+  _baskets:
+  - Color: {fileID: 11400000, guid: 9d4c9a473ae6be14f8645a09700c7486, type: 2}
+    Count: 6
+    SeaOnly: 0
+  _targets: []
+  _boatPrefab: {fileID: 2483671856144576370, guid: 45fa740f6157ae84c9cde7dce95d0bdb,
+    type: 3}
+  _direction: 1
+  _turnsPerRotation: 5
+  _buckets:
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 17
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 21
+  - Color: {fileID: 11400000, guid: 9d4c9a473ae6be14f8645a09700c7486, type: 2}
+    Capacity: 17
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 14
+  - Color: {fileID: 11400000, guid: 9d4c9a473ae6be14f8645a09700c7486, type: 2}
+    Capacity: 3
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 2
+  - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
+    Capacity: 3
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 20
+  - Color: {fileID: 11400000, guid: 9d4c9a473ae6be14f8645a09700c7486, type: 2}
+    Capacity: 2
+  - Color: {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664, type: 2}
+    Capacity: 2
+  _generator:
+    Seed: 229
+    CapMin: 15
+    CapMax: 21
+    Slack: 10
+    Blind: 10
+    MaxDeficit: 2
+    Depth: 2

@@ -97,7 +97,7 @@ namespace SunnyFishing
         {
             yield return Fade(1f, 0f);
             Place(0f);
-            if (_changedEvent != null) _changedEvent.Raise();
+            if (_changedEvent != null && !_current.EveryTurn) _changedEvent.Raise();
             yield return Fade(0f, 1f);
             _swap = null;
         }
