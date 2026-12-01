@@ -10,7 +10,7 @@ namespace SunnyFishing.Tests
     /// → mọi xô về bình thường (không kẹt hình nhấc/nhún).</summary>
     public class SelectionTests
     {
-        private const int BasketLevel = 4;   // LV_05: giỏ hồng có sẵn trên tàu, xô hồng nhận được
+        private const int BasketLevel = 6;   // LV_07 Bông hoa (đổi chỗ 2026-11-26): giỏ hồng có sẵn trên tàu, xô hồng nhận được
 
         private LevelSession _session;
 

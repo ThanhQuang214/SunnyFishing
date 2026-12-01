@@ -39,6 +39,8 @@ MonoBehaviour:
   - {fileID: 4303855374768114922, guid: 3841d681b7993f444b37839b4663e07e, type: 3}
   - {fileID: 8767128143009942952, guid: 87580904d2435e94d93f287c9bab087b, type: 3}
   _ice: {fileID: 3497334398973069686, guid: 25ca600fb351e8b47a7bc337a9c5a429, type: 3}
+  _targetCell: {fileID: 1978503239569194131, guid: 8a47bb5e06765cd4f9abbd93c7dd58fd,
+    type: 3}
   _iceAltMesh: {fileID: -8165274025753328527, guid: 8a8ab85844ae62b4796ab4d7f36a6a7d,
     type: 3}
   _basket: {fileID: 7458843432659271778, guid: 347943eaea8e89e4d97b8934283f79f9, type: 3}

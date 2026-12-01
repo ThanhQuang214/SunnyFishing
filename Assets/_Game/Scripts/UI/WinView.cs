@@ -28,6 +28,10 @@ namespace SunnyFishing
         [SerializeField] private TMP_Text _caption;
         [SerializeField] private TMP_Text _stats;
         [SerializeField] private string _statsFormat = "{0} nước · {1} hoàn tác";
+        [Tooltip("Xô xu sau ảnh + số xu thưởng; chỉ hiện ở màn trong catalog (màn lẻ không được xu).")]
+        [SerializeField] private GameObject _reward;
+        [SerializeField] private TMP_Text _rewardText;
+        [SerializeField] private string _rewardFormat = "+{0}";
 
         [Header("Nút Màn sau")]
         [SerializeField] private TMP_Text _continueLabel;
@@ -46,8 +50,16 @@ namespace SunnyFishing
             _caption.text = _session.Level.DisplayName;
             _stats.text = string.Format(_statsFormat, _session.Moves, _session.Config.UndoCount - _session.UndoLeft);
             _continueLabel.text = HasNext ? _nextText : _selectText;
+            ShowReward();
             _panel.Show();
             _starsAnimator.SetTrigger(ShowTrigger);
+        }
+
+        private void ShowReward()
+        {
+            if (_reward == null) return;
+            _reward.SetActive(_session.LevelIndex >= 0);
+            _rewardText.text = string.Format(_rewardFormat, _session.Config.WinCoins);
         }
 
         public void Continue()

@@ -25,7 +25,10 @@ namespace SunnyFishing
             }
             for (int i = _buttons.Count; i < _session.LevelCount; i++) _buttons.Add(CreateButton(i));
             for (int i = 0; i < _buttons.Count; i++)
+            {
                 _buttons[i].Show(_session.LevelAt(i).Thumbnail, _progress.StarsAt(i), _progress.IsUnlocked(i));
+                _buttons[i].ShowDifficulty(LevelDifficulty.Of(_session.Config, i));
+            }
         }
 
         private LevelButton CreateButton(int index)

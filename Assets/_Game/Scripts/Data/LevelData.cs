@@ -23,6 +23,8 @@ namespace SunnyFishing
         [SerializeField] private List<ObstacleSpec> _obstacles = new List<ObstacleSpec>();
         [Tooltip("Thứ tự = thứ tự vào tàu.")]
         [SerializeField] private List<BasketSpec> _baskets = new List<BasketSpec>();
+        [Tooltip("Ô mục tiêu (GAME_DESIGN luật 13): thả cá đúng màu từ giỏ vào mới thắng.")]
+        [SerializeField] private List<TargetSpec> _targets = new List<TargetSpec>();
 
         [Header("Luật")]
         [Tooltip("PF_Boat (3 chỗ) hoặc PF_Boat_Small (2 chỗ).")]
@@ -47,6 +49,7 @@ namespace SunnyFishing
         public string[] Rows => _rows;
         public IReadOnlyList<ObstacleSpec> Obstacles => _obstacles;
         public IReadOnlyList<BasketSpec> Baskets => _baskets;
+        public IReadOnlyList<TargetSpec> Targets => _targets;
         public Boat BoatPrefab => _boatPrefab;
         public ExitDirection Direction => _direction;
         public int TurnsPerRotation => _turnsPerRotation;

@@ -36,6 +36,22 @@ namespace SunnyFishing
         public bool SeaOnly;
     }
 
+    /// <summary>Một ô mục tiêu (GAME_DESIGN luật 13): ô nước phải được thả cá đúng màu từ giỏ.</summary>
+    [Serializable]
+    public struct TargetSpec
+    {
+        [Tooltip("Ô (toạ độ màn, 0,0 = góc dưới trái bản đồ); phải là ô nước.")]
+        public Vector2Int Cell;
+
+        public FishColor Color;
+
+        public TargetSpec(Vector2Int cell, FishColor color)
+        {
+            Cell = cell;
+            Color = color;
+        }
+    }
+
     /// <summary>Một xô trong danh sách xô cố định của màn.</summary>
     [Serializable]
     public struct BucketSpec

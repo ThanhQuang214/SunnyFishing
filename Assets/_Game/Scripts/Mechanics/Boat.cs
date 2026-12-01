@@ -95,7 +95,11 @@ namespace SunnyFishing
             foreach (var bucket in ReceiversFor(color))
             {
                 int n = Mathf.Min(bucket.SpaceFor(color), fish.Count - k);
-                for (int i = 0; i < n; i++) fish[k + i].Take(bucket);
+                for (int i = 0; i < n; i++)
+                {
+                    fish[k + i].Take(bucket);
+                    bucket.Keep(fish[k + i]);
+                }
                 k += n;
                 if (n > 0) bucket.Receive(n);
             }

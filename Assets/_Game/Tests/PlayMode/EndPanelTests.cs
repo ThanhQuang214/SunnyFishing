@@ -6,7 +6,7 @@ using UnityEngine.TestTools;
 
 namespace SunnyFishing.Tests
 {
-    /// <summary>Bảng thua: EV_LevelLost → hiện sau một nhịp; Hoàn tác đóng bảng và chơi tiếp.</summary>
+    /// <summary>Bảng thua: EV_LevelLost → hiện sau một nhịp; Tiếp tục lấp đầy xô và chơi tiếp; Chơi lại bắt đầu lại màn.</summary>
     public class EndPanelTests
     {
         private const int Watermelon = 2; // màn 3: bot ngẫu nhiên thua ~19%
@@ -31,7 +31,7 @@ namespace SunnyFishing.Tests
         }
 
         [UnityTest]
-        public IEnumerator LosePanelShowsAfterDelayAndUndoCloses()
+        public IEnumerator LosePanelShowsAfterDelayAndContinueCloses()
         {
             var lose = Object.FindObjectOfType<LoseView>(true);
             var panel = lose.GetComponent<PanelView>();
@@ -42,10 +42,26 @@ namespace SunnyFishing.Tests
             Assert.IsTrue(panel.IsOpen);
             Assert.AreEqual(0f, Time.timeScale);
 
-            lose.Undo();
+            int fish = _session.Context.Board.CountFishOnBoard();
+            lose.Continue(); // ProgressStore tắt → ví không giới hạn, Tiếp tục miễn phí
             Assert.IsFalse(panel.IsOpen);
             Assert.AreEqual(1f, Time.timeScale);
+            Assert.Less(_session.Context.Board.CountFishOnBoard(), fish, "Tiếp tục lấy cá lấp đầy xô trên tàu");
+        }
+
+        [UnityTest]
+        public IEnumerator RestartFromLosePanelStartsLevelOver()
+        {
+            var lose = Object.FindObjectOfType<LoseView>(true);
+            var panel = lose.GetComponent<PanelView>();
+            Assert.IsTrue(PlayUntilLost(), "Không tìm được ván thua ở màn 3");
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.IsTrue(panel.IsOpen);
+
+            lose.Restart();
+            Assert.IsFalse(panel.IsOpen);
             Assert.AreEqual(LevelStatus.Playing, _session.Status);
+            Assert.AreEqual(0, _session.Moves);
         }
 
         private bool PlayUntilLost()

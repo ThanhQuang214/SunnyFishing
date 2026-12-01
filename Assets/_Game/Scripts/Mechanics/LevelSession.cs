@@ -25,6 +25,8 @@ namespace SunnyFishing
 
         [Header("Booster (thứ tự = nút trên khay)")]
         [SerializeField] private Booster[] _boosters = new Booster[0];
+        [Tooltip("Xu, mạng (GAME_DESIGN luật 12): hết mạng thì không vào màn. Trống = không giới hạn.")]
+        [SerializeField] private Wallet _wallet;
 
         [Header("Sự kiện toàn cục")]
         [SerializeField] private GameEvent _levelStarted;
@@ -43,6 +45,7 @@ namespace SunnyFishing
         private int _index;
         private int _undoLeft, _undoUsed;
         private int _activeBooster = -1;
+        private bool _entered;
 
         public LevelContext Context => _ctx;
         /// <summary>Màn đang chơi; Index = −1 khi chơi LevelData lẻ (Play).</summary>
@@ -61,6 +64,7 @@ namespace SunnyFishing
         /// <summary>Booster đang chờ chạm mục tiêu; −1 = không.</summary>
         public int ActiveBooster => _activeBooster;
         public int BoosterCount => _boosters.Length;
+        public Booster BoosterAt(int index) => _boosters[index];
 
         /// <summary>Cộng vào seed sinh xô ở lần sinh màn kế tiếp (bot test đảo seed).</summary>
         public int SeedOffset { get; set; }
@@ -68,30 +72,37 @@ namespace SunnyFishing
         /// <summary>Trạng thái đổi sau mỗi nước / hoàn tác / sinh màn; UI và test nghe.</summary>
         public event Action Changed;
 
-        public int Stars
-        {
-            get
-            {
-                if (_undoUsed <= _config.ThreeStarMaxUndo) return 3;
-                return _undoUsed <= _config.TwoStarMaxUndo ? 2 : 1;
-            }
-        }
+        /// <summary>Muốn vào màn khi hết mạng → UI mở bảng mua mạng.</summary>
+        public event Action NeedLives;
+
+        /// <summary>Vừa dùng booster `index` (Wallet trừ lượt).</summary>
+        public event Action<int> BoosterUsed;
+
+        public int Stars => _undoUsed <= _config.ThreeStarMaxUndo ? 3 : _undoUsed <= _config.TwoStarMaxUndo ? 2 : 1;
 
         private void Start()
         {
             Application.targetFrameRate = _config.TargetFrameRate;
             if (_startLevel != null) Spawn(_startLevel);
-            else if (_catalog != null && _catalog.Count > 0) Load(_progress != null ? _progress.ResumeLevel(_catalog.Count) : 0);
+            else if (_catalog != null && _catalog.Count > 0) SpawnAt(_progress != null ? _progress.ResumeLevel(_catalog.Count) : 0);
         }
 
         public void Load(int index)
+        {
+            if (CanEnter()) SpawnAt(index);
+        }
+
+        private void SpawnAt(int index)
         {
             _index = index;
             Spawn(_catalog.Get(index));
         }
 
         [ContextMenu("Chơi lại")]
-        public void Restart() => Spawn(_levelData);
+        public void Restart()
+        {
+            if (CanEnter()) Spawn(_levelData);
+        }
 
         /// <summary>Chơi một LevelData bất kỳ (Level Editor chơi thử, công cụ tạo danh sách xô).</summary>
         public void Play(LevelData data)
@@ -136,7 +147,7 @@ namespace SunnyFishing
             _selected = null;
             if (!_boosters[index].NeedsTarget)
             {
-                UseBooster(_boosters[index], null, Vector2Int.zero);
+                UseBooster(index, null, Vector2Int.zero);
                 return;
             }
             _activeBooster = index;
@@ -159,17 +170,19 @@ namespace SunnyFishing
                 OnTap(hit);
                 return;
             }
-            var booster = _boosters[_activeBooster];
-            var cell = CellUnder(ray);
-            if (!booster.IsTarget(hit, cell)) return;
+            int index = _activeBooster;
+            var cell = _ctx.Board.CellUnder(ray);
+            if (!_boosters[index].IsTarget(hit, cell)) return;
             _activeBooster = -1;
-            UseBooster(booster, hit, cell);
+            UseBooster(index, hit, cell);
         }
 
         /// <summary>Gọi từ TapInput; `hit` null = chạm vào chỗ trống (bỏ chọn); chạm lại vật đang chọn cũng bỏ chọn.</summary>
         public void OnTap(Component hit)
         {
             if (_ctx == null || Status != LevelStatus.Playing) return;
+            // Mở game lúc hết mạng: màn hiện ra nhưng chưa chơi được tới khi có mạng.
+            if (!_entered && !(_entered = CanEnter())) return;
             if (TryBuildMove(hit, out var move))
             {
                 Perform(move);
@@ -195,24 +208,31 @@ namespace SunnyFishing
         {
             if (!CanUseBooster(index) || !_boosters[index].IsTarget(hit, cell)) return false;
             _activeBooster = -1;
-            UseBooster(_boosters[index], hit, cell);
+            UseBooster(index, hit, cell);
             return true;
         }
 
+        /// <summary>Booster ngoài khay (Tiếp tục khi thua — Wallet gọi): như một nước, chạy được cả khi đã thua.</summary>
+        public bool UseSpecial(Booster booster)
+        {
+            if (_ctx == null || Status == LevelStatus.Won || !booster.HasTarget()) return false;
+            ApplyBooster(booster, null, Vector2Int.zero);
+            return true;
+        }
+
+        private void UseBooster(int index, Component hit, Vector2Int cell)
+        {
+            ApplyBooster(_boosters[index], hit, cell);
+            BoosterUsed?.Invoke(index);
+        }
+
         // Như một nước: chụp hoàn tác, đổi trạng thái, kết thúc nước (không trừ lượt nếu booster không tính lượt).
-        private void UseBooster(Booster booster, Component hit, Vector2Int cell)
+        private void ApplyBooster(Booster booster, Component hit, Vector2Int cell)
         {
             _undo.Push(_ctx.Level, _ctx.Boat.gameObject);
             booster.Apply(hit, cell);
             if (booster.CountsAsTurn) Moves++;
             SetStatus(_turns.EndMove(booster.CountsAsTurn));
-        }
-
-        private Vector2Int CellUnder(Ray ray)
-        {
-            var board = _ctx.Board.transform;
-            var plane = new Plane(board.up, board.position);
-            return plane.Raycast(ray, out float d) ? _ctx.Board.CellOf(ray.GetPoint(d)) : new Vector2Int(int.MinValue, int.MinValue);
         }
 
         private void Spawn(LevelData data)
@@ -226,6 +246,7 @@ namespace SunnyFishing
             _search = new MoveSearch(_ctx, _hints, _turns);
             foreach (var b in _boosters) b.Init(_ctx);
             ResetCounters();
+            _entered = CanEnter(false);
             if (_levelStarted != null) _levelStarted.Raise();
             SetStatus(_turns.Begin());
         }
@@ -238,6 +259,13 @@ namespace SunnyFishing
             Moves = 0;
             _selected = null;
             _activeBooster = -1;
+        }
+
+        private bool CanEnter(bool ask = true)
+        {
+            if (_wallet == null || _wallet.HasLife) return true;
+            if (ask) NeedLives?.Invoke();
+            return false;
         }
 
         private bool TryBuildMove(Component hit, out Move move)

@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2aaa77b3392f4b04f8da5937a258aa06, type: 3}
-  m_Name: LV_05_Flower
+  m_Name: LV_07_Flower
   m_EditorClassIdentifier: 
   _displayName: "B\xF4ng hoa"
   _thumbnail: {fileID: 21300000, guid: 7600c939d5f5e3445a61f3ce78131599, type: 3}
@@ -48,6 +48,7 @@ MonoBehaviour:
   - Color: {fileID: 11400000, guid: a54ce5eb633ccc24c84843b81b954038, type: 2}
     Count: 7
     SeaOnly: 0
+  _targets: []
   _boatPrefab: {fileID: 746950590175134629, guid: 10b4fb6dcf2800546b97bff8681ca89e,
     type: 3}
   _direction: 0

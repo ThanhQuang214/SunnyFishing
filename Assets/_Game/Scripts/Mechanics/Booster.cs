@@ -6,7 +6,15 @@ namespace SunnyFishing
     /// LevelSession chọn booster, kiểm mục tiêu, chụp hoàn tác rồi gọi Apply.</summary>
     public abstract class Booster : MonoBehaviour
     {
+        [Tooltip("Giá mua 1 lượt (xu).")]
+        [SerializeField, Min(0)] private int _price = 100;
+
+        [Tooltip("Số lượt có sẵn lần đầu chơi.")]
+        [SerializeField, Min(0)] private int _startStock = 1;
+
         protected LevelContext Ctx { get; private set; }
+        public int Price => _price;
+        public int StartStock => _startStock;
 
         /// <summary>Gọi khi sinh màn.</summary>
         public virtual void Init(LevelContext ctx) => Ctx = ctx;
