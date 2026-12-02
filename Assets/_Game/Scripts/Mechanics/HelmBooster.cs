@@ -2,15 +2,15 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Bánh lái: xoay hải lưu một nấc theo chiều kim đồng hồ ngay khi bấm; không tính lượt.</summary>
+    /// <summary>Bánh lái: bấm nút → hiện hai mũi tên phía trên → chạm một mũi tên (HelmTurn) → hải lưu xoay một nấc
+    /// theo chiều đã chọn; không tính lượt, bộ đếm lượt xoay của màn giữ nguyên.</summary>
     public class HelmBooster : Booster
     {
-        public override bool NeedsTarget => false;
-
         public override bool HasTarget() => Ctx != null;
 
-        public override bool IsTarget(Component tapped, Vector2Int cell) => true;
+        public override bool IsTarget(Component tapped, Vector2Int cell) => tapped != null && tapped.TryGetComponent(out HelmTurn _);
 
-        public override void Apply(Component tapped, Vector2Int cell) => Ctx.Current.RotateNow();
+        public override void Apply(Component tapped, Vector2Int cell) =>
+            Ctx.Current.RotateNow(tapped.GetComponent<HelmTurn>().Clockwise);
     }
 }

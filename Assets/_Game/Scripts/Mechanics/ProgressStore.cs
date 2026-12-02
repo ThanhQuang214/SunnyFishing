@@ -10,6 +10,8 @@ namespace SunnyFishing
         [SerializeField] private LevelSession _session;
         [Tooltip("Khoá PlayerPrefs chứa JSON tiến độ.")]
         [SerializeField] private string _prefsKey = "SunnyFishing.Save";
+        [Tooltip("Mở mọi màn để chơi thử (bỏ qua luật mở khoá theo sao; sao vẫn ghi như thường). Tắt trước khi phát hành.")]
+        [SerializeField] private bool _unlockAll;
 
         private SaveData _data;
 
@@ -19,7 +21,7 @@ namespace SunnyFishing
 
         public int StarsAt(int index) => index >= 0 && index < Data.Stars.Count ? Data.Stars[index] : 0;
 
-        public bool IsUnlocked(int index) => index == 0 || StarsAt(index - 1) > 0;
+        public bool IsUnlocked(int index) => _unlockAll || index == 0 || StarsAt(index - 1) > 0;
 
         /// <summary>Màn đầu tiên chưa qua; qua hết thì màn cuối.</summary>
         public int ResumeLevel(int count)

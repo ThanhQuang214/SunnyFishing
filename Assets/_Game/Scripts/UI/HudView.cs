@@ -32,6 +32,8 @@ namespace SunnyFishing
         [Tooltip("Mũi tên vẽ chỉ sang trái; xoay theo hướng thoát.")]
         [SerializeField] private RectTransform _bannerArrow;
         [SerializeField] private TMP_Text _bannerSubtitle;
+        [Tooltip("Bánh lái trên đỉnh banner: clip Show quay theo chiều kim đồng hồ; lật ngang (bánh lái đối xứng) khi xoay ngược chiều.")]
+        [SerializeField] private RectTransform _bannerHelm;
         [Tooltip("Theo thứ tự ExitDirection: Left, Up, Right, Down.")]
         [SerializeField] private string[] _directionTexts = { "Cá giờ bơi sang trái", "Cá giờ bơi lên trên", "Cá giờ bơi sang phải", "Cá giờ bơi xuống dưới" };
 
@@ -68,6 +70,7 @@ namespace SunnyFishing
             ShowFish(ctx.CountFishLeft());
             ShowTurns(ctx.Current);
             ShowDirection(ctx.Current.Direction);
+            if (_bannerHelm != null) _bannerHelm.localScale = new Vector3(ctx.Current.LastClockwise ? 1f : -1f, 1f, 1f);
             _undo.Show(_session.UndoLeft, _session.Status != LevelStatus.Won);
         }
 

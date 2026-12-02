@@ -46,6 +46,9 @@ namespace SunnyFishing
             if (_wallet != null) _wallet.Changed -= Refresh;
         }
 
+        /// <summary>Nút tuỳ chọn của booster đang chọn (mũi tên Bánh lái) gọi qua OnClick, gửi chính nó làm mục tiêu.</summary>
+        public void UseOption(Component option) => _session.TryUseBooster(_session.ActiveBooster, option, Vector2Int.zero);
+
         private void Refresh()
         {
             int active = _session.ActiveBooster;
@@ -57,8 +60,10 @@ namespace SunnyFishing
             bool choosing = active >= 0;
             if (_dim != null) _dim.SetActive(choosing);
             if (_tip == null) return;
-            _tip.SetActive(choosing);
-            if (choosing && active < _tips.Length) _tipText.text = _tips[active];
+            // Booster có bảng tuỳ chọn riêng (Bánh lái) để chữ chỉ dẫn trống → không hiện bong bóng.
+            string tip = choosing && active < _tips.Length ? _tips[active] : "";
+            _tip.SetActive(tip.Length > 0);
+            _tipText.text = tip;
         }
     }
 
@@ -75,11 +80,16 @@ namespace SunnyFishing
         [SerializeField] private Graphic _stockBody;
         [SerializeField] private Color _stockHave = new Color(0.133f, 0.769f, 0.353f);
         [SerializeField] private Color _stockEmpty = new Color(1f, 0.541f, 0.11f);
+        [Tooltip("Bảng tuỳ chọn hiện ngay trên nút khi đang chọn (Bánh lái: hai mũi tên chọn chiều xoay). Trống = không có.")]
+        [SerializeField] private PanelView _options;
 
         public void Show(bool selected, bool interactable)
         {
             if (_button != null) _button.interactable = interactable;
             if (_selectedGlow != null) _selectedGlow.SetActive(selected);
+            if (_options == null) return;
+            if (selected) _options.Show();
+            else _options.Hide();
         }
 
         /// <summary>−1 = không giới hạn (Wallet tắt, test) → ∞.</summary>

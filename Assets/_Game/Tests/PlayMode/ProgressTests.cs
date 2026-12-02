@@ -24,6 +24,8 @@ namespace SunnyFishing.Tests
             _store = _session.GetComponent<ProgressStore>();
             Assert.IsNotNull(_store, "LevelSession thiếu ProgressStore");
             typeof(ProgressStore).GetField("_prefsKey", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_store, TestKey);
+            // Test kiểm luật mở khoá theo sao → tắt công tắc "mở hết màn" (bật khi chơi thử).
+            typeof(ProgressStore).GetField("_unlockAll", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_store, false);
             _store.ResetProgress();
         }
 

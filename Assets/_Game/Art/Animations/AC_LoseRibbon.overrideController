@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: AC_LoseRibbon
+  m_Controller: {fileID: 9100000, guid: 43d63fe578fcd8c46a075ca66bd2608f, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: f10d718349a31744fb2709c17f9a860c, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 18292912e5186f641a69eadecfcab474, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 577ab8e694ae4754bb73f4d2c277420d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 6717161a62c01f54cb78fb3bcad3147f, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 4ffa6e722781b6f4dbb73be285788c09, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 96ab4c06c84165c42bef71aadfee1312, type: 2}

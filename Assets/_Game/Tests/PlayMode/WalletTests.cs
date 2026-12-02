@@ -123,7 +123,9 @@ namespace SunnyFishing.Tests
             int shopFor = -1;
             _wallet.BoosterShopRequested += i => shopFor = i;
 
-            _wallet.TapBooster(1); // Bánh lái dùng ngay
+            _wallet.TapBooster(1); // Bánh lái: hiện mũi tên chọn chiều, chưa dùng
+            Assert.AreEqual(1, _wallet.Stock(1), "chưa chọn chiều thì chưa trừ lượt");
+            Assert.IsTrue(_session.TryUseBooster(1, Object.FindObjectOfType<HelmTurn>(true), Vector2Int.zero));
             Assert.AreEqual(0, _wallet.Stock(1));
             _session.Undo();
             Assert.AreEqual(0, _wallet.Stock(1), "hoàn tác không trả lượt");

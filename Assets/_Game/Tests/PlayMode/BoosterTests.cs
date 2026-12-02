@@ -35,19 +35,44 @@ namespace SunnyFishing.Tests
         }
 
         [UnityTest]
-        public IEnumerator HelmRotatesWithoutUsingTurn()
+        public IEnumerator HelmRotatesChosenWayWithoutUsingTurn()
         {
             _session.Load(RainbowLevel);
             yield return null;
             var current = _session.Context.Current;
             var dir = current.Direction;
             int turns = current.TurnsLeft;
-            Assert.IsTrue(_session.TryUseBooster(Helm, null, Vector2Int.zero));
-            Assert.AreEqual(Directions.Next(dir), current.Direction, "Bánh lái phải xoay một nấc theo chiều kim đồng hồ");
+            Assert.IsFalse(_session.TryUseBooster(Helm, null, Vector2Int.zero), "Bánh lái phải chờ chọn mũi tên");
+
+            Assert.IsTrue(_session.TryUseBooster(Helm, HelmArrow(true), Vector2Int.zero));
+            Assert.AreEqual(Directions.Next(dir), current.Direction, "Mũi tên cùng chiều kim đồng hồ: xoay một nấc theo chiều kim đồng hồ");
             Assert.AreEqual(turns, current.TurnsLeft, "Bánh lái không được trừ lượt xoay");
             Assert.AreEqual(0, _session.Moves, "Bánh lái không tính là một nước");
             _session.Undo();
             Assert.AreEqual(dir, current.Direction, "Hoàn tác phải trả lại hướng cũ");
+
+            Assert.IsTrue(_session.TryUseBooster(Helm, HelmArrow(false), Vector2Int.zero));
+            Assert.AreEqual(Directions.Prev(dir), current.Direction, "Mũi tên ngược chiều: xoay một nấc ngược chiều kim đồng hồ");
+            Assert.IsFalse(current.LastClockwise);
+        }
+
+        [UnityTest]
+        public IEnumerator HelmButtonShowsArrowsAndArrowUsesBooster()
+        {
+            _session.Load(RainbowLevel);
+            yield return null;
+            var bar = Object.FindObjectOfType<BoosterBarView>();
+            var options = HelmArrow(true).GetComponentInParent<PanelView>(true);
+            var dir = _session.Context.Current.Direction;
+
+            _session.SelectBooster(Helm);
+            Assert.AreEqual(Helm, _session.ActiveBooster);
+            Assert.IsTrue(options.IsOpen, "Chọn Bánh lái phải hiện hai mũi tên trên nút");
+
+            bar.UseOption(HelmArrow(false));
+            Assert.AreEqual(-1, _session.ActiveBooster);
+            Assert.IsFalse(options.IsOpen, "Dùng xong thì cất mũi tên");
+            Assert.AreEqual(Directions.Prev(dir), _session.Context.Current.Direction);
         }
 
         [UnityTest]
@@ -101,10 +126,19 @@ namespace SunnyFishing.Tests
             _session.Load(RainbowLevel);
             yield return null;
             int stars = _session.Stars;
-            _session.TryUseBooster(Helm, null, Vector2Int.zero);
+            _session.TryUseBooster(Helm, HelmArrow(true), Vector2Int.zero);
             var stone = FindOnBoard<Stone>();
             _session.TryUseBooster(Break, null, stone.Origin);
             Assert.AreEqual(stars, _session.Stars, "Booster không được trừ sao");
+        }
+
+        // Mũi tên thật trên nút Bánh lái (PF_Hud) — kiểm luôn prefab đã gắn HelmTurn hai chiều.
+        private static HelmTurn HelmArrow(bool clockwise)
+        {
+            foreach (var t in Object.FindObjectsOfType<HelmTurn>(true))
+                if (t.Clockwise == clockwise) return t;
+            Assert.Fail($"PF_Hud thiếu mũi tên Bánh lái {(clockwise ? "cùng" : "ngược")} chiều kim đồng hồ");
+            return null;
         }
 
         private T FindOnBoard<T>() where T : BoardItem
