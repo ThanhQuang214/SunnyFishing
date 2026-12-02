@@ -19,6 +19,8 @@ namespace SunnyFishing
         public ExitDirection Direction => _dir;
         public int TurnsLeft => _turnsLeft;
         public bool Rotates => _turnsPerRotation > 0;
+        /// <summary>Xoay sau mỗi nước (GAME_DESIGN luật 5): đổi hướng là nhịp chơi → không banner, không chip lượt.</summary>
+        public bool EveryTurn => _turnsPerRotation == 1;
 
         /// <summary>Hướng vừa đổi (xoay hoặc hoàn tác); View quay cá, cập nhật mũi tên.</summary>
         public event Action Rotated;

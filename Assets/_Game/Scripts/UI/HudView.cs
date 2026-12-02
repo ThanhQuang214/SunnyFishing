@@ -89,8 +89,9 @@ namespace SunnyFishing
 
         private void ShowTurns(Current current)
         {
-            _turnChip.SetActive(current.Rotates);
-            if (!current.Rotates) return;
+            bool show = current.Rotates && !current.EveryTurn;
+            _turnChip.SetActive(show);
+            if (!show) return;
             int turns = current.TurnsLeft;
             bool warn = turns <= _warnTurns;
             _turnText.text = string.Format(_turnFormat, turns);

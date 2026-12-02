@@ -13,7 +13,7 @@ namespace SunnyFishing.Tests
     /// chụp → hoàn tác → so → đi lại đúng nước đó (lượt hoàn tác có hạn, ưu tiên nước thả ra biển).</summary>
     public class UndoTests
     {
-        private const int LevelCount = 14;
+        private const int LevelCount = 20;
 
         private LevelSession _session;
         private int _departed;

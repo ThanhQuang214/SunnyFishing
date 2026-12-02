@@ -12,7 +12,7 @@ namespace SunnyFishing.Tests
     public class LevelPlaythroughTests
     {
         private const string SceneName = "Main";
-        private const int LevelCount = 14;
+        private const int LevelCount = 20;
         private const int RandomRuns = 16;
         private const int SeedStride = 1000;
 
