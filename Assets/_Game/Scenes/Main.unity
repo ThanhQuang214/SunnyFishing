@@ -1957812,6 +1957812,31 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3418751777796667063, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3418751777796667063, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3418751777796667063, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3418751777796667063, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3418751777796667063, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3473079155597812413, guid: 5552f84ac54004d459e7aa68e3aec6d8,
         type: 3}
       propertyPath: _wallet
@@ -1958293,6 +1958318,31 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5165427987223527885, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5251302647640149336, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5251302647640149336, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5251302647640149336, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5251302647640149336, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5251302647640149336, guid: 5552f84ac54004d459e7aa68e3aec6d8,
         type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0

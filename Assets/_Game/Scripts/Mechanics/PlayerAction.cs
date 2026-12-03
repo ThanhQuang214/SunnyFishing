@@ -29,6 +29,10 @@ namespace SunnyFishing
         /// <summary>Thêm mọi nước đi hợp lệ lúc này. Gọi khi gợi ý, kiểm thua, bot test.</summary>
         public abstract void CollectMoves(List<Move> moves);
 
+        /// <summary>Thêm các nước khác cùng loại với `move` mà bot nên thử (chạm chỗ khác trong đàn khi xô thiếu chỗ).
+        /// Mặc định không có. Chỉ bot gọi (HintFinder.CollectBotMoves) — kiểm thua không cần, giữ nhanh.</summary>
+        public virtual void CollectVariants(Move move, List<Move> into) { }
+
         /// <summary>Dựng nước đi từ một lần chạm (`selected` = thứ đang chọn, có thể null). Gọi khi người chơi chạm.</summary>
         public abstract bool TryBuild(Component tapped, Component selected, out Move move);
 

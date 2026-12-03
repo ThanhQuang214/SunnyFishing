@@ -7,6 +7,7 @@ namespace SunnyFishing
     {
         private readonly IReadOnlyList<PlayerAction> _actions;
         private readonly List<Move> _moves = new List<Move>();
+        private readonly List<Move> _botMoves = new List<Move>();
 
         public HintFinder(IReadOnlyList<PlayerAction> actions) => _actions = actions;
 
@@ -16,6 +17,18 @@ namespace SunnyFishing
             _moves.Clear();
             foreach (var a in _actions) a.CollectMoves(_moves);
             return _moves;
+        }
+
+        /// <summary>CollectMoves + các nước biến thể bot nên thử (PlayerAction.CollectVariants). Danh sách dùng lại, đừng giữ.</summary>
+        public List<Move> CollectBotMoves()
+        {
+            _botMoves.Clear();
+            foreach (var m in CollectMoves())
+            {
+                _botMoves.Add(m);
+                m.Action.CollectVariants(m, _botMoves);
+            }
+            return _botMoves;
         }
 
         public bool HasMove()

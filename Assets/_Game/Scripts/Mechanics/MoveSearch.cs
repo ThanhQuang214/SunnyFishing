@@ -40,7 +40,7 @@ namespace SunnyFishing
         private List<Scored> ScoreAll()
         {
             var scored = new List<Scored>();
-            foreach (var m in new List<Move>(_hints.CollectMoves()))
+            foreach (var m in new List<Move>(_hints.CollectBotMoves()))
             {
                 var status = Apply(m);
                 scored.Add(new Scored { Move = m, Status = status, Value = _evaluator.Evaluate(status) });
@@ -50,7 +50,7 @@ namespace SunnyFishing
             return scored;
         }
 
-        // Giá trị = 30% sau nước này + 70% sau nước đáp tốt nhất.
+        // Giá trị = 30% sau nước này + 70% sau nước đáp tốt nhất. Nước đáp không thử biến thể chỗ chạm (giữ bot nhanh).
         private float Blend(Scored first)
         {
             Apply(first.Move);

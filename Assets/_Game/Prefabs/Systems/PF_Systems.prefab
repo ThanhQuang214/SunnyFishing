@@ -1964,6 +1964,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _session: {fileID: 2085956796378917513}
   _prefsKey: SunnyFishing.Save
+  _unlockAll: 1
 --- !u!114 &1693327357502742941
 MonoBehaviour:
   m_ObjectHideFlags: 0

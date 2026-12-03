@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Hải lưu: hướng thoát chung, đếm lượt và xoay theo chiều kim đồng hồ.</summary>
+    /// <summary>Hải lưu: hướng thoát chung, đếm lượt và xoay theo chiều kim đồng hồ (Bánh lái xoay được cả hai chiều).</summary>
     public class Current : MonoBehaviour, IUndoable
     {
         [Tooltip("Hướng thoát lúc mở màn.")]
@@ -60,16 +60,21 @@ namespace SunnyFishing
             return true;
         }
 
-        /// <summary>Booster Bánh lái: xoay một nấc ngay, giữ nguyên bộ đếm lượt xoay.</summary>
-        public void RotateNow()
+        /// <summary>Lần đổi hướng gần nhất theo chiều kim đồng hồ (xoay theo lượt luôn đúng; Bánh lái tuỳ chọn). Banner quay bánh lái theo chiều này.</summary>
+        public bool LastClockwise { get; private set; } = true;
+
+        /// <summary>Booster Bánh lái: xoay một nấc ngay theo chiều đã chọn, giữ nguyên bộ đếm lượt xoay.</summary>
+        public void RotateNow(bool clockwise)
         {
-            _dir = Directions.Next(_dir);
+            _dir = clockwise ? Directions.Next(_dir) : Directions.Prev(_dir);
+            LastClockwise = clockwise;
             Rotated?.Invoke();
         }
 
         private void Rotate()
         {
             _dir = Directions.Next(_dir);
+            LastClockwise = true;
             _turnsLeft = _turnsPerRotation;
             Rotated?.Invoke();
         }

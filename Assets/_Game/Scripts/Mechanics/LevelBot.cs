@@ -36,7 +36,7 @@ namespace SunnyFishing
         private static void CollectProgress(LevelSession session, List<Move> into)
         {
             into.Clear();
-            foreach (var m in session.Hints.CollectMoves())
+            foreach (var m in session.Hints.CollectBotMoves())
                 if (m.Action.MakesProgress(m)) into.Add(m);
         }
     }

@@ -14,6 +14,9 @@ namespace SunnyFishing
 
         public static ExitDirection Next(ExitDirection d) => (ExitDirection)(((int)d + 1) % 4);
 
+        /// <summary>Một nấc ngược chiều kim đồng hồ (Bánh lái chọn chiều ngược).</summary>
+        public static ExitDirection Prev(ExitDirection d) => (ExitDirection)(((int)d + 3) % 4);
+
         /// <summary>Khoá sắp xếp "lớp ngoài trước": ô gần mép thoát nhất có khoá nhỏ nhất.</summary>
         public static int FrontKey(Vector2Int cell, Vector2Int dir) => -(cell.x * dir.x + cell.y * dir.y);
     }

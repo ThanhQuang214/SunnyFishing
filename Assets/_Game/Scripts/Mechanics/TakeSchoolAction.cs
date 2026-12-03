@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Chạm đàn cá: cả đàn cùng màu ra theo lớp ngoài trước, tới khi hết chỗ trong xô cùng màu hoặc bị chặn.</summary>
+    /// <summary>Chạm đàn cá: cá trong đàn cùng màu lần lượt ra (chỉ con có ô phía trước trống), tới khi hết chỗ trong xô cùng màu
+    /// hoặc không còn con nào ra được. Thiếu chỗ thì con gần ô được chạm đi trước (NearTapOrder, GAME_DESIGN luật 2).</summary>
     public class TakeSchoolAction : PlayerAction
     {
         private const float FillBonus = 100f;
@@ -11,6 +12,7 @@ namespace SunnyFishing
 
         private readonly HashSet<BoardItem> _removed = new HashSet<BoardItem>();
         private readonly List<Fish> _taken = new List<Fish>();
+        private bool _limited;
 
         public override void CollectMoves(List<Move> moves)
         {
@@ -21,6 +23,23 @@ namespace SunnyFishing
                 var school = Ctx.Board.GetSchool(f);
                 seen.UnionWith(school);
                 if (TryMake(f, school, out var move)) moves.Add(move);
+            }
+        }
+
+        // Thiếu chỗ thì chỗ chạm quyết định cá nào đi → bot thử thêm chạm ở hai đầu mép đàn, bỏ chạm ra cùng kết quả.
+        // shortcut: chỉ 2 chạm thêm (thử mọi con đang thoát được làm bot chậm hơn 10 lần), đủ để bot dọn đàn từ một phía.
+        public override void CollectVariants(Move move, List<Move> into)
+        {
+            var fish = move.Target.GetComponent<Fish>();
+            var school = Ctx.Board.GetSchool(fish);
+            PlanTake(fish, school);
+            if (!_limited) return;
+            var outcomes = new HashSet<long> { OutcomeKey() };
+            foreach (var tap in FrontierEnds(school))
+            {
+                if (tap == fish) continue;
+                PlanTake(tap, school);
+                if (outcomes.Add(OutcomeKey())) into.Add(new Move(this, tap));
             }
         }
 
@@ -35,7 +54,7 @@ namespace SunnyFishing
         public override void Do(Move move)
         {
             var fish = move.Target.GetComponent<Fish>();
-            PlanTake(fish);
+            PlanTake(fish, Ctx.Board.GetSchool(fish));
             Ctx.Boat.Deliver(new List<Fish>(_taken), fish.Color);
         }
 
@@ -43,7 +62,7 @@ namespace SunnyFishing
         public override float Score(Move move)
         {
             var fish = move.Target.GetComponent<Fish>();
-            int n = PlanTake(fish);
+            int n = PlanTake(fish, Ctx.Board.GetSchool(fish));
             var receivers = Ctx.Boat.ReceiversFor(fish.Color);
             bool fills = receivers.Count > 0 && n >= receivers[0].SpaceFor(fish.Color);
             return n + UnlockWeight * CountUnlocked() + (fills ? FillBonus : 0f);
@@ -74,42 +93,62 @@ namespace SunnyFishing
             return false;
         }
 
-        // Chọn cá sẽ ra (chưa đổi trạng thái): từng lớp thoát được, ô gần mép thoát trước.
-        private int PlanTake(Fish fish)
+        // Hai con đang thoát được ở hai đầu mép đàn, theo chiều vuông góc hải lưu (hàng trên cùng / dưới cùng khi hải lưu ngang).
+        private List<Fish> FrontierEnds(List<Fish> school)
+        {
+            _removed.Clear();
+            var dir = Ctx.Current.DirAt(Vector2Int.zero);
+            Fish low = null, high = null;
+            foreach (var f in school)
+            {
+                if (!CanExit(f)) continue;
+                if (low == null || Lane(f, dir) < Lane(low, dir)) low = f;
+                if (high == null || Lane(f, dir) > Lane(high, dir)) high = f;
+            }
+            var ends = new List<Fish>(2);
+            if (low != null) ends.Add(low);
+            if (high != null && high != low) ends.Add(high);
+            return ends;
+        }
+
+        private static int Lane(Fish f, Vector2Int dir) => dir.x != 0 ? f.Origin.y : f.Origin.x;
+
+        // Khoá không phụ thuộc thứ tự của tập cá sẽ đi (trùng khoá hiếm, chỉ làm bot bỏ sót một chạm).
+        private long OutcomeKey()
+        {
+            long sum = 0, mix = 0;
+            foreach (var f in _taken)
+            {
+                long h = f.Origin.x * 73856093L ^ f.Origin.y * 19349663L;
+                sum += h;
+                mix ^= h * 83492791L;
+            }
+            return sum * 31 + mix;
+        }
+
+        // Chọn cá sẽ ra (chưa đổi trạng thái): mỗi lần lấy con đang thoát được gần ô chạm nhất. Trả về số cá.
+        private int PlanTake(Fish tap, List<Fish> school)
         {
             _removed.Clear();
             _taken.Clear();
-            var school = Ctx.Board.GetSchool(fish);
-            int space = Ctx.Boat.SpaceFor(fish.Color);
-            while (space > 0)
+            var order = new NearTapOrder(tap.Origin, Ctx.Current.DirAt(tap.Origin));
+            int space = Ctx.Boat.SpaceFor(tap.Color);
+            var next = NearestExit(school, order);
+            for (; space > 0 && next != null; space--, next = NearestExit(school, order))
             {
-                var layer = ExitLayer(school);
-                if (layer.Count == 0) break;
-                space = TakeLayer(layer, space);
+                _removed.Add(next);
+                _taken.Add(next);
             }
+            _limited = next != null;
             return _taken.Count;
         }
 
-        private List<Fish> ExitLayer(List<Fish> school)
+        private Fish NearestExit(List<Fish> school, NearTapOrder order)
         {
-            var layer = new List<Fish>();
+            Fish best = null;
             foreach (var f in school)
-                if (!_removed.Contains(f) && CanExit(f)) layer.Add(f);
-            var dir = Ctx.Current.DirAt(Vector2Int.zero);
-            layer.Sort((a, b) => Directions.FrontKey(a.Origin, dir).CompareTo(Directions.FrontKey(b.Origin, dir)));
-            return layer;
-        }
-
-        private int TakeLayer(List<Fish> layer, int space)
-        {
-            foreach (var f in layer)
-            {
-                if (space == 0) break;
-                _removed.Add(f);
-                _taken.Add(f);
-                space--;
-            }
-            return space;
+                if (!_removed.Contains(f) && CanExit(f) && (best == null || order.Compare(f, best) < 0)) best = f;
+            return best;
         }
 
         private bool CanExit(Fish f) => Ctx.Board.CanExit(f, Ctx.Current.DirAt(f.Origin), _removed);
