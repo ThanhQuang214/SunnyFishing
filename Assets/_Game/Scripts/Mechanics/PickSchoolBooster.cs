@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Chọn cá: chạm một đàn bất kỳ (kể cả bị chặn, ngược hải lưu, bị băng phủ) → cá bay lên xô cùng màu tới khi hết chỗ.
+    /// <summary>Chọn cá: chạm một đàn bất kỳ (kể cả bị chặn, ngược hải lưu, bị băng phủ) → cá bay lên xô cùng màu tới khi hết chỗ,
+    /// thiếu chỗ thì con gần ô được chạm đi trước.
     /// Băng phủ cá được lấy tự tan. Tính là một nước (xô đầy trừ bộ đếm vật cản như thường).</summary>
     public class PickSchoolBooster : Booster
     {
@@ -64,12 +65,11 @@ namespace SunnyFishing
             }
         }
 
-        // Thiếu chỗ thì lấy cá gần mép thoát trước, giống chạm đàn cá thường.
+        // Thiếu chỗ thì lấy cá gần ô được chạm trước, cùng thứ tự với chạm đàn cá thường (NearTapOrder).
         private List<Fish> PickNearestExit(Fish start, int space)
         {
             CollectSchool(start);
-            var dir = Ctx.Current.DirAt(start.Origin);
-            _school.Sort((a, b) => Directions.FrontKey(a.Origin, dir).CompareTo(Directions.FrontKey(b.Origin, dir)));
+            _school.Sort(new NearTapOrder(start.Origin, Ctx.Current.DirAt(start.Origin)));
             int n = Mathf.Min(space, _school.Count);
             return _school.GetRange(0, n);
         }
