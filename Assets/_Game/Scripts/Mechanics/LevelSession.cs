@@ -69,6 +69,9 @@ namespace SunnyFishing
         /// <summary>Cộng vào seed sinh xô ở lần sinh màn kế tiếp (bot test đảo seed).</summary>
         public int SeedOffset { get; set; }
 
+        /// <summary>Hướng dẫn bắt buộc (TutorialGuide): lọc / đổi chạm thật (TapInput) — trả vật nhận chạm, null = bỏ chạm; null = tự do. Bot/test gọi OnTap(hit) không bị lọc.</summary>
+        public Func<Component, Ray, Component> TapGate { get; set; }
+
         /// <summary>Trạng thái đổi sau mỗi nước / hoàn tác / sinh màn; UI và test nghe.</summary>
         public event Action Changed;
 
@@ -165,6 +168,7 @@ namespace SunnyFishing
         public void OnTap(Component hit, Ray ray)
         {
             if (_ctx == null) return;
+            if (TapGate != null && (hit = TapGate(hit, ray)) == null) return;
             if (_activeBooster < 0)
             {
                 OnTap(hit);
@@ -280,6 +284,7 @@ namespace SunnyFishing
         {
             foreach (var a in _actions)
                 if (a.TrySelect(hit)) return hit;
+            foreach (var a in _actions) a.Reject(hit);
             return null;
         }
 

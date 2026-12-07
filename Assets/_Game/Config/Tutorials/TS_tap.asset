@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ecaf6d215011c8449bdbf5cf9d55125, type: 3}
+  m_Name: TS_tap
+  m_EditorClassIdentifier: 
+  _id: tap
+  _steps:
+  - _point: 3
+    _kind: 0
+    _text: "Ch\u1EA1m th\u1EED \u0111\xE0n c\xE1 n\xE0y"
+    _side: 0
+    _gate: 1
+    _until: 3
+    _event: {fileID: 0}
+    _seconds: 0
+    _radius: 130
+    _also: []
+  - _point: 3
+    _kind: 0
+    _text: "B\u1ECB ch\u1EB7n r\u1ED3i! C\xE1 ch\u1EC9 b\u01A1i ra khi\n\xF4 ph\xEDa
+      tr\u01B0\u1EDBc (theo m\u0169i t\xEAn) tr\u1ED1ng"
+    _side: 0
+    _gate: 1
+    _until: 2
+    _event: {fileID: 0}
+    _seconds: 4
+    _radius: 130
+    _also: []
+  - _point: 0
+    _kind: 0
+    _text: "Ch\u1EA1m \u0111\xE0n c\xE1 n\xE0y,\nc\xE1 s\u1EBD b\u01A1i v\xE0o x\xF4
+      c\xF9ng m\xE0u"
+    _side: 0
+    _gate: 1
+    _until: 0
+    _event: {fileID: 0}
+    _seconds: 0
+    _radius: 110
+    _also:
+    - Point: 6
+      Kind: 0
+      Size: {x: 170, y: 170}

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5803090034794625050}
   - component: {fileID: 6549701341709925889}
   - component: {fileID: 3793262603816535195}
+  - component: {fileID: 4100936919306136434}
   m_Layer: 8
   m_Name: PF_Fish
   m_TagString: Untagged
@@ -99,6 +100,24 @@ MonoBehaviour:
   _diveDepth: 0.25
   _bucketHeight: 1
   _vfxLinger: 0.7
+--- !u!114 &4100936919306136434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 933176795590282308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7fdeef70e3254143adb835850eae20b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _visual: {fileID: 8232776252250579933}
+  _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
+  _time: 0.45
+  _angle: 25
+  _cycles: 3
+  _roll: 10
 --- !u!1 &1913425167215098579
 GameObject:
   m_ObjectHideFlags: 0

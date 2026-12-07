@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _displayName: "C\xE1 voi"
   _thumbnail: {fileID: 21300000, guid: 806cdb0b455a9b446a5233f10f2141de, type: 3}
-  _tutorials:
-  - small
-  - sea
+  _tutorials: []
   _scenery: {fileID: 11400000, guid: c0f80f1ff027b874cb3c9f2736445442, type: 2}
   _rows:
   - ...............

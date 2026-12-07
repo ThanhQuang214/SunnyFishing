@@ -846,7 +846,7 @@ MonoBehaviour:
     _badgeFull: {r: 1, g: 0.2, b: 0.275, a: 1}
     _badgeEmpty: {r: 0.58, g: 0.686, b: 0.776, a: 1}
   _levelFormat: "M\xE0n {0} \xB7 {1}"
-  _turnFormat: "Xoay sau {0} l\u01B0\u1EE3t"
+  _turnFormat: "\u0110\u1ED5i h\u01B0\u1EDBng sau {0} b\u01B0\u1EDBc"
 --- !u!114 &4003456609926092577
 MonoBehaviour:
   m_ObjectHideFlags: 0

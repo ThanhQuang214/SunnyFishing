@@ -51,6 +51,20 @@ namespace SunnyFishing
             return TryMake(fish, Ctx.Board.GetSchool(fish), out move);
         }
 
+        // Đàn không con nào ra được (GAME_DESIGN luật 2) → cả đàn lắc; cá bị băng phủ (đàn rỗng) → chỉ con được chạm.
+        // Đàn còn con ra được mà thiếu xô thì không lắc: không phải bị chặn.
+        public override void Reject(Component tapped)
+        {
+            var fish = tapped != null ? tapped.GetComponentInParent<Fish>() : null;
+            if (fish == null || !fish.OnBoard) return;
+            var school = Ctx.Board.GetSchool(fish);
+            _removed.Clear();
+            foreach (var f in school)
+                if (CanExit(f)) return;
+            if (school.Count == 0) fish.NotifyBlocked();
+            foreach (var f in school) f.NotifyBlocked();
+        }
+
         public override void Do(Move move)
         {
             var fish = move.Target.GetComponent<Fish>();

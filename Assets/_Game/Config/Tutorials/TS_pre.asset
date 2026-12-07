@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ecaf6d215011c8449bdbf5cf9d55125, type: 3}
+  m_Name: TS_pre
+  m_EditorClassIdentifier: 
+  _id: pre
+  _steps:
+  - _point: 7
+    _kind: 0
+    _text: "Gi\u1ECF \u0111\u1EA7y c\xE1 h\u1ED3ng.\nCh\u1EA1m gi\u1ECF \u0111\u1EC3
+      ch\u1ECDn"
+    _side: 0
+    _gate: 1
+    _until: 3
+    _event: {fileID: 0}
+    _seconds: 0
+    _radius: 90
+    _also:
+    - Point: 8
+      Kind: 0
+      Size: {x: 170, y: 170}
+      Tappable: 0
+  - _point: 8
+    _kind: 0
+    _text: "Ch\u1EA1m x\xF4 \u0111\u1EC3 \u0111\u1ED5 c\xE1 v\xE0o,\nho\u1EB7c ch\u1EA1m
+      \u0111\xE0n c\xF9ng m\xE0u \u0111\u1EC3 th\u1EA3 ra bi\u1EC3n"
+    _side: 1
+    _gate: 1
+    _until: 0
+    _event: {fileID: 0}
+    _seconds: 0
+    _radius: 90
+    _also:
+    - Point: 11
+      Kind: 0
+      Size: {x: 170, y: 170}
+      Tappable: 1
+    - Point: 7
+      Kind: 0
+      Size: {x: 170, y: 170}
+      Tappable: 0

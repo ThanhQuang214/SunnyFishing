@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _displayName: "C\xE2y n\u1EA5m"
   _thumbnail: {fileID: 21300000, guid: f79f69e528303c64f94766d83c3628d6, type: 3}
-  _tutorials:
-  - queue
+  _tutorials: []
   _scenery: {fileID: 11400000, guid: 40c6fefb527311441a917ef9c8e4dde3, type: 2}
   _rows:
   - .............
@@ -33,6 +32,7 @@ MonoBehaviour:
   - .............
   _obstacles: []
   _baskets: []
+  _targets: []
   _boatPrefab: {fileID: 746950590175134629, guid: 10b4fb6dcf2800546b97bff8681ca89e,
     type: 3}
   _direction: 0

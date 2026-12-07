@@ -17,6 +17,11 @@ namespace SunnyFishing
         /// <summary>Cá rời bàn vào xô; View bay tới xô rồi ẩn.</summary>
         public event Action<Bucket> Taken;
 
+        /// <summary>Bị chạm mà đàn không ra được (chặn / băng): View lắc mạnh tại chỗ. Không đổi trạng thái.</summary>
+        public event Action Blocked;
+
+        public void NotifyBlocked() => Blocked?.Invoke();
+
         /// <summary>Cá tự cho phép bị lấy không. Được hỏi khi Board kiểm cá thoát được.</summary>
         public virtual bool CanTake() => true;
 

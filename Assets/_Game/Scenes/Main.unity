@@ -782025,6 +782025,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 539de1b867afef643bdb9b1a01a8b1fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _ramp: {fileID: 0}
 --- !u!1 &812042730
 GameObject:
   m_ObjectHideFlags: 0
@@ -1957207,6 +1957208,16 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1744317840637899998, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: _session
+      value: 
+      objectReference: {fileID: 2041434388}
+    - target: {fileID: 1744317840637899998, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: _progress
+      value: 
+      objectReference: {fileID: 3570687514485227930}
     - target: {fileID: 1748360043945104789, guid: 5552f84ac54004d459e7aa68e3aec6d8,
         type: 3}
       propertyPath: m_AnchorMax.x
@@ -1958007,6 +1958018,11 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4080062392470530250, guid: 5552f84ac54004d459e7aa68e3aec6d8,
+        type: 3}
+      propertyPath: _camera
+      value: 
+      objectReference: {fileID: 1195470748}
     - target: {fileID: 4317547631525367972, guid: 5552f84ac54004d459e7aa68e3aec6d8,
         type: 3}
       propertyPath: m_AnchorMax.x

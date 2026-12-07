@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ecaf6d215011c8449bdbf5cf9d55125, type: 3}
+  m_Name: TS_boat
+  m_EditorClassIdentifier: 
+  _id: boat
+  _steps:
+  - _point: 1
+    _text: "X\xF4 \u0111\u1EA7y th\xEC r\u1EDDi t\xE0u, x\xF4 m\u1EDBi v\xE0o thay"
+    _side: 1
+    _gate: 0
+    _until: 1
+    _event: {fileID: 11400000, guid: 219b455adc4a9b84e9b6445390671de1, type: 2}
+    _seconds: 0
+    _radius: 170

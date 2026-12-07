@@ -39,6 +39,10 @@ namespace SunnyFishing
         /// <summary>Lần chạm này chọn một thứ để chạm tiếp (giỏ). Gọi khi chạm không thành nước đi.</summary>
         public virtual bool TrySelect(Component tapped) => false;
 
+        /// <summary>Chạm không thành nước đi và không chọn được gì: báo vật bị chạm để View phản hồi "không được" (cá bị chặn lắc).
+        /// Chỉ LevelSession gọi (chạm của người chơi / test); bot không gọi. Mặc định không làm gì.</summary>
+        public virtual void Reject(Component tapped) { }
+
         /// <summary>Thực hiện nước đi (trạng thái đổi ngay).</summary>
         public abstract void Do(Move move);
 

@@ -9,10 +9,14 @@ namespace SunnyFishing
     {
         private const string SlotPrefix = "Slot_";
 
+        [Tooltip("Chỗ xô chờ lên tàu (PF_Ramp); hướng dẫn tương tác chỉ vào đây.")]
+        [SerializeField] private Transform _ramp;
+
         private readonly List<Transform> _slots = new List<Transform>();
         private Bucket[] _buckets;
 
         public int SlotCount => _slots.Count;
+        public Transform Ramp => _ramp;
 
         /// <summary>Hàng chờ lên tàu vừa đổi (QueueView trên Ramp của tàu hiện xô chờ).</summary>
         public event Action<IReadOnlyList<QueueEntry>> QueueChanged;

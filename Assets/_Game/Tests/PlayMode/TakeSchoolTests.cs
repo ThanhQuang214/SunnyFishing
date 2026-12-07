@@ -53,6 +53,41 @@ namespace SunnyFishing.Tests
             Assert.Greater(MeanY(fromTop), MeanY(fromBottom) + 1f, "Chạm đỉnh phải lấy cá phía trên, chạm đáy lấy cá phía dưới");
         }
 
+        // Luật 2 (2026-12-07): chạm đàn không con nào ra được → cả đàn báo Blocked (View lắc), không đi nước; đàn ra được thì không báo.
+        [UnityTest]
+        public IEnumerator TapBlockedSchoolShakesWithoutMoving()
+        {
+            _session.Load(0);
+            yield return null;
+            var board = _session.Context.Board;
+            List<Fish> blocked = null;
+            foreach (var f in board.Fish)
+                if (blocked == null && f.OnBoard && !AnyExits(board.GetSchool(f))) blocked = board.GetSchool(f);
+            Assert.IsNotNull(blocked, "Màn 1 không có đàn bị chặn");
+            int shaken = 0;
+            foreach (var f in blocked) f.Blocked += () => shaken++;
+
+            _session.OnTap(blocked[0]);
+            Assert.AreEqual(0, _session.Moves, "Chạm đàn bị chặn mà vẫn đi nước");
+            Assert.AreEqual(blocked.Count, shaken, "Không phải cả đàn bị chặn đều lắc");
+            Assert.IsTrue(blocked[0].OnBoard);
+
+            Assert.IsTrue(_session.Hints.TryBest(out var free));
+            var freeFish = free.Target.GetComponent<Fish>();
+            bool freeShaken = false;
+            freeFish.Blocked += () => freeShaken = true;
+            _session.OnTap(freeFish);
+            Assert.IsFalse(freeShaken, "Đàn ra được cũng lắc");
+        }
+
+        private bool AnyExits(List<Fish> school)
+        {
+            if (school.Count == 0) return true; // cá bị khoá: bỏ qua
+            foreach (var f in school)
+                if (_session.Context.Board.CanExit(f, _session.Context.Current.DirAt(f.Origin))) return true;
+            return false;
+        }
+
         [UnityTest]
         public IEnumerator TappedExitableFishLeavesFirst()
         {

@@ -92,11 +92,11 @@ namespace SunnyFishing
 
         private void ShowTurns(Current current)
         {
-            bool show = current.Rotates && !current.EveryTurn;
-            _turnChip.SetActive(show);
-            if (!show) return;
+            _turnChip.SetActive(current.Rotates);
+            if (!current.Rotates) return;
             int turns = current.TurnsLeft;
-            bool warn = turns <= _warnTurns;
+            // Xoay mỗi nước: luôn còn 1 lượt → không báo động (màu thường, không lắc).
+            bool warn = turns <= _warnTurns && !current.EveryTurn;
             _turnText.text = string.Format(_turnFormat, turns);
             _turnChipBody.color = warn ? _turnWarn : _turnNormal;
             if (warn && turns < _lastTurns && _turnChipAnimator != null) _turnChipAnimator.SetTrigger(HintTrigger);

@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ecaf6d215011c8449bdbf5cf9d55125, type: 3}
+  m_Name: TS_target
+  m_EditorClassIdentifier: 
+  _id: target
+  _steps:
+  - _point: 9
+    _kind: 0
+    _text: "Ch\u1EA1m x\xF4 m\u1EE5c ti\xEAu \u0111\u1EC3 ch\u1ECDn"
+    _side: 0
+    _gate: 1
+    _until: 3
+    _event: {fileID: 0}
+    _seconds: 0
+    _radius: 90
+    _also:
+    - Point: 8
+      Kind: 0
+      Size: {x: 150, y: 150}
+  - _point: 8
+    _kind: 0
+    _text: "Ch\u1EA1m v\xF2ng \u0111\u1EC3 th\u1EA3 c\xE1 v\xE0o"
+    _side: 0
+    _gate: 1
+    _until: 0
+    _event: {fileID: 0}
+    _seconds: 0
+    _radius: 80
+    _also:
+    - Point: 9
+      Kind: 0
+      Size: {x: 170, y: 170}
+  - _point: 1
+    _kind: 0
+    _text: "S\xE1ng h\u1EBFt v\xF2ng v\xE0 h\u1EBFt c\xE1\nl\xE0 th\u1EAFng m\xE0n"
+    _side: 1
+    _gate: 0
+    _until: 2
+    _event: {fileID: 0}
+    _seconds: 3
+    _radius: 170
+    _also: []
