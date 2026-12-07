@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _code: P
   _displayName: "T\xEDm"
-  _color: {r: 0.54509807, g: 0.3019608, b: 1, a: 1}
+  _color: {r: 0.48235294, g: 0.2784314, b: 0.85882354, a: 1}
   _material: {fileID: 2100000, guid: 74e8cd875ddfc1e429d44600b7b6f7d4, type: 2}
   _fishPrefab: {fileID: 780760967377290773, guid: ec5641414b8e2f542950092a256a7d4e,
     type: 3}

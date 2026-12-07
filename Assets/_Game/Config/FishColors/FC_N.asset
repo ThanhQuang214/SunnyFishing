@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _code: N
   _displayName: "Xanh n\xF5n chu\u1ED1i"
-  _color: {r: 0.65882355, g: 0.8784314, b: 0.101960786, a: 1}
+  _color: {r: 0.6666667, g: 0.8784314, b: 0.1254902, a: 1}
   _material: {fileID: 2100000, guid: 58cdec7986bcf6e4dabb7c6cf0ee3d08, type: 2}
   _fishPrefab: {fileID: 234580333499622035, guid: ad9f9386e2d7e8d4aaeeb474d30753ba,
     type: 3}
