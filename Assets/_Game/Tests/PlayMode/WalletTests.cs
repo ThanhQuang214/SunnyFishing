@@ -91,22 +91,20 @@ namespace SunnyFishing.Tests
         }
 
         [Test]
-        public void ReviveCostsCoinsAndFillsBoatBucketsWithoutLosingLife()
+        public void ReviveCostsCoinsAndAddsWaitSlotWithoutLosingLife()
         {
+            var queue = _session.Context.Queue;
             Assert.IsTrue(_wallet.CanRevive);
             Assert.IsFalse(_wallet.Revive(), "chưa đủ 500 xu");
             int fish = _session.Context.Board.CountFishOnBoard();
-            int space = 0;
-            for (int s = 0; s < _session.Context.Boat.SlotCount; s++)
-            {
-                var b = _session.Context.Boat.Get(s);
-                if (b != null) space += b.SpaceFor(b.Color);
-            }
+            int slots = queue.SlotCount;
             _wallet.AddCoins(500);
             Assert.IsTrue(_wallet.Revive());
             Assert.AreEqual(0, _wallet.Coins);
             Assert.AreEqual(5, _wallet.Lives);
-            Assert.AreEqual(fish - space, _session.Context.Board.CountFishOnBoard(), "lấy đúng số cá lấp đầy các xô trên tàu");
+            Assert.AreEqual(slots + 1, queue.SlotCount, "Tiếp tục thêm một ô đợi");
+            Assert.AreEqual(fish, _session.Context.Board.CountFishOnBoard(), "Tiếp tục không lấy cá");
+            Assert.IsFalse(_wallet.CanRevive, "Đã đủ 4 ô thì hết Tiếp tục");
         }
 
         [Test]

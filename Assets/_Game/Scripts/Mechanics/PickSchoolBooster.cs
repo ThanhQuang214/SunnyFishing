@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Chọn cá: chạm một đàn bất kỳ (kể cả bị chặn, ngược hải lưu, bị băng phủ) → cá bay lên xô cùng màu tới khi hết chỗ,
+    /// <summary>Chọn cá: chạm một đàn bất kỳ (kể cả bị chặn, ngược hải lưu, bị băng phủ) → cá bay lên xô cùng màu / vào ô đợi tới khi hết chỗ (xô + ô đợi, luật 16; ô đợi kẹt thì chỉ tính xô),
     /// thiếu chỗ thì con gần ô được chạm đi trước.
     /// Băng phủ cá được lấy tự tan. Tính là một nước (xô đầy trừ bộ đếm vật cản như thường).</summary>
     public class PickSchoolBooster : Booster
@@ -18,23 +18,23 @@ namespace SunnyFishing
         {
             if (Ctx == null) return false;
             foreach (var f in Ctx.Board.Fish)
-                if (f.OnBoard && Ctx.Boat.SpaceFor(f.Color) > 0) return true;
+                if (f.OnBoard && Ctx.Queue.Room(Ctx.Boat, f.Color) > 0) return true;
             return false;
         }
 
         public override bool IsTarget(Component tapped, Vector2Int cell)
         {
             var fish = Find(tapped, cell);
-            return fish != null && Ctx.Boat.SpaceFor(fish.Color) > 0;
+            return fish != null && Ctx.Queue.Room(Ctx.Boat, fish.Color) > 0;
         }
 
         public override void Apply(Component tapped, Vector2Int cell)
         {
             var fish = Find(tapped, cell);
-            var taken = PickNearestExit(fish, Ctx.Boat.SpaceFor(fish.Color));
+            var taken = PickNearestExit(fish, Ctx.Queue.Room(Ctx.Boat, fish.Color));
             foreach (var f in taken) MeltIceOver(f);
             Ctx.Board.Refresh();
-            Ctx.Boat.Deliver(taken, fish.Color);
+            Ctx.Queue.Send(Ctx.Boat, taken, fish.Color);
         }
 
         private Fish Find(Component tapped, Vector2Int cell)

@@ -113,11 +113,25 @@ namespace SunnyFishing
             return false;
         }
 
-        /// <summary>Cá thoát được theo hướng `dir`: không bị khoá và ô phía trước trống.</summary>
+        /// <summary>Cá thoát được theo hướng `dir`: không bị khoá, ô phía trước trống và không vật cản nào cùng hàng tới mép lưới.</summary>
         public bool CanExit(Fish fish, Vector2Int dir, HashSet<BoardItem> ignore = null)
         {
             if (!fish.OnBoard || !fish.CanTake() || IsLocked(fish)) return false;
-            return IsFree(fish.Origin + dir, ignore);
+            return IsFree(fish.Origin + dir, ignore) && IsPathClear(fish.Origin, dir, ignore);
+        }
+
+        private bool IsPathClear(Vector2Int from, Vector2Int dir, HashSet<BoardItem> ignore)
+        {
+            for (var cell = from + dir; InBounds(cell); cell += dir)
+                if (BlocksPathAt(cell, ignore)) return false;
+            return true;
+        }
+
+        private bool BlocksPathAt(Vector2Int cell, HashSet<BoardItem> ignore)
+        {
+            foreach (var item in ItemsAt(cell))
+                if (item.OnBoard && item.BlocksPath && (ignore == null || !ignore.Contains(item))) return true;
+            return false;
         }
 
         /// <summary>Đàn cá cùng màu liền nhau (4 hướng), không tính cá bị khoá.</summary>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SunnyFishing
 {
@@ -9,26 +10,21 @@ namespace SunnyFishing
     {
         private const string SlotPrefix = "Slot_";
 
-        [Tooltip("Chỗ xô chờ lên tàu (PF_Ramp); hướng dẫn tương tác chỉ vào đây.")]
-        [SerializeField] private Transform _ramp;
+        [Tooltip("Khu ô đợi cá (WaitArea); hướng dẫn tương tác chỉ vào đây.")]
+        [FormerlySerializedAs("_ramp")]
+        [SerializeField] private Transform _waitArea;
 
         private readonly List<Transform> _slots = new List<Transform>();
         private Bucket[] _buckets;
 
         public int SlotCount => _slots.Count;
-        public Transform Ramp => _ramp;
-
-        /// <summary>Hàng chờ lên tàu vừa đổi (QueueView trên Ramp của tàu hiện xô chờ).</summary>
-        public event Action<IReadOnlyList<QueueEntry>> QueueChanged;
+        public Transform WaitArea => _waitArea;
 
         /// <summary>Xô/giỏ vừa rời chỗ `slot` vì xong (trước khi ẩn); View cho hình "Đầy!" bay đi.</summary>
         public event Action<int, Bucket> Departed;
 
         /// <summary>Tàu vừa được hoàn tác (Load); View huỷ mọi hình đang diễn.</summary>
         public event Action Restored;
-
-        /// <summary>BucketSpawner (ở màn) báo hàng chờ cho tàu, vì hình hàng chờ nằm trên tàu.</summary>
-        public void ShowQueue(IReadOnlyList<QueueEntry> queue) => QueueChanged?.Invoke(queue);
 
         private void Awake()
         {

@@ -6,6 +6,8 @@ namespace SunnyFishing
     public class TurnResolver
     {
         private const int SettleGuard = 10;
+        // Xô đầy → xô mới lên → cá đợi lên xô → đầy tiếp: tối đa bấy nhiêu vòng mỗi nước.
+        private const int CascadeGuard = 8;
 
         private readonly LevelContext _ctx;
         private readonly HintFinder _hints;
@@ -26,14 +28,29 @@ namespace SunnyFishing
         /// <summary>Gọi ngay sau mỗi nước đi. `countTurn` = false: booster không tính lượt (không trừ lượt xoay).</summary>
         public LevelStatus EndMove(bool countTurn = true)
         {
-            if (_ctx.Combo != null) _ctx.Combo.Record(CountFilled());
-            int filled = ClearDoneBuckets();
-            for (int i = 0; i < filled; i++) _ctx.Board.NotifyBucketFilled();
-            if (countTurn) _ctx.Current.EndTurn();
-            _ctx.Board.Refresh();
-            _ctx.Spawner.Refill();
+            bool recorded = false;
+            for (int i = 0; i < CascadeGuard; i++)
+            {
+                _ctx.Queue.Flush(_ctx.Boat);
+                if (!recorded && CountFilled() > 0) recorded = RecordCombo();
+                int filled = ClearDoneBuckets();
+                for (int n = 0; n < filled; n++) _ctx.Board.NotifyBucketFilled();
+                if (i == 0 && countTurn) _ctx.Current.EndTurn();
+                _ctx.Board.Refresh();
+                _ctx.Spawner.Refill();
+                // Xô mới lên tàu dù không xô nào đầy (chỗ trống, xô mục tiêu): cá đợi cùng màu lên ngay, rồi vòng sau cất xô đầy.
+                if (filled == 0 && !_ctx.Queue.Flush(_ctx.Boat)) break;
+            }
+            if (!recorded && _ctx.Combo != null) _ctx.Combo.Record(0);
             Settle();
             return Status();
+        }
+
+        // Combo ghi trước khi xô đầy đầu tiên rời tàu (hình xô rời tàu đọc mức mới); các xô đầy tiếp trong cùng nước chung một lần.
+        private bool RecordCombo()
+        {
+            if (_ctx.Combo != null) _ctx.Combo.Record(CountFilled());
+            return true;
         }
 
         private int CountFilled()
@@ -65,16 +82,24 @@ namespace SunnyFishing
         {
             for (int guard = 0; guard < SettleGuard; guard++)
             {
+                if (_ctx.Queue.IsStuck(_ctx.Boat)) return;
                 if (IsWon() || _hints.HasMove()) return;
                 if (_ctx.Current.TryRotateEarly())
                 {
-                    _ctx.Spawner.Refill();
+                    Refill();
                     continue;
                 }
                 if (!TryWeaken()) return;
                 _ctx.Board.Refresh();
-                _ctx.Spawner.Refill();
+                Refill();
             }
+        }
+
+        // Xô mới lên tàu thì cá đang đợi cùng màu lên xô ngay.
+        private void Refill()
+        {
+            _ctx.Spawner.Refill();
+            _ctx.Queue.Flush(_ctx.Boat);
         }
 
         private bool TryWeaken()
@@ -90,7 +115,7 @@ namespace SunnyFishing
             return false;
         }
 
-        private bool IsWon() => _ctx.WinCondition.IsMet(_ctx);
+        private bool IsWon() => _ctx.WinCondition.IsMet(_ctx) && _ctx.Queue.IsEmpty;
 
         private LevelStatus Status()
         {

@@ -25,7 +25,7 @@ namespace SunnyFishing
         [SerializeField, Min(0)] private int _maxDeficit = 2;
         [Tooltip("Số lớp nhìn trước cho xô mù.")]
         [SerializeField, Min(1)] private int _depth = 1;
-        [Tooltip("Số xô chờ hiện trước trên Ramp cạnh tàu.")]
+        [Tooltip("Số xô chờ nạp trước (hàng chờ nội bộ, không còn hiện hình).")]
         [SerializeField, Min(1)] private int _queueLength = 2;
 
         private readonly List<QueueEntry> _queue = new List<QueueEntry>();
@@ -92,7 +92,6 @@ namespace SunnyFishing
                 _ctx.Boat.Place(s, Materialize(entry));
                 TopUp();
             }
-            _ctx.Boat.ShowQueue(_queue);
         }
 
         private void PlaceBaskets(IReadOnlyList<Basket> baskets)
@@ -179,7 +178,6 @@ namespace SunnyFishing
             if (_planned.Count > s.Planned) _planned.RemoveRange(s.Planned, _planned.Count - s.Planned);
             _queue.Clear();
             _queue.AddRange(s.Queue);
-            if (_ctx != null) _ctx.Boat.ShowQueue(_queue);
         }
 
         private struct State

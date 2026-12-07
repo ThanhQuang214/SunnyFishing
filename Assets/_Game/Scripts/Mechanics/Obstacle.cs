@@ -25,6 +25,8 @@ namespace SunnyFishing
         /// <summary>Đúng trong lúc phát Broken do booster phá; View bỏ thời gian chờ khớp lúc xô đầy.</summary>
         public bool BreakingByForce { get; private set; }
 
+        public override bool BlocksPath => true;
+
         public override bool HasCounter => OnBoard && _count > 0;
         public override int CounterLeft => OnBoard ? _count : 0;
 

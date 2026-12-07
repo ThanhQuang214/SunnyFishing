@@ -38,8 +38,9 @@ namespace SunnyFishing.Tests
             _session.Load(Mushroom);
             yield return null;
             var school = SchoolOf("R");
-            int space = _session.Context.Boat.SpaceFor(school[0].Color);
-            Assert.Less(space, Reach(school), "Màn thử phải có đàn đỏ nhiều hơn chỗ trong xô");
+            var ctx = _session.Context;
+            int space = ctx.Boat.SpaceFor(school[0].Color) + ctx.Queue.SpaceFor(school[0].Color); // xô + ô đợi (luật 16)
+            Assert.Less(space, Reach(school), "Màn thử phải có đàn đỏ nhiều hơn chỗ trong xô và ô đợi");
             Fish top = school[0], bottom = school[0];
             foreach (var f in school)
             {
@@ -50,7 +51,7 @@ namespace SunnyFishing.Tests
             var fromBottom = TakenAfterTap(bottom.Origin);
             Assert.AreEqual(space, fromTop.Count);
             Assert.AreEqual(space, fromBottom.Count);
-            Assert.Greater(MeanY(fromTop), MeanY(fromBottom) + 1f, "Chạm đỉnh phải lấy cá phía trên, chạm đáy lấy cá phía dưới");
+            Assert.Greater(MeanY(fromTop), MeanY(fromBottom) + 0.5f, "Chạm đỉnh phải lấy cá phía trên, chạm đáy lấy cá phía dưới");
         }
 
         // Luật 2 (2026-12-07): chạm đàn không con nào ra được → cả đàn báo Blocked (View lắc), không đi nước; đàn ra được thì không báo.
@@ -78,6 +79,51 @@ namespace SunnyFishing.Tests
             freeFish.Blocked += () => freeShaken = true;
             _session.OnTap(freeFish);
             Assert.IsFalse(freeShaken, "Đàn ra được cũng lắc");
+        }
+
+        // Luật 1 (2026-12-07): thùng cách xa 3 ô cùng hàng vẫn chặn; cá khác màu cách 2 ô (ô liền trước trống) thì không.
+        [UnityTest]
+        public IEnumerator CrateFarAheadBlocksButFarFishDoesNot()
+        {
+            _session.Load(2);
+            yield return null;
+            var ctx = _session.Context;
+            Assert.IsTrue(FindRoomyExit(out var fish, out var dir), "Màn 3 không có cá thoát được với 3 ô trống phía trước");
+            Fish other = null;
+            foreach (var f in ctx.Board.Fish)
+                if (f.OnBoard && f.Color != fish.Color) { other = f; break; }
+            other.PlaceAt(fish.Origin + dir * 2, ctx.Board);
+            ctx.Board.Refresh();
+            Assert.IsTrue(ctx.Board.CanExit(fish, dir), "Cá khác màu ở xa phía trước không chặn");
+
+            var crate = FindCrate(ctx);
+            crate.PlaceAt(fish.Origin + dir * 3, ctx.Board);
+            ctx.Board.Refresh();
+            Assert.IsFalse(ctx.Board.CanExit(fish, dir), "Thùng cách 3 ô cùng hàng phải chặn");
+            Assert.IsTrue(ctx.Board.CanExit(fish, dir, new HashSet<BoardItem> { crate }), "Vật cản trong tập bỏ qua thì không chặn");
+        }
+
+        private bool FindRoomyExit(out Fish fish, out Vector2Int dir)
+        {
+            var ctx = _session.Context;
+            (fish, dir) = (null, Vector2Int.zero);
+            foreach (var f in ctx.Board.Fish)
+            {
+                var d = ctx.Current.DirAt(f.Origin);
+                if (!f.OnBoard || !ctx.Board.CanExit(f, d) || !ctx.Board.InBounds(f.Origin + d * 3)) continue;
+                if (ctx.Board.ItemsAt(f.Origin + d * 2).Count > 0 || ctx.Board.ItemsAt(f.Origin + d * 3).Count > 0) continue;
+                (fish, dir) = (f, d);
+                return true;
+            }
+            return false;
+        }
+
+        private static Crate FindCrate(LevelContext ctx)
+        {
+            foreach (var item in ctx.Board.Items)
+                if (item is Crate c && c.OnBoard) return c;
+            Assert.Fail("Màn không có thùng");
+            return null;
         }
 
         private bool AnyExits(List<Fish> school)

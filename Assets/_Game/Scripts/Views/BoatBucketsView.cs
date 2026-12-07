@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SunnyFishing
 {
@@ -13,8 +14,9 @@ namespace SunnyFishing
         [Tooltip("Thời gian cá bay, xô đầy. Bật InstantMode → không diễn.")]
         [SerializeField] private GameConfig _config;
 
-        [Tooltip("Chỗ chờ đầu trên Ramp (QueueSlot_0): xô mới trượt từ đây lên tàu.")]
-        [SerializeField] private Transform _rampPoint;
+        [Tooltip("Cửa vào cạnh đuôi tàu (BucketEntry): xô mới trượt từ đây lên tàu.")]
+        [FormerlySerializedAs("_rampPoint")]
+        [SerializeField] private Transform _entryPoint;
 
         [Tooltip("Prefab hình xô rời tàu (PF_BucketGhost).")]
         [SerializeField] private BucketGhostView _ghostPrefab;
@@ -26,7 +28,7 @@ namespace SunnyFishing
         private Boat _boat;
         private ComboCounter _combo;
 
-        public Transform RampPoint => _rampPoint;
+        public Transform EntryPoint => _entryPoint;
 
         private void Awake()
         {
@@ -41,17 +43,6 @@ namespace SunnyFishing
             if (_boat == null) return;
             _boat.Departed -= OnDeparted;
             _boat.Restored -= OnRestored;
-        }
-
-        /// <summary>Còn hình xô đầy đang diễn ở bất kỳ chỗ nào — QueueView đợi hết rồi mới đổi hàng chờ (khớp lúc xô mới bay lên).</summary>
-        public bool AnySlotBusy
-        {
-            get
-            {
-                foreach (var g in _ghosts)
-                    if (g.Busy) return true;
-                return false;
-            }
         }
 
         /// <summary>Chỗ `slot` còn hình xô đầy đang diễn (xô mới chưa được vào).</summary>

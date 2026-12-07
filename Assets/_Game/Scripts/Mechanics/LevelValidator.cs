@@ -39,6 +39,8 @@ namespace SunnyFishing
             _taken.Clear();
             MapValid = false;
             if (data.BoatPrefab == null) Errors.Add("Thiếu prefab tàu.");
+            if (data.WaitSlots < 1 || data.WaitSlots > 3) Errors.Add($"Số ô đợi {data.WaitSlots} ngoài 1–3.");
+            if (data.WaitCapacity < 1) Errors.Add($"Sức chứa ô đợi {data.WaitCapacity} phải ≥ 1.");
             if (string.IsNullOrEmpty(data.DisplayName)) Warnings.Add("Chưa có tên hiển thị.");
             if (data.Thumbnail == null) Warnings.Add("Chưa có ảnh PIC_* (Xuất PIC_*).");
             if (!CheckMap()) return false;

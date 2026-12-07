@@ -782009,7 +782009,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _config: {fileID: 11400000, guid: 62108b776a60faf448670c0ee66f9a57, type: 2}
-  _rampPoint: {fileID: 527110134}
+  _entryPoint: {fileID: 527110134}
   _ghostPrefab: {fileID: 6421955138562516224, guid: 95001fcf6d94b20418a9b79e3f871f86,
     type: 3}
   _catchTimeout: 0.6
@@ -782025,7 +782025,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 539de1b867afef643bdb9b1a01a8b1fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _ramp: {fileID: 0}
+  _waitArea: {fileID: 0}
 --- !u!1 &812042730
 GameObject:
   m_ObjectHideFlags: 0
@@ -1673637,7 +1673637,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1830453810}
-  - component: {fileID: 1830453811}
   m_Layer: 0
   m_Name: PF_Ramp
   m_TagString: Untagged
@@ -1673663,22 +1673662,6 @@ Transform:
   - {fileID: 1507330822}
   m_Father: {fileID: 811825012}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1830453811
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1830453809}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c977882f832a6c848a807790bc6574a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _items:
-  - {fileID: 527110135}
-  - {fileID: 1507330823}
-  _config: {fileID: 0}
 --- !u!1 &1830792664
 GameObject:
   m_ObjectHideFlags: 0
@@ -1956619,7 +1956602,7 @@ PrefabInstance:
     - target: {fileID: 2085956796378917513, guid: 096a63dbfe4a2ea44bcfe15bd9348f54,
         type: 3}
       propertyPath: _boatGap
-      value: 5.06
+      value: 7.2
       objectReference: {fileID: 0}
     - target: {fileID: 2085956796378917513, guid: 096a63dbfe4a2ea44bcfe15bd9348f54,
         type: 3}

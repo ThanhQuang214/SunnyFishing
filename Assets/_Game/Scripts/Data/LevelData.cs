@@ -33,6 +33,11 @@ namespace SunnyFishing
         [Tooltip("Số lượt rồi xoay một lần. 0 = không xoay.")]
         [SerializeField, Min(0)] private int _turnsPerRotation;
 
+        [Tooltip("Số ô đợi cá trên tàu (GAME_DESIGN luật 16).")]
+        [SerializeField, Range(1, 3)] private int _waitSlots = 3;
+        [Tooltip("Sức chứa mỗi ô đợi.")]
+        [SerializeField, Min(1)] private int _waitCapacity = 10;
+
         [Header("Xô")]
         [Tooltip("Danh sách xô cố định theo thứ tự lên tàu (sau các giỏ).")]
         [SerializeField] private List<BucketSpec> _buckets = new List<BucketSpec>();
@@ -53,6 +58,8 @@ namespace SunnyFishing
         public Boat BoatPrefab => _boatPrefab;
         public ExitDirection Direction => _direction;
         public int TurnsPerRotation => _turnsPerRotation;
+        public int WaitSlots => _waitSlots;
+        public int WaitCapacity => _waitCapacity;
         public IReadOnlyList<BucketSpec> Buckets => _buckets;
         public BucketGenParams Generator => _generator;
 

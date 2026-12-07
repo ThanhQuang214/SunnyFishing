@@ -37,6 +37,7 @@ namespace SunnyFishing
             _builder.Build(data, level);
             var ctx = BuildContext(level, data.BoatPrefab);
             ctx.SeedOffset = seedOffset;
+            ctx.Queue.Init(data.WaitSlots, data.WaitCapacity);
             InitLevel(ctx, actions);
             return ctx;
         }
@@ -54,6 +55,7 @@ namespace SunnyFishing
             };
             ctx.Supply = new SupplyCounter(ctx.Board, ctx.Current);
             ctx.Combo = ctx.Boat.GetComponent<ComboCounter>();
+            ctx.Queue = ctx.Boat.GetComponent<FishQueue>();
             return ctx;
         }
 

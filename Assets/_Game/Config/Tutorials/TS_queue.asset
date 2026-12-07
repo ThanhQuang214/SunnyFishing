@@ -15,10 +15,13 @@ MonoBehaviour:
   _id: queue
   _steps:
   - _point: 2
-    _text: "X\xF4 ti\u1EBFp theo ch\u1EDD \u1EDF \u0111\xE2y"
+    _kind: 0
+    _text: "C\xE1 ch\u1EDD \u1EDF \u0111\xE2y t\u1EDBi khi c\xF3 x\xF4 c\xF9ng m\xE0u.\n\u0110\u1EA7y
+      \xF4 m\xE0 kh\xF4ng c\xF3 x\xF4 kh\u1EDBp l\xE0 thua"
     _side: 3
     _gate: 0
     _until: 2
     _event: {fileID: 0}
-    _seconds: 3
+    _seconds: 4
     _radius: 90
+    _also: []

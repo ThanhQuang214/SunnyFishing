@@ -10,7 +10,7 @@ namespace SunnyFishing
         /// <summary>Nước tốt nhất lúc này (HintFinder.TryBest): vật cần chạm đầu tiên.</summary>
         Move,
         Boat,
-        Ramp,
+        WaitArea,
         /// <summary>Một cá trong đàn không con nào ra được, gần mép thoát nhất (vật chặn trước mặt nó nằm trong vòng sáng).</summary>
         Blocked,
         /// <summary>Vật cản loại TutorialStep.Kind đầu tiên trong LevelData còn trên bàn.</summary>

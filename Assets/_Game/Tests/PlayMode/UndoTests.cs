@@ -98,6 +98,14 @@ namespace SunnyFishing.Tests
             sb.Append("| queue ");
             foreach (var q in ctx.Spawner.Queue)
                 sb.Append(q.IsBasket ? $"B{q.Basket.GetInstanceID()}:{q.FishLeft}" : $"{q.Color.name}:{q.Capacity}").Append(' ');
+            var wait = ctx.Queue;
+            sb.Append($"| wait {wait.SlotCount}x{wait.Capacity} ");
+            for (int i = 0; i < wait.SlotCount; i++)
+            {
+                sb.Append(wait.ColorOf(i) != null ? wait.ColorOf(i).name : "-").Append(':');
+                foreach (var f in wait.FishIn(i)) sb.Append(f.GetInstanceID()).Append(',');
+                sb.Append(' ');
+            }
             sb.Append($"| current {ctx.Current.Direction}:{ctx.Current.TurnsLeft} | combo {(ctx.Combo != null ? ctx.Combo.Level : -1)}");
             return sb.ToString();
         }
