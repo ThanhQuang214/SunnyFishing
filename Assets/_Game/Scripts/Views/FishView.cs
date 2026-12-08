@@ -76,14 +76,18 @@ namespace SunnyFishing
             _slots = GetComponent<FishSlotView>();
             if (Visual != null) { _visualPos = Visual.localPosition; _visualScale = Visual.localScale; }
             _fish.Taken += OnTaken;
+            _fish.Returned += OnReturned;
             if (_current != null) _current.Rotated += Face;
         }
 
         private void OnDestroy()
         {
-            if (_fish != null) _fish.Taken -= OnTaken;
+            if (_fish != null) { _fish.Taken -= OnTaken; _fish.Returned -= OnReturned; }
             if (_current != null) _current.Rotated -= Face;
         }
+
+        // Cá nghỉ ở ô đợi vẫn bật GameObject nên OnEnable không chạy khi hoàn tác: hiện lại tại đây (rẻ: chỉ khi đang bay / hình ẩn).
+        private void OnReturned() { if (Flying || (Visual != null && !Visual.gameObject.activeSelf)) ResetPose(); }
 
         // Hiện lại (mở màn, hoàn tác) → về dáng đứng yên.
         private void OnEnable() => ResetPose();
@@ -250,10 +254,7 @@ namespace SunnyFishing
             _jet.transform.rotation = Quaternion.LookRotation(toBucket.normalized + Vector3.up * 1.2f);
         }
 
-        private static void Play(ParticleSystem ps)
-        {
-            if (ps != null) ps.Play(true);
-        }
+        private static void Play(ParticleSystem ps) { if (ps != null) ps.Play(true); }
 
         private void SetFlying(bool flying)
         {

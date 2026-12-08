@@ -32,7 +32,17 @@ namespace SunnyFishing
         /// <summary>Bị chạm mà đàn không ra được (chặn / băng): View lắc mạnh tại chỗ. Không đổi trạng thái.</summary>
         public event Action Blocked;
 
+        /// <summary>Hoàn tác (Load) đưa cá từ ngoài bàn về bàn. GameObject có thể đã bật sẵn (cá nghỉ ở ô đợi) nên View phải tự hiện lại.</summary>
+        public event Action Returned;
+
         public void NotifyBlocked() => Blocked?.Invoke();
+
+        public override void Load(object state)
+        {
+            bool was = OnBoard;
+            base.Load(state);
+            if (!was && OnBoard) Returned?.Invoke();
+        }
 
         /// <summary>Cá tự cho phép bị lấy không. Được hỏi khi Board kiểm cá thoát được.</summary>
         public virtual bool CanTake() => true;

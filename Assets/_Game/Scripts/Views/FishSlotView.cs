@@ -42,6 +42,7 @@ namespace SunnyFishing
             _fish.Waiting += OnWaiting;
             _fish.Passing += OnPassing;
             _fish.Resting += OnResting;
+            _fish.Returned += Clear; // về bàn: bỏ giữ / chờ ở FishQueueView
         }
 
         private void OnDestroy()
@@ -50,6 +51,7 @@ namespace SunnyFishing
             _fish.Waiting -= OnWaiting;
             _fish.Passing -= OnPassing;
             _fish.Resting -= OnResting;
+            _fish.Returned -= Clear;
         }
 
         // Ẩn (hoàn tác, đổi màn) → bỏ trạng thái; Rest bật lại rồi đặt lại.

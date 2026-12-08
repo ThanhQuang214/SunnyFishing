@@ -184,6 +184,42 @@ namespace SunnyFishing.Tests
         }
 
         [Test]
+        public void UndoAfterMoveShowsRestedFish()
+        {
+            Assert.IsTrue(LoadWithFreeColours(1), "Không màn nào có màu chưa có xô");
+            var fish = TappableFish(FreeColours()[0]);
+            _ctx.Queue.Init(3, Cap);
+            _session.OnTap(fish);
+            Assert.Greater(_ctx.Queue.FishCount, 0, "Cá phải nằm ô đợi (hình ẩn)");
+            _session.Undo();
+            AssertBoardFishVisible();
+        }
+
+        [Test]
+        public void UndoAfterLossShowsRestedFish()
+        {
+            Assert.IsTrue(LoadWithFreeColours(1), "Không màn nào có màu chưa có xô");
+            var free = FreeColours();
+            var fish = TappableFish(free[0]);
+            _ctx.Queue.Init(1, 2);
+            _session.OnTap(fish);
+            Assert.AreEqual(LevelStatus.Lost, new TurnResolver(_ctx, _session.Hints).Begin(), "Ô đợi kẹt → thua");
+            _session.Undo();
+            AssertBoardFishVisible();
+        }
+
+        // Cá về bàn phải thấy được và chạm được (hoàn tác không được làm cá "mất").
+        private void AssertBoardFishVisible()
+        {
+            foreach (var f in _ctx.Board.Fish)
+            {
+                if (!f.OnBoard) continue;
+                Assert.IsNotNull(f.GetComponentInChildren<Renderer>(false), $"{f.name}: hình còn ẩn");
+                foreach (var c in f.GetComponents<Collider>()) Assert.IsTrue(c.enabled, $"{f.name}: chạm còn tắt");
+            }
+        }
+
+        [Test]
         public void ReviveAddsSlotUpToFour()
         {
             Assert.IsTrue(LoadWithFreeColours(0));
