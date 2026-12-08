@@ -2,43 +2,35 @@ using UnityEngine;
 
 namespace SunnyFishing
 {
-    /// <summary>Điều khiển Animator của cá (AC_Fish) cho FishView: bay, bơi, về dáng đứng yên. Chỉ hiển thị.</summary>
+    /// <summary>Tăng độ quẫy đuôi của cá (shader SG_Fish, thuộc tính _WagBoost) qua MaterialPropertyBlock: bay, bơi, về nghỉ.
+    /// Cá nghỉ không mang block để chung material, giữ SRP Batcher. Chỉ hiển thị.</summary>
     public class FishAnim
     {
-        private static readonly int SwimTrigger = Animator.StringToHash("Swim");
-        private static readonly int FlyTrigger = Animator.StringToHash("Fly");
-        private static readonly int IdleState = Animator.StringToHash("Idle");
-        private static readonly int SwimState = Animator.StringToHash("Swim");
-        private static readonly int IdleBoostState = Animator.StringToHash("IdleBoost");
-        private const int IdleBoostLayer = 1;
+        private static readonly int WagBoost = Shader.PropertyToID("_WagBoost");
+        private const float SwimBoost = 0.6f;
+        private const float FlyBoost = 1f;
 
-        private readonly Animator _animator;
+        private readonly Renderer _renderer;
+        private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
 
-        public FishAnim(Animator animator) => _animator = animator;
+        public FishAnim(Renderer renderer) => _renderer = renderer;
 
-        private bool Ready => _animator != null && _animator.isActiveAndEnabled;
+        public void Fly() => SetBoost(FlyBoost);
 
-        public void Fly()
-        {
-            if (_animator != null) _animator.SetTrigger(FlyTrigger);
-        }
+        public void Swim() => SetBoost(SwimBoost);
 
-        // Vào Swim ở pha ngẫu nhiên để cả đàn không quẫy đuôi cùng nhịp.
-        public void Swim()
-        {
-            if (Ready) _animator.CrossFade(SwimState, 0.05f, 0, Random.value);
-        }
-
-        // Về Idle ở thời điểm ngẫu nhiên trong vòng lặp để cả đàn không quẫy đuôi cùng nhịp; lớp cộng IdleBoost
-        // (phóng biên độ Idle) phải cùng thời điểm, lệch pha thì đuôi bị triệt tiêu.
+        // Xoá block (không đặt boost 0) để cá nghỉ quay lại batch chung.
         public void Reset()
         {
-            if (!Ready) return;
-            _animator.ResetTrigger(SwimTrigger);
-            _animator.ResetTrigger(FlyTrigger);
-            float phase = Random.value;
-            _animator.Play(IdleState, 0, phase);
-            if (_animator.layerCount > IdleBoostLayer) _animator.Play(IdleBoostState, IdleBoostLayer, phase);
+            if (_renderer != null) _renderer.SetPropertyBlock(null);
+        }
+
+        private void SetBoost(float value)
+        {
+            if (_renderer == null) return;
+            _renderer.GetPropertyBlock(_block);
+            _block.SetFloat(WagBoost, value);
+            _renderer.SetPropertyBlock(_block);
         }
     }
 }

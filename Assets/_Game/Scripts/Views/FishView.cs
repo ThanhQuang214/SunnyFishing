@@ -72,7 +72,7 @@ namespace SunnyFishing
             _current = GetComponentInParent<Current>();
             _board = GetComponentInParent<Board>();
             _colliders = GetComponents<Collider>();
-            _anim = new FishAnim(GetComponentInChildren<Animator>(true));
+            _anim = new FishAnim(Visual != null ? Visual.GetComponentInChildren<Renderer>(true) : null);
             _slots = GetComponent<FishSlotView>();
             if (Visual != null) { _visualPos = Visual.localPosition; _visualScale = Visual.localScale; }
             _fish.Taken += OnTaken;
@@ -287,12 +287,12 @@ namespace SunnyFishing
             Visual.localRotation = Quaternion.LookRotation(new Vector3(d.x, 0f, d.y));
         }
 
+        // Chỉ đổi sharedMaterial, không đụng MaterialPropertyBlock của FishAnim.
         private void ApplyColor()
         {
             if (_fish == null || Visual == null || _fish.Color == null) return;
             var material = _fish.Color.Material;
             if (material == null) return;
-            // ShadowProxy (Shadows Only) giữ M_Prop chung: không cần màu, không tạo override trên variant.
             foreach (var r in Visual.GetComponentsInChildren<Renderer>(true))
                 if (r.shadowCastingMode != ShadowCastingMode.ShadowsOnly && r.sharedMaterial != material) r.sharedMaterial = material;
         }
