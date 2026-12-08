@@ -22,9 +22,9 @@ namespace SunnyFishing
         private int _pass = -1;
         private bool _expected;
         private Bucket _next;
-        private bool _held;
-        private bool _landed;
-        private BucketView _waitFor;
+        private int _heldSlot = -1; // ô đã Hold / Expect (nhớ riêng vì Bind có thể đổi _slot giữa chừng → trả nhầm ô)
+        private int _expSlot = -1;
+        private bool _held => _heldSlot >= 0;
 
         private Vector3 PointPos
         {
@@ -57,12 +57,18 @@ namespace SunnyFishing
 
         private void Clear()
         {
-            StopWaiting();
             Release();
             _phase = Phase.None;
             _pass = -1;
             _next = null;
+            Land(); // trả phần chờ bay tới ô, không để rò
+        }
+
+        private void Land()
+        {
+            if (!_expected) return;
             _expected = false;
+            if (_slots != null) _slots.Land(_expSlot);
         }
 
         private void Bind(int slot)
@@ -73,6 +79,7 @@ namespace SunnyFishing
 
         private void OnWaiting(int slot)
         {
+            Clear(); // trạng thái mới thay chuỗi cũ (Run sẽ dừng nó) → trả phần giữ / phần chờ cũ
             Bind(slot);
             _phase = Phase.ToSlot;
             if (_config == null || !_view.Animated) { Rest(); return; }
@@ -87,8 +94,18 @@ namespace SunnyFishing
 
         private void OnResting(int slot)
         {
+            if (_held) UndoHold();
             Bind(slot);
             Rest();
+        }
+
+        // Cá đã được giao xô (đang giữ) mà Load đưa về ô = luật quay lui: bỏ giao xô, trả phần giữ.
+        // Cá đang bay vào ô thì để chuỗi chạy tiếp (chỉ bỏ _next); cá đã nghỉ chờ xô thì dừng chuỗi.
+        private void UndoHold()
+        {
+            _next = null;
+            if (_phase != Phase.ToSlot) _view.ResetPose();
+            Release();
         }
 
         private void Rest()
@@ -107,7 +124,7 @@ namespace SunnyFishing
             if (phase != Phase.Resting && via < 0) return false;
             _phase = Phase.None;
             _view.Expect(bucket);
-            if (phase == Phase.Resting && !InPlace(bucket)) Hold();
+            if (phase == Phase.Resting) Hold(); // xô đích có thể đi mất ngay sau đó → luôn giữ, FromSlot sẽ Release
             _view.Run(phase == Phase.Resting ? FromSlot(bucket) : ThroughSlot(bucket));
             return true;
         }
@@ -121,57 +138,38 @@ namespace SunnyFishing
             return true;
         }
 
-        private static bool InPlace(Bucket bucket)
-        {
-            var view = bucket.GetComponent<BucketView>();
-            return view == null || view.IsInPlace;
-        }
-
         // Ô vẫn đếm cá này tới lúc cất cánh (luật đã cất khỏi ô khi giao xô).
         private void Hold()
         {
             if (_held || _slots == null) return;
-            _held = true;
+            _heldSlot = _slot;
             _slots.Hold(_slot);
         }
 
         private void Release()
         {
             if (!_held) return;
-            _held = false;
-            if (_slots != null) _slots.Release(_slot);
+            int slot = _heldSlot;
+            _heldSlot = -1;
+            if (_slots != null) _slots.Release(slot);
         }
 
-        private void StopWaiting()
+        // Cá ở yên tới khi xô đích nhận được cá (xô vào chỗ, hoặc hình xô cũ ở chỗ đó đã POP); hoàn tác thì thôi đợi.
+        private IEnumerator WaitReady()
         {
-            if (_waitFor != null) _waitFor.Landed -= OnBucketLanded;
-            _waitFor = null;
-        }
-
-        private void OnBucketLanded() => _landed = true;
-
-        // Cá ở yên tới khi hình xô đã vào chỗ (xô đợi hình "Đầy!" hoặc đang trượt lên tàu); phát Landed cả khi xô bị cất.
-        private IEnumerator WaitBucket(Bucket bucket)
-        {
-            var view = bucket.GetComponent<BucketView>();
-            if (view == null || view.IsInPlace) yield break;
-            _landed = false;
-            _waitFor = view;
-            view.Landed += OnBucketLanded;
-            while (!_landed && !_view.Undone) yield return null;
-            StopWaiting();
+            while (!_view.TargetReady && !_view.Undone) yield return null;
         }
 
         private IEnumerator ToSlot()
         {
             _expected = _slots != null && _slots.Expect(_slot);
+            _expSlot = _slot;
             yield return _view.Depart();
             if (Aborted()) yield break;
             yield return _view.Hop(PointPos, _config.SlotFlyTime, true);
             if (Aborted()) yield break;
-            if (_expected && _slots != null) _slots.Land(_slot);
-            _expected = false;
-            if (_next != null && InPlace(_next)) { Release(); yield return Onward(_next); yield break; }
+            Land();
+            if (_next != null && _view.TargetReady) { Release(); yield return Onward(_next); yield break; }
             _phase = Phase.Resting;
             yield return _view.Land();
             Rest();
@@ -180,7 +178,7 @@ namespace SunnyFishing
 
         private IEnumerator FromSlot(Bucket bucket)
         {
-            yield return WaitBucket(bucket);
+            yield return WaitReady();
             if (Aborted()) yield break;
             Release();
             _view.Unpark(PointPos);
@@ -192,6 +190,8 @@ namespace SunnyFishing
             yield return _view.Depart();
             if (Aborted()) yield break;
             yield return _view.Hop(PointPos, _config.SlotFlyTime, true);
+            if (Aborted()) yield break;
+            yield return WaitReady();
             if (!Aborted()) yield return Onward(bucket);
         }
 

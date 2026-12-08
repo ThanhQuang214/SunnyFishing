@@ -139,6 +139,36 @@ namespace SunnyFishing.Tests
         }
 
         [Test]
+        public void StuckLosesEvenWhenAnotherColourHasBucketSpace()
+        {
+            Assert.IsTrue(LoadWithFreeColours(1), "Không màn nào có màu chưa có xô");
+            var bucketFish = BucketSpaceFish();
+            Assert.IsNotNull(bucketFish, "Không có cá màu có xô còn chỗ");
+            var free = FreeColours();
+            _ctx.Queue.Init(1, 2);
+            _ctx.Queue.Add(BoardFish(free[0], 2), free[0]);
+            Assert.Greater(_ctx.Boat.SpaceFor(bucketFish.Color), 0);
+            Assert.AreEqual(LevelStatus.Lost, new TurnResolver(_ctx, _session.Hints).Begin(), "Kẹt là thua ngay, dù xô màu khác còn chỗ");
+        }
+
+        [Test]
+        public void ColourWithBucketSpaceButNoSlotRejectsTap()
+        {
+            Assert.IsTrue(LoadWithFreeColours(1), "Không màn nào có màu chưa có xô");
+            var fish = BucketSpaceFish();
+            Assert.IsNotNull(fish, "Không có cá màu có xô còn chỗ");
+            var free = FreeColours();
+            _ctx.Queue.Init(1, 2);
+            _ctx.Queue.Add(BoardFish(free[0], 1), free[0]); // ô duy nhất giữ màu khác, chưa đầy
+            Assert.IsFalse(_ctx.Queue.HasSlotFor(fish.Color));
+            int shaken = 0;
+            foreach (var f in _ctx.Board.GetSchool(fish)) f.Blocked += () => shaken++;
+            _session.OnTap(fish);
+            Assert.AreEqual(0, _session.Moves, "Không ô nào nhận màu: chạm bị từ chối dù xô còn chỗ");
+            Assert.Greater(shaken, 0, "Đàn phải lắc");
+        }
+
+        [Test]
         public void UndoRestoresQueue()
         {
             Assert.IsTrue(LoadWithFreeColours(1), "Không màn nào có màu chưa có xô");
@@ -162,6 +192,16 @@ namespace SunnyFishing.Tests
             Assert.AreEqual(4, _ctx.Queue.SlotCount);
             Assert.IsFalse(_ctx.Queue.TryAddSlot(), "Tối đa 4 ô");
             Assert.AreEqual(4, FishQueue.MaxSlots);
+        }
+
+        private Fish BucketSpaceFish()
+        {
+            foreach (var m in _session.Hints.CollectMoves())
+            {
+                var f = m.Target.GetComponent<Fish>();
+                if (m.Action is TakeSchoolAction && f != null && _ctx.Boat.SpaceFor(f.Color) > 0) return f;
+            }
+            return null;
         }
 
         private string Dump()

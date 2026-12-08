@@ -129,6 +129,16 @@ namespace SunnyFishing
             if (_animator != null && isActiveAndEnabled) _animator.SetTrigger(ReceiveTrigger);
         }
 
+        /// <summary>Cá của lượt `session` có thể rơi vào ngay chưa? Xô còn trên tàu: phải đã vào chỗ; xô đã rời: hình của nó phải đứng
+        /// đầu hàng ở chỗ (không còn hình cũ hơn đang diễn). Không có hình (đã dừng / hết giờ) → true để cá không kẹt.</summary>
+        public bool CanCatch(int session)
+        {
+            if (session < 0) return true;
+            if (session == Session && isActiveAndEnabled) return IsInPlace;
+            var boatView = GetComponentInParent<BoatBucketsView>(true);
+            return boatView == null || boatView.CanCatchDeparted(this, session);
+        }
+
         /// <summary>SelectionView: giỏ đang được chọn (AC_Bucket lớp Select: nhấc lên, nhún lặp).</summary>
         public void SetSelected(bool on) => SetBool(SelectedBool, on);
 

@@ -81,9 +81,9 @@ namespace SunnyFishing.Tests
             Assert.IsFalse(freeShaken, "Đàn ra được cũng lắc");
         }
 
-        // Luật 1 (2026-12-07): thùng cách xa 3 ô cùng hàng vẫn chặn; cá khác màu cách 2 ô (ô liền trước trống) thì không.
+        // Luật 1 (2026-12-08): mọi ô phía trước cùng hàng phải trống — thùng cách 3 ô và cá khác màu cách 2 ô đều chặn.
         [UnityTest]
-        public IEnumerator CrateFarAheadBlocksButFarFishDoesNot()
+        public IEnumerator CrateAndFishFarAheadBothBlock()
         {
             _session.Load(2);
             yield return null;
@@ -94,13 +94,35 @@ namespace SunnyFishing.Tests
                 if (f.OnBoard && f.Color != fish.Color) { other = f; break; }
             other.PlaceAt(fish.Origin + dir * 2, ctx.Board);
             ctx.Board.Refresh();
-            Assert.IsTrue(ctx.Board.CanExit(fish, dir), "Cá khác màu ở xa phía trước không chặn");
+            Assert.IsFalse(ctx.Board.CanExit(fish, dir), "Cá khác màu ở xa phía trước cùng hàng phải chặn");
+            other.PlaceAt(new Vector2Int(int.MinValue / 2, 0), ctx.Board); // dời khỏi hàng để thử riêng thùng
+            ctx.Board.Refresh();
+            Assert.IsTrue(ctx.Board.CanExit(fish, dir));
 
             var crate = FindCrate(ctx);
             crate.PlaceAt(fish.Origin + dir * 3, ctx.Board);
             ctx.Board.Refresh();
             Assert.IsFalse(ctx.Board.CanExit(fish, dir), "Thùng cách 3 ô cùng hàng phải chặn");
             Assert.IsTrue(ctx.Board.CanExit(fish, dir, new HashSet<BoardItem> { crate }), "Vật cản trong tập bỏ qua thì không chặn");
+        }
+
+        // Cá đứng sau cá cùng lượt chạm: bị chặn khi lẻ loi, nhưng ra được nếu con trước nằm trong tập `ignore`.
+        [UnityTest]
+        public IEnumerator FishBehindLeavingFishExitsInSameTap()
+        {
+            _session.Load(2);
+            yield return null;
+            var board = _session.Context.Board;
+            Assert.IsTrue(FindRoomyExit(out var front, out var dir), "Màn 3 không có cá thoát được với 3 ô trống phía trước");
+            Fish back = null;
+            foreach (var f in board.Fish)
+                if (f.OnBoard && f != front) { back = f; break; }
+            var origin = front.Origin;
+            front.PlaceAt(origin + dir * 2, board);
+            back.PlaceAt(origin, board);
+            board.Refresh();
+            Assert.IsFalse(board.CanExit(back, dir), "Cá đứng ngay sau cá khác phải bị chặn");
+            Assert.IsTrue(board.CanExit(back, dir, new HashSet<BoardItem> { front }), "Con trước đi cùng lượt thì con sau phải ra được");
         }
 
         private bool FindRoomyExit(out Fish fish, out Vector2Int dir)

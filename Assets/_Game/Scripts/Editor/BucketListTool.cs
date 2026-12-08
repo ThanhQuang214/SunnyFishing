@@ -30,31 +30,31 @@ namespace SunnyFishing.Editor
         public static LevelData LastLevel { get; private set; }
         public static IReadOnlyList<BucketListResult> LastResults => Results;
 
-        public static string Search(int levelIndex, int seedFrom, int count, int randomRuns = DefaultRuns) =>
-            Begin(out var session) ? Search(session.LevelAt(levelIndex), seedFrom, count, randomRuns) : Report;
+        public static string Search(int levelIndex, int seedFrom, int count, int randomRuns = DefaultRuns, bool smart = false) =>
+            Begin(out var session) ? Search(session.LevelAt(levelIndex), seedFrom, count, randomRuns, smart) : Report;
 
         /// <summary>Thử `count` seed từ `seedFrom`; bảng xếp theo hợp lệ, tỉ lệ thắng bot ngẫu nhiên cao, ít xô lẻ.</summary>
-        public static string Search(LevelData data, int seedFrom, int count, int randomRuns = DefaultRuns)
+        public static string Search(LevelData data, int seedFrom, int count, int randomRuns = DefaultRuns, bool smart = false)
         {
             if (!Begin(out _)) return Report;
             Start(data, $"{data.name} — seed {seedFrom}..{seedFrom + count - 1}, đang lưu seed {data.Generator.Seed}", true);
             for (int i = 0; i < count; i++)
             {
                 int seed = seedFrom + i;
-                Steps.Enqueue(s => Collect(s.Evaluate(data, seed, randomRuns)));
+                Steps.Enqueue(s => Collect(SearchLog(data, s.Evaluate(data, seed, randomRuns, smart))));
             }
             return Started();
         }
 
-        public static string Apply(int levelIndex, int seed, int randomRuns = DefaultRuns) =>
-            Begin(out var session) ? Apply(session.LevelAt(levelIndex), seed, randomRuns) : Report;
+        public static string Apply(int levelIndex, int seed, int randomRuns = DefaultRuns, bool smart = false) =>
+            Begin(out var session) ? Apply(session.LevelAt(levelIndex), seed, randomRuns, smart) : Report;
 
         /// <summary>Tạo lại dãy xô của `seed` rồi ghi vào màn nếu hợp lệ.</summary>
-        public static string Apply(LevelData data, int seed, int randomRuns = DefaultRuns)
+        public static string Apply(LevelData data, int seed, int randomRuns = DefaultRuns, bool smart = false)
         {
             if (!Begin(out _)) return Report;
             Start(null, $"{data.name} — ghi seed {seed}", false);
-            Steps.Enqueue(s => Write(data, s.Evaluate(data, seed, randomRuns)));
+            Steps.Enqueue(s => Write(data, s.Evaluate(data, seed, randomRuns, smart)));
             return Started();
         }
 
@@ -78,6 +78,44 @@ namespace SunnyFishing.Editor
                 Steps.Enqueue(s => Row(data.name, s.Verify(data, randomRuns)));
             }
             return Started();
+        }
+
+        /// <summary>Đo danh sách xô đang lưu của mọi màn (không ghi lại): tham lam + thông minh + ngẫu nhiên + ms,
+        /// mỗi màn xong thì thêm một dòng vào Logs/balance.csv. Trả về ngay, chạy theo từng khung hình.</summary>
+        public static string MeasureAll(int randomRuns = DefaultRuns)
+        {
+            if (!Begin(out var session)) return Report;
+            Start(null, "Đo cân bằng danh sách đang lưu", false);
+            BalanceCsv.Reset(BalanceCsv.MeasureFile, BalanceCsv.MeasureHeader);
+            for (int i = 0; i < session.LevelCount; i++)
+            {
+                int index = i;
+                var data = session.LevelAt(i);
+                Steps.Enqueue(s => Row(data.name, MeasureLog(index, data, s.Verify(data, randomRuns))));
+            }
+            return Started();
+        }
+
+        /// <summary>Đo danh sách đang lưu của một màn, thêm một dòng vào Logs/balance.csv (không xoá file).</summary>
+        public static string MeasureLevel(int levelIndex, int randomRuns = DefaultRuns)
+        {
+            if (!Begin(out var session)) return Report;
+            var data = session.LevelAt(levelIndex);
+            Start(null, $"Đo {data.name}", false);
+            Steps.Enqueue(s => Row(data.name, MeasureLog(levelIndex, data, s.Verify(data, randomRuns))));
+            return Started();
+        }
+
+        private static BucketListResult MeasureLog(int index, LevelData data, BucketListResult r)
+        {
+            BalanceCsv.Append(BalanceCsv.MeasureFile, BalanceCsv.MeasureLine(index, data, r));
+            return r;
+        }
+
+        private static BucketListResult SearchLog(LevelData data, BucketListResult r)
+        {
+            BalanceCsv.Append(BalanceCsv.SearchFile, BalanceCsv.SearchLine(data, r), BalanceCsv.SearchHeader);
+            return r;
         }
 
         /// <summary>Ghi dãy xô của một kết quả đã có (không chạy lại) nếu hợp lệ; trả về dòng báo.</summary>
@@ -115,7 +153,7 @@ namespace SunnyFishing.Editor
         {
             (LastLevel, _title, _sort) = (level, title, sort);
             Results.Clear();
-            _report = new StringBuilder(title).AppendLine().AppendLine("seed|hợp lệ|bộ sinh|danh sách|nước|ngẫu nhiên %|xô|xô ≤2|lỗi sức chứa");
+            _report = new StringBuilder(title).AppendLine().AppendLine("seed|hợp lệ|bộ sinh|tham lam|thông minh|nước (tham lam/thông minh)|ngẫu nhiên %|xô|xô ≤2|lỗi sức chứa");
             Report = "";
             EditorApplication.update -= Tick;
             EditorApplication.update += Tick;
@@ -178,7 +216,7 @@ namespace SunnyFishing.Editor
         }
 
         private static string Row(string key, BucketListResult r) =>
-            $"{key}|{Mark(r.Valid)}|{Mark(r.GeneratorWon)}|{Mark(r.ListWon)}|{r.GreedyMoves}|" +
+            $"{key}|{Mark(r.Valid)}|{Mark(r.GeneratorWon)}|{Mark(r.GreedyWon)}|{Mark(r.SmartWon)}|{r.GreedyMoves}/{r.SmartMoves}|" +
             $"{r.RandomRate} ({r.RandomWins}/{r.RandomRuns})|{r.Buckets.Count}|{r.SmallBuckets}|{r.CapacityError}\n";
 
         private static string Mark(bool ok) => ok ? "✓" : "✗";

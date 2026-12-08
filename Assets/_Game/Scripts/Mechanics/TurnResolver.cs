@@ -120,6 +120,7 @@ namespace SunnyFishing
         private LevelStatus Status()
         {
             if (IsWon()) return LevelStatus.Won;
+            if (_ctx.Queue.IsStuck(_ctx.Boat)) return LevelStatus.Lost; // luật 16: kẹt là thua ngay
             return _hints.HasMove() ? LevelStatus.Playing : LevelStatus.Lost;
         }
     }

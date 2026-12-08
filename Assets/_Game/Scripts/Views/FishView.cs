@@ -101,11 +101,7 @@ namespace SunnyFishing
 
         private void OnTaken(Bucket bucket)
         {
-            if (!Animated)
-            {
-                gameObject.SetActive(false);
-                return;
-            }
+            if (!Animated) { gameObject.SetActive(false); return; }
             // Cá đang nghỉ / bay tới ô đợi / bay qua ô đợi: FishSlotView lo đường bay.
             if (_slots != null && _slots.TryTake(bucket)) return;
             Expect(bucket);
@@ -125,6 +121,9 @@ namespace SunnyFishing
             _target = bucket.GetComponent<BucketView>();
             if (_target != null) _targetSession = _target.Expect();
         }
+
+        /// <summary>Xô đích đã nhận được cá chưa (xô còn trên tàu: đã vào chỗ; xô đã rời: hình của nó đang đứng đầu hàng chỗ).</summary>
+        public bool TargetReady => _target == null || _target.CanCatch(_targetSession);
 
         public bool Flying => _fly != null;
 

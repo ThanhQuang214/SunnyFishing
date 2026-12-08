@@ -113,7 +113,7 @@ namespace SunnyFishing
             return false;
         }
 
-        /// <summary>Cá thoát được theo hướng `dir`: không bị khoá, ô phía trước trống và không vật cản nào cùng hàng tới mép lưới.</summary>
+        /// <summary>Cá thoát được theo hướng `dir`: không bị khoá, mọi ô phía trước cùng hàng tới mép lưới đều trống (cá khác, vật cản đều chặn; chỉ vật trong `ignore` — cá cùng lượt chạm — không chặn).</summary>
         public bool CanExit(Fish fish, Vector2Int dir, HashSet<BoardItem> ignore = null)
         {
             if (!fish.OnBoard || !fish.CanTake() || IsLocked(fish)) return false;
@@ -130,7 +130,7 @@ namespace SunnyFishing
         private bool BlocksPathAt(Vector2Int cell, HashSet<BoardItem> ignore)
         {
             foreach (var item in ItemsAt(cell))
-                if (item.OnBoard && item.BlocksPath && (ignore == null || !ignore.Contains(item))) return true;
+                if (item.OnBoard && (item.BlocksCell || item.BlocksPath) && (ignore == null || !ignore.Contains(item))) return true;
             return false;
         }
 

@@ -56,7 +56,7 @@ namespace SunnyFishing.Editor
         // Bảng: seed · hợp lệ · bot ngẫu nhiên % · số xô · xô lẻ (≤ 2) · nút Ghi.
         private void DrawResults(LevelData data)
         {
-            EditorGUILayout.LabelField("seed   hợp lệ   ngẫu nhiên   xô   xô ≤2", EditorStyles.miniBoldLabel);
+            EditorGUILayout.LabelField("seed   hợp lệ   ngẫu nhiên   xô   xô ≤2   (tham lam)", EditorStyles.miniBoldLabel);
             foreach (var r in BucketListTool.LastResults) DrawRow(data, r);
         }
 
@@ -69,6 +69,7 @@ namespace SunnyFishing.Editor
             EditorGUILayout.LabelField($"{r.RandomRate}%", GUILayout.Width(40));
             EditorGUILayout.LabelField($"{r.Buckets.Count}", GUILayout.Width(26));
             EditorGUILayout.LabelField($"{r.SmallBuckets}", GUILayout.Width(26));
+            EditorGUILayout.LabelField(r.GreedyWon ? "G✓" : "G✗", GUILayout.Width(26));
             GUI.enabled = r.Valid;
             if (GUILayout.Button("Ghi", GUILayout.Width(44))) _lastWrite = BucketListTool.Write(data, r);
             GUI.enabled = true;

@@ -92,8 +92,7 @@ namespace SunnyFishing
 
         private void OnLoaded()
         {
-            System.Array.Clear(_pending, 0, _pending.Length);
-            System.Array.Clear(_held, 0, _held.Length);
+            // Loaded bắn cả khi bot/gợi ý Load mô phỏng: _pending/_held thuộc FishSlotView (tự trả ở Clear) → chỉ làm tươi.
             Refresh(false);
         }
 

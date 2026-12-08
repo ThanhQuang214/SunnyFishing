@@ -12,6 +12,8 @@ namespace SunnyFishing
         private const float UnlockWeight = 2f;
         // Cá phải nằm đợi trong ô: bot tham lam tránh chiếm ô đợi khi còn nước khác.
         private const float WaitPenalty = 50f;
+        // Làm hàng đợi kẹt = thua ngay (luật 16).
+        private const float StuckPenalty = 10000f;
 
         private readonly HashSet<BoardItem> _removed = new HashSet<BoardItem>();
         private readonly List<Fish> _taken = new List<Fish>();
@@ -84,7 +86,8 @@ namespace SunnyFishing
             var receivers = Ctx.Boat.ReceiversFor(fish.Color);
             bool fills = receivers.Count > 0 && n >= receivers[0].SpaceFor(fish.Color);
             bool waits = n > Ctx.Boat.SpaceFor(fish.Color);
-            return n + UnlockWeight * CountUnlocked() + (fills ? FillBonus : 0f) - (waits ? WaitPenalty : 0f);
+            float stuck = Ctx.Queue.WouldStick(Ctx.Boat, fish.Color, n - Ctx.Boat.SpaceFor(fish.Color)) ? StuckPenalty : 0f;
+            return n + UnlockWeight * CountUnlocked() + (fills ? FillBonus : 0f) - (waits ? WaitPenalty : 0f) - stuck;
         }
 
         // Số cá (không bị lấy) đứng ngay sau một ô vừa trống: lượt sau có thể thoát.

@@ -25,6 +25,7 @@ namespace SunnyFishing
         [SerializeField, Min(0f)] private float _catchTimeout = 0.6f;
 
         private readonly List<BucketGhostView> _ghosts = new List<BucketGhostView>();
+        private int _seq;
         private Boat _boat;
         private ComboCounter _combo;
 
@@ -60,6 +61,22 @@ namespace SunnyFishing
                 if (g.Busy && g.Owner == view && g.Session == session) g.Catch();
         }
 
+        /// <summary>Hình `ghost` là hình cũ nhất còn diễn ở chỗ của nó (xô sau ở cùng chỗ đợi hình trước POP mới hiện).</summary>
+        public bool IsFront(BucketGhostView ghost)
+        {
+            foreach (var g in _ghosts)
+                if (g != ghost && g.Busy && g.transform.parent == ghost.transform.parent && g.Seq < ghost.Seq) return false;
+            return true;
+        }
+
+        /// <summary>Cá bay tới xô `view` lượt `session` đã rời tàu: được rơi vào khi hình của nó đứng đầu hàng (hoặc không còn hình).</summary>
+        public bool CanCatchDeparted(BucketView view, int session)
+        {
+            foreach (var g in _ghosts)
+                if (g.Busy && g.Owner == view && g.Session == session) return IsFront(g);
+            return true;
+        }
+
         private void OnDeparted(int slot, Bucket bucket)
         {
             if (_config == null || _config.InstantMode || _ghostPrefab == null || !isActiveAndEnabled) return;
@@ -67,7 +84,9 @@ namespace SunnyFishing
             int pending = view != null ? view.Pending : 0;
             float timeout = _config.FishArriveTime + _catchTimeout;
             var visit = new BucketGhostView.Visit(bucket, view, pending, _combo != null ? _combo.Level : 0);
-            FreeGhost().Play(visit, bucket.transform.parent, timeout, _config.BucketFullTime);
+            var ghost = FreeGhost();
+            ghost.Join(this, ++_seq);
+            ghost.Play(visit, bucket.transform.parent, timeout, _config.BucketFullTime);
         }
 
         private void OnRestored()
