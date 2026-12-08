@@ -5,7 +5,7 @@ namespace SunnyFishing.Editor
     public class LevelMap
     {
         public const char Water = '.';
-        public const int MaxSize = 20;
+        public const int MaxSize = 24;
 
         private readonly char[,] _cells;
 

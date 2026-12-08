@@ -20,6 +20,9 @@ namespace SunnyFishing
         [Tooltip("Tầm raycast (m).")]
         [SerializeField, Min(1f)] private float _maxDistance = 200f;
 
+        [Tooltip("Chạm trượt cá: chọn cá cách điểm chạm tối đa bấy nhiêu ô (tính từ mép ô).")]
+        [SerializeField, Range(0f, 1f)] private float _snapCells = 0.5f;
+
         private void OnEnable()
         {
             _tap.performed += OnTap;
@@ -42,7 +45,16 @@ namespace SunnyFishing
             if (IsOverUi(position)) return;
             var ray = _camera.ScreenPointToRay(position);
             bool hit = Physics.Raycast(ray, out var info, _maxDistance, _layers);
-            _session.OnTap(hit ? info.collider : null, ray);
+            Component target = hit ? info.collider : null;
+            if (target == null) target = NearestFish(ray);
+            _session.OnTap(target, ray);
+        }
+
+        // Ô chỉ ~2.5 mm trên máy 26 cột: chạm trượt collider thì chọn cá gần nhất trong tầm _snapCells ô.
+        private Fish NearestFish(Ray ray)
+        {
+            var ctx = _session.Context;
+            return ctx == null || ctx.Board == null ? null : ctx.Board.NearestFish(ray, _snapCells);
         }
 
         // Chạm vào nút / popup thì không lọt xuống bàn (IsPointerOverGameObject không dùng được trong callback Input System).

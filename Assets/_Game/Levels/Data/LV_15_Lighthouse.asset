@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2aaa77b3392f4b04f8da5937a258aa06, type: 3}
-  m_Name: LV_12_Lighthouse
+  m_Name: LV_15_Lighthouse
   m_EditorClassIdentifier: 
   _displayName: "H\u1EA3i \u0111\u0103ng"
   _thumbnail: {fileID: 21300000, guid: 83e9548b6da003a429015dde268b3cc7, type: 3}

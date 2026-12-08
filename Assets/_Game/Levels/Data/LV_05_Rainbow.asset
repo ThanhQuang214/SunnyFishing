@@ -32,11 +32,6 @@ MonoBehaviour:
   - ...............
   _obstacles:
   - Kind: 1
-    Cell: {x: 8, y: 11}
-    Size: {x: 3, y: 1}
-    Cells: []
-    Counter: 0
-  - Kind: 1
     Cell: {x: 10, y: 0}
     Size: {x: 3, y: 1}
     Cells: []
@@ -44,6 +39,21 @@ MonoBehaviour:
   - Kind: 1
     Cell: {x: 14, y: 3}
     Size: {x: 1, y: 3}
+    Cells: []
+    Counter: 0
+  - Kind: 1
+    Cell: {x: 7, y: 11}
+    Size: {x: 1, y: 1}
+    Cells: []
+    Counter: 0
+  - Kind: 1
+    Cell: {x: 8, y: 11}
+    Size: {x: 1, y: 1}
+    Cells: []
+    Counter: 0
+  - Kind: 1
+    Cell: {x: 9, y: 11}
+    Size: {x: 1, y: 1}
     Cells: []
     Counter: 0
   _baskets: []

@@ -55,7 +55,7 @@ namespace SunnyFishing.Tests
             _ctx.Queue.Init(3, 5);
             _ctx.Queue.Add(BoardFish(color, 2), color);
             var fish = TappableFish(color);
-            int taken = Mathf.Min(Reach(_ctx.Board.GetSchool(fish)), _ctx.Queue.SpaceFor(color));
+            int taken = Mathf.Min(Reach(_ctx.Board.GetSchool(fish)), _ctx.Queue.SlotRoom(color)); // chỉ một ô (luật 2)
             _session.OnTap(fish);
             Assert.AreEqual(Mathf.Min(5, 2 + taken), _ctx.Queue.FishIn(0).Count, "Phải dồn vào ô cũ trước");
             Assert.AreEqual(2 + taken - _ctx.Queue.FishIn(0).Count, _ctx.Queue.FishIn(1).Count);
@@ -63,7 +63,7 @@ namespace SunnyFishing.Tests
         }
 
         [Test]
-        public void ColourWithBucketOnlyOverflowWaits()
+        public void ColourWithBucketTakesOnlyBucketSpace()
         {
             Assert.IsTrue(LoadWithOverflow(out var fish, out int space, out int reach), "Không màn nào có đàn lớn hơn chỗ trong xô");
             _ctx.Queue.Init(3, Cap);
@@ -74,9 +74,37 @@ namespace SunnyFishing.Tests
                 f.Taken += _ => taken++;
             }
             _session.OnTap(fish);
-            int expectedWait = Mathf.Min(reach - space, Cap);
-            Assert.AreEqual(expectedWait, waited, "Chỉ phần dư mới nằm đợi");
-            Assert.GreaterOrEqual(taken, space, "Cá còn chỗ trong xô phải lên xô");
+            Assert.AreEqual(0, waited, "Có xô cùng màu: không con nào nằm lại ô đợi");
+            Assert.AreEqual(0, _ctx.Queue.FishCount);
+            Assert.AreEqual(space, taken, "Lấy đúng chỗ còn của xô");
+        }
+
+        [Test]
+        public void NoBucketFillsOnlyRoomOfSameColourSlot()
+        {
+            Assert.IsTrue(LoadWithFreeColours(1), "Không màn nào có màu chưa có xô");
+            var color = FreeColours()[0];
+            _ctx.Queue.Init(3, 10);
+            int held = Mathf.Min(6, CountOf(color) - 1); // màn ít cá màu này thì giữ ít hơn 6
+            _ctx.Queue.Add(BoardFish(color, held), color);
+            var fish = TappableFish(color);
+            int expected = Mathf.Min(Reach(_ctx.Board.GetSchool(fish)), 10 - held);
+            _session.OnTap(fish);
+            Assert.AreEqual(held + expected, _ctx.Queue.FishIn(0).Count, "Đúng chỗ còn của ô cùng màu, không chia sang ô khác");
+            Assert.AreEqual(0, _ctx.Queue.FishIn(1).Count);
+            Assert.AreEqual(0, _ctx.Queue.FishIn(2).Count);
+        }
+
+        [Test]
+        public void NoBucketNoSlotTakesOneEmptySlotCapacity()
+        {
+            Assert.IsTrue(LoadWithFreeColours(1), "Không màn nào có màu chưa có xô");
+            var fish = TappableFish(FreeColours()[0]);
+            _ctx.Queue.Init(3, 10);
+            int expected = Mathf.Min(Reach(_ctx.Board.GetSchool(fish)), 10);
+            _session.OnTap(fish);
+            Assert.AreEqual(expected, _ctx.Queue.FishIn(0).Count, "Cả lượt vào một ô trống");
+            Assert.AreEqual(expected, _ctx.Queue.FishCount, "Không chia sang ô thứ hai");
         }
 
         [Test]

@@ -39,8 +39,8 @@ namespace SunnyFishing.Tests
             yield return null;
             var school = SchoolOf("R");
             var ctx = _session.Context;
-            int space = ctx.Boat.SpaceFor(school[0].Color) + ctx.Queue.SpaceFor(school[0].Color); // xô + ô đợi (luật 16)
-            Assert.Less(space, Reach(school), "Màn thử phải có đàn đỏ nhiều hơn chỗ trong xô và ô đợi");
+            int space = ctx.Boat.SpaceFor(school[0].Color); // có xô cùng màu → chỉ lấy đúng chỗ xô (luật 2)
+            Assert.Less(space, Reach(school), "Màn thử phải có đàn đỏ nhiều hơn chỗ trong xô");
             Fish top = school[0], bottom = school[0];
             foreach (var f in school)
             {

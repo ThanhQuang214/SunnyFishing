@@ -7,8 +7,9 @@ namespace SunnyFishing
     /// Lỗi = màn không dựng/chơi đúng được; cảnh báo = lệch quy ước thiết kế. Dùng trong Level Editor và PlayMode test.</summary>
     public class LevelValidator
     {
-        public const int MaxPicture = 20;
-        public const int FishBudget = 115;
+        public const int MaxPicture = 24;
+        // Cá là mesh tĩnh 284 tam giác, không Animator (I4) → nới 115 → 400; cần xác nhận trên máy thật (Nubia Neo 2).
+        public const int FishBudget = 400;
         private const char Water = '.';
 
         private readonly LevelKit _kit;

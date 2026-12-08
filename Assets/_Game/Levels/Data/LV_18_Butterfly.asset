@@ -33,11 +33,6 @@ MonoBehaviour:
   - .................
   _obstacles:
   - Kind: 1
-    Cell: {x: 3, y: 0}
-    Size: {x: 2, y: 1}
-    Cells: []
-    Counter: 0
-  - Kind: 1
     Cell: {x: 2, y: 13}
     Size: {x: 3, y: 1}
     Cells: []
@@ -65,6 +60,16 @@ MonoBehaviour:
     - {x: 2, y: 0}
     - {x: 3, y: 0}
     Counter: 4
+  - Kind: 1
+    Cell: {x: 5, y: 0}
+    Size: {x: 1, y: 1}
+    Cells: []
+    Counter: 0
+  - Kind: 1
+    Cell: {x: 6, y: 0}
+    Size: {x: 1, y: 1}
+    Cells: []
+    Counter: 0
   _baskets:
   - Color: {fileID: 11400000, guid: a54ce5eb633ccc24c84843b81b954038, type: 2}
     Count: 6

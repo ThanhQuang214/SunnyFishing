@@ -72,17 +72,16 @@ namespace SunnyFishing
             Changed?.Invoke();
         }
 
-        /// <summary>Chỗ trống cho màu `color`: chỗ còn lại các ô cùng màu + sức chứa một ô trống (nếu còn).</summary>
-        public int SpaceFor(FishColor color)
+        /// <summary>Chỗ còn của MỘT ô sẽ nhận cá màu `color`: ô đang giữ màu đó còn chỗ (số nhỏ trước), không thì ô trống đầu tiên.
+        /// Trùng đúng ô mà Add() lấp đầu tiên; một lần chạm không bao giờ chia ra hai ô.</summary>
+        public int SlotRoom(FishColor color)
         {
-            int space = 0;
-            bool anyEmpty = false;
             for (int i = 0; i < _count; i++)
-            {
-                if (_slots[i].Fish.Count == 0) anyEmpty = true;
-                else if (_slots[i].Color == color) space += Mathf.Max(0, _capacity - _slots[i].Fish.Count);
-            }
-            return space + (anyEmpty ? _capacity : 0);
+                if (_slots[i].Fish.Count > 0 && _slots[i].Color == color && _slots[i].Fish.Count < _capacity)
+                    return _capacity - _slots[i].Fish.Count;
+            for (int i = 0; i < _count; i++)
+                if (_slots[i].Fish.Count == 0) return _capacity;
+            return 0;
         }
 
         /// <summary>Có ô cho màu `color` đi qua: ô đang giữ màu đó hoặc ô trống (luật 2: mọi cá phải qua ô đợi).</summary>
@@ -93,8 +92,14 @@ namespace SunnyFishing
             return false;
         }
 
-        /// <summary>Chỗ nhận được cho màu `color` lúc này: 0 nếu không có ô cho màu đó, còn không = chỗ xô trên tàu + chỗ ô đợi.</summary>
-        public int Room(Boat boat, FishColor color) => HasSlotFor(color) ? boat.SpaceFor(color) + SpaceFor(color) : 0;
+        /// <summary>Số cá một lần chạm được lấy (tối đa): 0 nếu không ô nào cho màu đi qua; có xô cùng màu còn chỗ → đúng chỗ xô (cá chỉ bay qua ô);
+        /// không có xô → đúng chỗ còn của một ô đợi (SlotRoom).</summary>
+        public int Room(Boat boat, FishColor color)
+        {
+            if (!HasSlotFor(color)) return 0;
+            int boatSpace = boat.SpaceFor(color);
+            return boatSpace > 0 ? boatSpace : SlotRoom(color);
+        }
 
         /// <summary>Đoán: gửi cá màu `color` mà `overflow` con phải nằm đợi thì hàng đợi có kẹt không (bot dùng để tránh nước thua ngay).</summary>
         public bool WouldStick(Boat boat, FishColor color, int overflow)
@@ -110,7 +115,7 @@ namespace SunnyFishing
             return empties - (overflow > sameRoom ? 1 : 0) <= 0;
         }
 
-        /// <summary>Đưa cá vừa lấy lên tàu: phần vừa chỗ xô lên xô ngay, phần còn lại vào ô đợi. Gọi với số cá ≤ Room.</summary>
+        /// <summary>Đưa cá vừa lấy lên tàu: phần vừa chỗ xô lên xô ngay; phần dư (chỉ khi không có xô cùng màu) vào một ô đợi. Gọi với số cá ≤ Room.</summary>
         public void Send(Boat boat, List<Fish> fish, FishColor color)
         {
             int direct = Mathf.Min(fish.Count, boat.SpaceFor(color));
