@@ -20,6 +20,19 @@ namespace SunnyFishing
             return moves;
         }
 
+        /// <summary>Chơi bằng RolloutSearch (thử chơi tới cuối màn); trả về số nước đã đi.</summary>
+        public static int PlaySmart(LevelSession session)
+        {
+            var search = new RolloutSearch(session.Context, session.Hints, new TurnResolver(session.Context, session.Hints));
+            int moves = 0;
+            while (session.Status == LevelStatus.Playing && moves < MaxMoves && search.TryBest(out var move))
+            {
+                session.Perform(move);
+                moves++;
+            }
+            return moves;
+        }
+
         /// <summary>Chơi ngẫu nhiên màn đang mở; true nếu thắng.</summary>
         public static bool PlayRandom(LevelSession session, System.Random rng)
         {

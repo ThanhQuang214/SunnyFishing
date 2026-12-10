@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _top: {fileID: 21300000, guid: 9dc1a2804292a314cb9094319e0a567d, type: 3}
   _bottom: {fileID: 21300000, guid: 3301aafa857210d4287a6bf04106a3a0, type: 3}
-  _topFill: {r: 0.642415, g: 0.84232575, b: 0.37047762, a: 1}
-  _bottomFill: {r: 0.99712646, g: 0.854462, b: 0.47800887, a: 1}
+  _topFill: {r: 0.48235294, g: 0.6313726, b: 0.2784314, a: 1}
+  _bottomFill: {r: 0.7490196, g: 0.6392157, b: 0.36078432, a: 1}

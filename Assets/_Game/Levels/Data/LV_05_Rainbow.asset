@@ -32,11 +32,6 @@ MonoBehaviour:
   - ...............
   _obstacles:
   - Kind: 1
-    Cell: {x: 8, y: 11}
-    Size: {x: 3, y: 1}
-    Cells: []
-    Counter: 0
-  - Kind: 1
     Cell: {x: 10, y: 0}
     Size: {x: 3, y: 1}
     Cells: []
@@ -46,55 +41,81 @@ MonoBehaviour:
     Size: {x: 1, y: 3}
     Cells: []
     Counter: 0
+  - Kind: 1
+    Cell: {x: 7, y: 11}
+    Size: {x: 1, y: 1}
+    Cells: []
+    Counter: 0
+  - Kind: 1
+    Cell: {x: 8, y: 11}
+    Size: {x: 1, y: 1}
+    Cells: []
+    Counter: 0
+  - Kind: 1
+    Cell: {x: 9, y: 11}
+    Size: {x: 1, y: 1}
+    Cells: []
+    Counter: 0
   _baskets: []
+  _targets: []
   _boatPrefab: {fileID: 746950590175134629, guid: 10b4fb6dcf2800546b97bff8681ca89e,
     type: 3}
   _direction: 0
   _turnsPerRotation: 8
+  _waitSlots: 3
+  _waitCapacity: 14
   _buckets:
-  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
-    Capacity: 15
   - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
-    Capacity: 15
+    Capacity: 17
   - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
     Capacity: 4
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 13
   - Color: {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 1
-  - Color: {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664, type: 2}
-    Capacity: 1
-  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
     Capacity: 2
   - Color: {fileID: 11400000, guid: 9d4c9a473ae6be14f8645a09700c7486, type: 2}
     Capacity: 7
-  - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
-    Capacity: 7
-  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
-    Capacity: 4
+  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+    Capacity: 2
   - Color: {fileID: 11400000, guid: 9d4c9a473ae6be14f8645a09700c7486, type: 2}
+    Capacity: 4
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
     Capacity: 1
   - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
-    Capacity: 2
+    Capacity: 4
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 5
+  - Color: {fileID: 11400000, guid: 9d4c9a473ae6be14f8645a09700c7486, type: 2}
+    Capacity: 6
   - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 12
-  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 6
+  - Color: {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664, type: 2}
+    Capacity: 6
+  - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
+    Capacity: 4
+  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+    Capacity: 4
+  - Color: {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664, type: 2}
+    Capacity: 2
+  - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
     Capacity: 3
-  - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664, type: 2}
-    Capacity: 8
   - Color: {fileID: 11400000, guid: a2bddf029204489429b007fda952c458, type: 2}
     Capacity: 3
-  - Color: {fileID: 11400000, guid: 9d4c9a473ae6be14f8645a09700c7486, type: 2}
-    Capacity: 9
+  - Color: {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664, type: 2}
+    Capacity: 1
   - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
-    Capacity: 4
+    Capacity: 2
+  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+    Capacity: 3
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 1
+  - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
+    Capacity: 2
   _generator:
-    Seed: 71
+    Seed: 1004
     CapMin: 11
     CapMax: 17
     Slack: 2
-    Blind: 2
-    MaxDeficit: 2
+    Blind: 0
+    MaxDeficit: 1
     Depth: 1

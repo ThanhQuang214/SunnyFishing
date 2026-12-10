@@ -63,17 +63,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Fish_B
       objectReference: {fileID: 0}
-    - target: {fileID: 3608630765836487914, guid: 78f9360c66776b44aa22d66e91460acc,
-        type: 3}
-      propertyPath: m_Materials.Array.data[0]
-      value: 
-      objectReference: {fileID: 2100000, guid: 7f5e73d6c28f1a54b893aee674333454, type: 2}
     - target: {fileID: 6549701341709925889, guid: 78f9360c66776b44aa22d66e91460acc,
         type: 3}
       propertyPath: _color
       value: 
       objectReference: {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664,
         type: 2}
+    - target: {fileID: 7765265770949989291, guid: 78f9360c66776b44aa22d66e91460acc,
+        type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 2100000, guid: 7f5e73d6c28f1a54b893aee674333454, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

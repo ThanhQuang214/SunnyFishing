@@ -63,6 +63,8 @@ namespace SunnyFishing.Tests
                 checks++;
             }
             ctx.Boat.Departed -= OnDeparted;
+            // Luật 16 (mọi cá qua ô đợi): bot tham lam có thể thua sớm trước khi có xô rời tàu; khi đó không có gì để kiểm.
+            if (checks == 0 && _session.Status == LevelStatus.Lost) Assert.Inconclusive($"Màn {level + 1}: bot thua sau {_session.Moves} nước, chưa có nước khó");
             Assert.Greater(checks, 0, $"Màn {level + 1}: không có nước nào để kiểm hoàn tác");
         }
 
@@ -98,6 +100,14 @@ namespace SunnyFishing.Tests
             sb.Append("| queue ");
             foreach (var q in ctx.Spawner.Queue)
                 sb.Append(q.IsBasket ? $"B{q.Basket.GetInstanceID()}:{q.FishLeft}" : $"{q.Color.name}:{q.Capacity}").Append(' ');
+            var wait = ctx.Queue;
+            sb.Append($"| wait {wait.SlotCount}x{wait.Capacity} ");
+            for (int i = 0; i < wait.SlotCount; i++)
+            {
+                sb.Append(wait.ColorOf(i) != null ? wait.ColorOf(i).name : "-").Append(':');
+                foreach (var f in wait.FishIn(i)) sb.Append(f.GetInstanceID()).Append(',');
+                sb.Append(' ');
+            }
             sb.Append($"| current {ctx.Current.Direction}:{ctx.Current.TurnsLeft} | combo {(ctx.Combo != null ? ctx.Combo.Level : -1)}");
             return sb.ToString();
         }

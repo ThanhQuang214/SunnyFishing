@@ -68,6 +68,8 @@ MonoBehaviour:
     type: 3}
   _direction: 0
   _turnsPerRotation: 0
+  _waitSlots: 2
+  _waitCapacity: 4
   _buckets:
   - Color: {fileID: 11400000, guid: a2bddf029204489429b007fda952c458, type: 2}
     Capacity: 17

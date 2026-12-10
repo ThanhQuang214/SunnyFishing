@@ -26,7 +26,7 @@ namespace SunnyFishing
                     if (!_session.Hints.TryBest(out var move)) return null;
                     return move.Source != null ? move.Source : move.Target;
                 case TutorialPoint.Boat: return ctx.Boat;
-                case TutorialPoint.Ramp: return ctx.Boat.Ramp;
+                case TutorialPoint.WaitArea: return ctx.Boat.WaitArea;
                 case TutorialPoint.Blocked: return FindBlocked(ctx);
                 case TutorialPoint.Obstacle: return FindObstacle(ctx.Board, kind);
                 case TutorialPoint.TurnChip: return _turnChip;

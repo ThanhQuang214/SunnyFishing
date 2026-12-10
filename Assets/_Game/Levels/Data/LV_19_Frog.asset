@@ -72,33 +72,47 @@ MonoBehaviour:
     Counter: 4
   _baskets: []
   _targets: []
-  _boatPrefab: {fileID: 2483671856144576370, guid: 45fa740f6157ae84c9cde7dce95d0bdb,
+  _boatPrefab: {fileID: 746950590175134629, guid: 10b4fb6dcf2800546b97bff8681ca89e,
     type: 3}
   _direction: 0
   _turnsPerRotation: 6
+  _waitSlots: 3
+  _waitCapacity: 14
   _buckets:
   - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
     Capacity: 18
-  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
-    Capacity: 16
   - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 18
-  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 8
-  - Color: {fileID: 11400000, guid: a54ce5eb633ccc24c84843b81b954038, type: 2}
-    Capacity: 2
-  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 5
-  - Color: {fileID: 11400000, guid: d55c653a440c6f94a9275703fe8de454, type: 2}
-    Capacity: 19
-  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
-    Capacity: 15
+    Capacity: 13
   - Color: {fileID: 11400000, guid: 03f0f843386211542978ff4b80358664, type: 2}
     Capacity: 2
-  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 8
+  - Color: {fileID: 11400000, guid: a54ce5eb633ccc24c84843b81b954038, type: 2}
+    Capacity: 1
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 7
+  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
     Capacity: 9
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 1
+  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+    Capacity: 13
+  - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
+    Capacity: 8
+  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+    Capacity: 5
+  - Color: {fileID: 11400000, guid: 687ee7af43c017447a34e15a6fad411f, type: 2}
+    Capacity: 1
+  - Color: {fileID: 11400000, guid: d55c653a440c6f94a9275703fe8de454, type: 2}
+    Capacity: 14
+  - Color: {fileID: 11400000, guid: d55c653a440c6f94a9275703fe8de454, type: 2}
+    Capacity: 5
+  - Color: {fileID: 11400000, guid: 995a57574ab88e8409f10dc506e4c96c, type: 2}
+    Capacity: 6
+  - Color: {fileID: 11400000, guid: a54ce5eb633ccc24c84843b81b954038, type: 2}
+    Capacity: 1
   _generator:
-    Seed: 287
+    Seed: 1009
     CapMin: 12
     CapMax: 18
     Slack: 6

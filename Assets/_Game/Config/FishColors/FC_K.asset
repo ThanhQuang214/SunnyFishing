@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _code: K
   _displayName: "H\u1ED3ng"
-  _color: {r: 0.9411765, g: 0.42352942, b: 0.7529412, a: 1}
+  _color: {r: 0.85882354, g: 0.4, b: 0.69411767, a: 1}
   _material: {fileID: 2100000, guid: 0f33aec7ffe260c4ebd543f5a6b5c1e1, type: 2}
   _fishPrefab: {fileID: 5250448588225000873, guid: cb944a2b4bdfc904a8b1fe1ec59cdadc,
     type: 3}

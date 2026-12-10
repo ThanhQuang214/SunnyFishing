@@ -19,7 +19,16 @@ namespace SunnyFishing
         [Tooltip("Xô đầy: nảy, toả sao, bay đi.")]
         [SerializeField, Min(0f)] private float _bucketFullTime = 0.5f;
 
-        [Tooltip("Xô mới trượt từ Ramp lên chỗ trên tàu.")]
+        [Tooltip("Cá bay từ mặt biển tới ô đợi (cũng là chặng đầu khi cá bay qua ô đợi lên xô).")]
+        [SerializeField, Min(0f)] private float _slotFlyTime = 0.3f;
+
+        [Tooltip("Cá bay từ ô đợi lên xô (chặng sau khi cá bay qua ô đợi, hoặc cá rời ô đợi khi có xô cùng màu).")]
+        [SerializeField, Min(0f)] private float _slotHopTime = 0.3f;
+
+        [Tooltip("Ô đợi mới hiện ra (Tiếp tục) phồng lên, và nhịp nảy của số khi ô đầy.")]
+        [SerializeField, Min(0f)] private float _slotPopTime = 0.35f;
+
+        [Tooltip("Xô mới trượt từ cửa vào cạnh đuôi tàu lên chỗ trên tàu.")]
         [SerializeField, Min(0f)] private float _bucketArriveTime = 0.35f;
 
         [Tooltip("Vật cản trúng/vỡ trễ sau lúc chạm, để khớp lúc xô hiện \"Đầy!\" (cá cuối rơi vào). Luật vẫn trừ đếm ngay.")]
@@ -116,11 +125,14 @@ namespace SunnyFishing
         public float SwimSinkTime => _swimSinkTime;
         public float DiveTime => _diveTime;
         public float FlyTime => _flyTime;
+        public float SlotFlyTime => _slotFlyTime;
+        public float SlotHopTime => _slotHopTime;
+        public float SlotPopTime => _slotPopTime;
         public float BucketFullTime => _bucketFullTime;
         public float BucketArriveTime => _bucketArriveTime;
         public float ObstacleHitDelay => _obstacleHitDelay;
         /// <summary>Từ lúc chạm tới khi cá rơi vào xô, lâu nhất (bơi tối đa + lặn + bay).</summary>
-        public float FishArriveTime => _swimStartJitter + _swimTime + _diveTime + _flyTime;
+        public float FishArriveTime => _swimStartJitter + _swimTime + _diveTime + Mathf.Max(_flyTime, _slotFlyTime + _slotHopTime);
         public float WinDelay => _winDelay;
         public AnimationCurve FlyHeight => _flyHeight;
         public AnimationCurve FlyScale => _flyScale;

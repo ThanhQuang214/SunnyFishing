@@ -83,10 +83,13 @@ MonoBehaviour:
     - {x: 2, y: 0}
     Counter: 5
   _baskets: []
+  _targets: []
   _boatPrefab: {fileID: 2483671856144576370, guid: 45fa740f6157ae84c9cde7dce95d0bdb,
     type: 3}
   _direction: 3
   _turnsPerRotation: 4
+  _waitSlots: 3
+  _waitCapacity: 8
   _buckets:
   - Color: {fileID: 11400000, guid: 342d4f78cc22b154caaf57bef7ff26c0, type: 2}
     Capacity: 12

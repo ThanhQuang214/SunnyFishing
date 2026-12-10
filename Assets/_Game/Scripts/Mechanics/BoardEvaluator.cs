@@ -39,6 +39,7 @@ namespace SunnyFishing
             int left = _ctx.Board.CountFishOnBoard();
             for (int s = 0; s < _ctx.Boat.SlotCount; s++)
                 left += _ctx.Boat.Get(s) != null ? _ctx.Boat.Get(s).FishLeft : 0;
+            left += _ctx.Queue.FishCount;
             foreach (var q in _ctx.Spawner.Queue)
                 left += q.FishLeft;
             return left;

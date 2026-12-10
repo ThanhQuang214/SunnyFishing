@@ -24,7 +24,7 @@ namespace SunnyFishing
         /// <summary>Vừa nhận `n` cá; View nhún, toé nước.</summary>
         public event Action<int> Received;
 
-        /// <summary>Vừa lên tàu từ hàng chờ (không phát khi hoàn tác); View trượt từ Ramp vào chỗ.</summary>
+        /// <summary>Vừa lên tàu từ hàng chờ (không phát khi hoàn tác); View trượt từ cửa vào (BucketEntry) vào chỗ.</summary>
         public event Action Arrived;
 
         /// <summary>Chỗ trống cho cá màu `color`. Được hỏi khi chạm đàn cá / đổ giỏ.</summary>

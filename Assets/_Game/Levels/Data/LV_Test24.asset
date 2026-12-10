@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aaa77b3392f4b04f8da5937a258aa06, type: 3}
+  m_Name: LV_Test24
+  m_EditorClassIdentifier: 
+  _displayName: "Th\u1EED 24\xD724"
+  _thumbnail: {fileID: 21300000, guid: 036aed2134e78fa4fbcfec4d820eb441, type: 3}
+  _tutorials: []
+  _scenery: {fileID: 11400000, guid: 40c6fefb527311441a917ef9c8e4dde3, type: 2}
+  _rows:
+  - ..........................
+  - .KKKKKKKKKKKKKKKKKKKKKKKK.
+  - .KKKKKKKKKKKKKKKKKKKKKKKK.
+  - .KKPPPPPPPPPPPPPPPPPPPPKK.
+  - .KKPPPPPPPPPPPPPPPPPPPPKK.
+  - .KKPPBBBBBBBBBBBBBBBBPPKK.
+  - .KKPPBBBBBBBBBBBBBBBBPPKK.
+  - .KKPPBBYYYYYYYYYYYYBBPPKK.
+  - .KKPPBBYYYYYYYYYYYYBBPPKK.
+  - .KKPPBBYYOOOOOOOOYYBBPPKK.
+  - .KKPPBBYYOOOOOOOOYYBBPPKK.
+  - .KKPPBBYYOORRRROOYYBBPPKK.
+  - .KKPPBBYYOORRRROOYYBBPPKK.
+  - .KKPPBBYYOORRRROOYYBBPPKK.
+  - .KKPPBBYYOORRRROOYYBBPPKK.
+  - .KKPPBBYYOOOOOOOOYYBBPPKK.
+  - .KKPPBBYYOOOOOOOOYYBBPPKK.
+  - .KKPPBBYYYYYYYYYYYYBBPPKK.
+  - .KKPPBBYYYYYYYYYYYYBBPPKK.
+  - .KKPPBBBBBBBBBBBBBBBBPPKK.
+  - .KKPPBBBBBBBBBBBBBBBBPPKK.
+  - .KKPPPPPPPPPPPPPPPPPPPPKK.
+  - .KKPPPPPPPPPPPPPPPPPPPPKK.
+  - .KKKKKKKKKKKKKKKKKKKKKKKK.
+  - .KKKKKKKKKKKKKKKKKKKKKKKK.
+  - ..........................
+  _obstacles: []
+  _baskets: []
+  _targets: []
+  _boatPrefab: {fileID: 746950590175134629, guid: 10b4fb6dcf2800546b97bff8681ca89e,
+    type: 3}
+  _direction: 0
+  _turnsPerRotation: 0
+  _waitSlots: 3
+  _waitCapacity: 14
+  _buckets: []
+  _generator:
+    Seed: 150
+    CapMin: 14
+    CapMax: 21
+    Slack: 2
+    Blind: 0
+    MaxDeficit: 2
+    Depth: 1

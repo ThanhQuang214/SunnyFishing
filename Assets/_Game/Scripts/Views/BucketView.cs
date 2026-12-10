@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SunnyFishing
 {
     /// <summary>Hình của xô/giỏ: dải băng (Visual/Band) mang màu cá, nước bên trong luôn xanh biển; huy hiệu = số cá còn cần
-    /// (giỏ: số cá bên trong), tính cả cá đang bay tới (luật đã trừ ngay, hình trừ khi cá rơi vào). Lên tàu: trượt từ Ramp
+    /// (giỏ: số cá bên trong), tính cả cá đang bay tới (luật đã trừ ngay, hình trừ khi cá rơi vào). Lên tàu: trượt từ cửa vào (BucketEntry)
     /// (đợi hình "Đầy!" của xô trước rời chỗ). Cá rơi vào: thân nhún (AC_Bucket "Receive"), huy hiệu nảy ("Pulse"),
     /// còn ≤ 2 thì nhịp liên tục ("Low"). Xô đầy rời tàu do BoatBucketsView diễn. Chọn giỏ: "Selected" / "Target" (SelectionView).</summary>
     [RequireComponent(typeof(Bucket))]
@@ -31,10 +31,10 @@ namespace SunnyFishing
         [Tooltip("Thời gian trượt lên tàu. Bật InstantMode → không diễn.")]
         [SerializeField] private GameConfig _config;
 
-        [Tooltip("Độ cao vòng cung khi trượt từ Ramp lên tàu (m).")]
+        [Tooltip("Độ cao vòng cung khi trượt từ cửa vào (BucketEntry) lên tàu (m).")]
         [SerializeField, Min(0f)] private float _arriveArc = 1.2f;
 
-        [Tooltip("Cỡ lúc rời Ramp (Ramp thu nhỏ 0.55).")]
+        [Tooltip("Cỡ lúc rời cửa vào.")]
         [SerializeField, Range(0.1f, 1f)] private float _rampScale = 0.55f;
 
         [Tooltip("Huy hiệu còn ≤ số này thì nhịp liên tục.")]
@@ -48,6 +48,13 @@ namespace SunnyFishing
         private MaterialPropertyBlock _block;
         private Coroutine _arrive;
         private int _shown = -1;
+        private bool _arriving;
+
+        /// <summary>Xô đã đứng yên trong chỗ trên tàu (không đang đợi chỗ / trượt vào). Cá chỉ bay lên xô khi đúng.</summary>
+        public bool IsInPlace => !_arriving;
+
+        /// <summary>Xô vừa vào chỗ xong; phát cả khi xô bị cất giữa chừng (hoàn tác / đầy ngay) để bên đợi không kẹt.</summary>
+        public event System.Action Landed;
 
         /// <summary>Số cá đang bay tới xô (luật đã tính, hình chưa).</summary>
         public int Pending { get; private set; }
@@ -88,6 +95,14 @@ namespace SunnyFishing
             if (_arrive != null) StopCoroutine(_arrive);
             _arrive = null;
             ResetPose();
+            SetInPlace();
+        }
+
+        private void SetInPlace()
+        {
+            if (!_arriving) return;
+            _arriving = false;
+            Landed?.Invoke();
         }
 
         /// <summary>FishView gọi khi một cá bắt đầu bay tới xô này; trả về lượt để báo lại lúc cá rơi vào.</summary>
@@ -112,6 +127,16 @@ namespace SunnyFishing
             if (Pending > 0) Pending--;
             Refresh();
             if (_animator != null && isActiveAndEnabled) _animator.SetTrigger(ReceiveTrigger);
+        }
+
+        /// <summary>Cá của lượt `session` có thể rơi vào ngay chưa? Xô còn trên tàu: phải đã vào chỗ; xô đã rời: hình của nó phải đứng
+        /// đầu hàng ở chỗ (không còn hình cũ hơn đang diễn). Không có hình (đã dừng / hết giờ) → true để cá không kẹt.</summary>
+        public bool CanCatch(int session)
+        {
+            if (session < 0) return true;
+            if (session == Session && isActiveAndEnabled) return IsInPlace;
+            var boatView = GetComponentInParent<BoatBucketsView>(true);
+            return boatView == null || boatView.CanCatchDeparted(this, session);
         }
 
         /// <summary>SelectionView: giỏ đang được chọn (AC_Bucket lớp Select: nhấc lên, nhún lặp).</summary>
@@ -153,12 +178,13 @@ namespace SunnyFishing
         {
             if (!Animate) return;
             var boatView = GetComponentInParent<BoatBucketsView>();
-            if (boatView == null || boatView.RampPoint == null) return;
+            if (boatView == null || boatView.EntryPoint == null) return;
             if (_arrive != null) StopCoroutine(_arrive);
-            _arrive = StartCoroutine(Arrive(boatView, boatView.RampPoint.position));
+            _arriving = true;
+            _arrive = StartCoroutine(Arrive(boatView, boatView.EntryPoint.position));
         }
 
-        // Ẩn tới khi chỗ trống thật (hình "Đầy!" của xô trước diễn xong), rồi bay vòng cung từ Ramp vào chỗ, lớn dần từ cỡ Ramp.
+        // Ẩn tới khi chỗ trống thật (hình "Đầy!" của xô trước diễn xong), rồi bay vòng cung từ cửa vào vào chỗ, lớn dần từ cỡ lúc vào.
         private IEnumerator Arrive(BoatBucketsView boatView, Vector3 from)
         {
             SetVisible(false);
@@ -175,6 +201,7 @@ namespace SunnyFishing
             }
             ResetPose();
             _arrive = null;
+            SetInPlace();
             if (_arrivedEvent != null) _arrivedEvent.Raise();
         }
 

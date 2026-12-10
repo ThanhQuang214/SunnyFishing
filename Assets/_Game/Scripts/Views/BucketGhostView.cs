@@ -74,9 +74,11 @@ namespace SunnyFishing
         private Coroutine _run;
         private int _pending;
         private int _combo;
+        private BoatBucketsView _boat;
 
         /// <summary>Còn chiếm chỗ trên tàu (chờ cá hoặc đang diễn, chưa POP).</summary>
         public bool Busy { get; private set; }
+        public int Seq { get; private set; }
         public BucketView Owner { get; private set; }
         public int Session { get; private set; }
 
@@ -99,7 +101,18 @@ namespace SunnyFishing
             (Owner, Session, _pending, Busy) = (visit.View, visit.View != null ? visit.View.Session : -1, visit.Pending, true);
             (_inside, _fishColor, _combo) = (b.Count + b.FishLeft, b.Color, visit.Combo);
             ShowFish();
+            SetHidden(_boat != null && !_boat.IsFront(this));
             _run = StartCoroutine(Run(b.CountsAsFilled, timeout, fullTime));
+        }
+
+        /// <summary>BoatBucketsView gọi trước Play: số thứ tự để xếp hàng theo chỗ (hình sinh trước diễn trước).</summary>
+        public void Join(BoatBucketsView boat, int seq) => (_boat, Seq) = (boat, seq);
+
+        // Hình xếp hàng ẩn bằng cỡ 0 (vẫn Busy để xô sau đợi); Animator tắt để không ghi đè cỡ.
+        private void SetHidden(bool hidden)
+        {
+            transform.localScale = hidden ? Vector3.zero : Vector3.one;
+            if (_animator != null) _animator.enabled = !hidden;
         }
 
         /// <summary>Một cá đang bay tới vừa rơi vào.</summary>
@@ -146,6 +159,9 @@ namespace SunnyFishing
         {
             // Chờ ít nhất một khung hình: bot/gợi ý mô phỏng nước rồi hoàn tác ngay trong khung đó → không phát sự kiện giả.
             yield return null;
+            // Hình cũ hơn ở cùng chỗ còn diễn → đứng ẩn đợi; giờ chờ cá chỉ tính từ lúc tới lượt.
+            while (_boat != null && !_boat.IsFront(this)) yield return null;
+            SetHidden(false);
             for (float t = 0f; _pending > 0 && t < timeout; t += Time.deltaTime) yield return null;
             if (filled) ShowFull();
             if (_animator != null) _animator.SetTrigger(FullTrigger);

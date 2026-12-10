@@ -17,6 +17,9 @@ namespace SunnyFishing
         /// <summary>Chặn ô (cá khác không thoát qua). Được hỏi khi Board kiểm ô phía trước.</summary>
         public virtual bool BlocksCell => true;
 
+        /// <summary>Chặn cả hàng phía trước (cá ở sau không thoát qua dù cách xa). Được hỏi khi Board.CanExit quét tới mép lưới.</summary>
+        public virtual bool BlocksPath => false;
+
         /// <summary>Có bộ đếm còn giảm được. Được hỏi khi lưới an toàn muốn làm yếu vật cản.</summary>
         public virtual bool HasCounter => false;
 

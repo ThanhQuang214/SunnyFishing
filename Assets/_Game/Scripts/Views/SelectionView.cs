@@ -21,7 +21,7 @@ namespace SunnyFishing
         [SerializeField, Min(0.2f)] private float _hintInterval = 1.1f;
 
         private readonly List<BucketView> _targets = new List<BucketView>();
-        private readonly List<FishView> _fish = new List<FishView>();
+        private readonly List<FishHintView> _fish = new List<FishHintView>();
         private Bucket _basket; // giỏ hoặc xô mục tiêu đang chọn
         private BucketView _basketView;
         private Coroutine _pulse;
@@ -75,7 +75,7 @@ namespace SunnyFishing
         private void AddSchool(Fish fish)
         {
             foreach (var f in _session.Context.Board.GetSchool(fish))
-                if (f.TryGetComponent(out FishView view)) _fish.Add(view);
+                if (f.TryGetComponent(out FishHintView view)) _fish.Add(view);
         }
 
         private IEnumerator Pulse()
@@ -84,7 +84,7 @@ namespace SunnyFishing
             while (true)
             {
                 foreach (var f in _fish)
-                    if (f != null) f.Hint();
+                    if (f != null) f.Play();
                 yield return wait;
             }
         }

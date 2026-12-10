@@ -54,11 +54,11 @@ namespace SunnyFishing.Tests
             Assert.IsTrue(_panel.IsOpen);
             Assert.AreEqual(0f, Time.timeScale);
 
-            int fish = _session.Context.Board.CountFishOnBoard();
+            int slots = _session.Context.Queue.SlotCount;
             _lose.Continue(); // ProgressStore tắt → ví không giới hạn, Tiếp tục miễn phí
             Assert.IsFalse(_panel.IsOpen);
             Assert.AreEqual(1f, Time.timeScale);
-            Assert.Less(_session.Context.Board.CountFishOnBoard(), fish, "Tiếp tục lấy cá lấp đầy xô trên tàu");
+            Assert.AreEqual(slots + 1, _session.Context.Queue.SlotCount, "Tiếp tục thêm một ô đợi");
         }
 
         [UnityTest]
@@ -109,6 +109,7 @@ namespace SunnyFishing.Tests
             for (int seed = 0; seed < 60; seed++)
             {
                 _session.Load(Watermelon);
+                _session.Context.Queue.Init(1, 1); // ô đợi nhỏ nhất: bot ngẫu nhiên mới thua được màn dễ này
                 if (!LevelBot.PlayRandom(_session, new System.Random(seed)) && _session.Status == LevelStatus.Lost) return true;
             }
             return false;

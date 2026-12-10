@@ -16,8 +16,8 @@ MonoBehaviour:
   _steps:
   - _point: 0
     _kind: 0
-    _text: "Th\xF9ng ch\u1EB7n \u0111\u01B0\u1EDDng c\xE1.\n\u0110\u1EA7y x\xF4 th\xEC
-      s\u1ED1 tr\xEAn th\xF9ng gi\u1EA3m 1"
+    _text: "Th\xF9ng ch\u1EAFn c\u1EA3 h\xE0ng ph\xEDa sau.\n\u0110\u1EA7y x\xF4
+      th\xEC s\u1ED1 tr\xEAn th\xF9ng gi\u1EA3m 1"
     _side: 4
     _gate: 1
     _until: 0
@@ -28,6 +28,7 @@ MonoBehaviour:
     - Point: 4
       Kind: 0
       Size: {x: 220, y: 220}
+      Tappable: 0
   - _point: 4
     _kind: 0
     _text: "Th\xF9ng \u22121! V\u1EC1 0 th\xEC v\u1EE1"

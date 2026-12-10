@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SunnyFishing
 {
     /// <summary>
-    /// Camera orthographic tự vừa khung lưới + tàu của màn đang chơi (lưới tới 22×22).
+    /// Camera orthographic tự vừa khung lưới + tàu của màn đang chơi (lưới tới 26×26).
     /// Gọi Fit() từ GameEventListener của EV_LevelStarted. Giữ góc nghiêng và độ sâu camera, chỉ đổi cỡ + dời ngang/dọc.
     /// </summary>
     [RequireComponent(typeof(Camera))]

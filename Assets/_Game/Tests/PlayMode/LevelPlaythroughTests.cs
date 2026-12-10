@@ -7,8 +7,8 @@ using UnityEngine.TestTools;
 
 namespace SunnyFishing.Tests
 {
-    /// <summary>Mọi màn trong LevelCatalog: tổng sức chứa xô từng màu = số cá; bot tham lam (MoveSearch, nhìn trước
-    /// 2 nước như bestMove bản web) phải thắng; ghi tỉ lệ thắng bot ngẫu nhiên (16 ván). Bot ở LevelBot.</summary>
+    /// <summary>Mọi màn trong LevelCatalog: tổng sức chứa xô từng màu = số cá; bot thông minh (RolloutSearch) phải thắng, bot tham lam
+    /// (MoveSearch) chỉ ghi kết quả; ghi tỉ lệ thắng bot ngẫu nhiên (16 ván). Bot ở LevelBot.</summary>
     public class LevelPlaythroughTests
     {
         private const string SceneName = "Main";
@@ -63,14 +63,26 @@ namespace SunnyFishing.Tests
         }
 
         [UnityTest]
-        public IEnumerator GreedyBotWins([ValueSource(nameof(Levels))] int level)
+        public IEnumerator SmartBotWins([ValueSource(nameof(Levels))] int level)
+        {
+            _session.SeedOffset = 0;
+            _session.Load(level);
+            yield return null;
+            int moves = LevelBot.PlaySmart(_session);
+            Debug.Log($"[Playthrough] Màn {level + 1} bot thông minh: {_session.Status} sau {moves} nước");
+            Assert.AreEqual(LevelStatus.Won, _session.Status, $"Màn {level + 1}: bot thông minh {_session.Status} sau {moves} nước");
+        }
+
+        // Chỉ ghi: màn khó thì tham lam được phép thua (xem GAME_DESIGN, bộ sinh xô).
+        [UnityTest]
+        public IEnumerator GreedyBotResult([ValueSource(nameof(Levels))] int level)
         {
             _session.SeedOffset = 0;
             _session.Load(level);
             yield return null;
             int moves = LevelBot.PlayGreedy(_session);
             Debug.Log($"[Playthrough] Màn {level + 1} bot tham lam: {_session.Status} sau {moves} nước");
-            Assert.AreEqual(LevelStatus.Won, _session.Status, $"Màn {level + 1}: bot tham lam {_session.Status} sau {moves} nước");
+            Assert.Pass($"Màn {level + 1}: bot tham lam {_session.Status}");
         }
 
         [UnityTest]

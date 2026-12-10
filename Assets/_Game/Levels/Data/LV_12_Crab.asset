@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2aaa77b3392f4b04f8da5937a258aa06, type: 3}
-  m_Name: LV_15_Crab
+  m_Name: LV_12_Crab
   m_EditorClassIdentifier: 
   _displayName: Con cua
   _thumbnail: {fileID: 21300000, guid: 4a5264b4d6f61ee4d82e5192605fc38c, type: 3}
@@ -73,6 +73,8 @@ MonoBehaviour:
     type: 3}
   _direction: 1
   _turnsPerRotation: 5
+  _waitSlots: 3
+  _waitCapacity: 10
   _buckets:
   - Color: {fileID: 11400000, guid: 2c08ed1bc20cc564d943516f7dbfaad0, type: 2}
     Capacity: 15

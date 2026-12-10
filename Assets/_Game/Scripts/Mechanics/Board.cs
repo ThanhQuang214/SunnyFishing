@@ -55,6 +55,31 @@ namespace SunnyFishing
             return plane.Raycast(ray, out float d) ? CellOf(ray.GetPoint(d)) : new Vector2Int(int.MinValue, int.MinValue);
         }
 
+        /// <summary>Chạm trượt collider (khe giữa ô, mép ô nghiêng theo góc camera): cá gần điểm chạm nhất, cách mép ô ≤ `reach` ô.
+        /// Ô đang có vật khác cá (đá, băng…) thì không chọn cá lân cận — giữ nguyên hành vi chạm vật cản.</summary>
+        public Fish NearestFish(Ray ray, float reach)
+        {
+            var plane = new Plane(transform.up, transform.position);
+            if (!plane.Raycast(ray, out float d)) return null;
+            var p = transform.InverseTransformPoint(ray.GetPoint(d));
+            var centre = new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z));
+            if (!InBounds(centre) || (FishAt(centre) == null && !IsFree(centre))) return null;
+            Fish best = null;
+            float bestDist = reach * reach;
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    var cell = centre + new Vector2Int(dx, dy);
+                    var fish = FishAt(cell);
+                    if (fish == null) continue;
+                    // Khoảng cách từ điểm chạm tới mép ô vuông (0 nếu nằm trong ô), hoà thì lấy ô gần tâm hơn.
+                    float ex = Mathf.Max(Mathf.Abs(p.x - cell.x) - 0.5f, 0f), ez = Mathf.Max(Mathf.Abs(p.z - cell.y) - 0.5f, 0f);
+                    float dist = ex * ex + ez * ez + 1e-4f * (cell - centre).sqrMagnitude;
+                    if (dist <= bestDist) (best, bestDist) = (fish, dist);
+                }
+            return best;
+        }
+
         public Vector3 WorldOf(Vector2Int cell) => transform.TransformPoint(new Vector3(cell.x, 0f, cell.y));
 
         public bool InBounds(Vector2Int cell) => _bounds.Contains(cell);
@@ -113,11 +138,25 @@ namespace SunnyFishing
             return false;
         }
 
-        /// <summary>Cá thoát được theo hướng `dir`: không bị khoá và ô phía trước trống.</summary>
+        /// <summary>Cá thoát được theo hướng `dir`: không bị khoá, mọi ô phía trước cùng hàng tới mép lưới đều trống (cá khác, vật cản đều chặn; chỉ vật trong `ignore` — cá cùng lượt chạm — không chặn).</summary>
         public bool CanExit(Fish fish, Vector2Int dir, HashSet<BoardItem> ignore = null)
         {
             if (!fish.OnBoard || !fish.CanTake() || IsLocked(fish)) return false;
-            return IsFree(fish.Origin + dir, ignore);
+            return IsFree(fish.Origin + dir, ignore) && IsPathClear(fish.Origin, dir, ignore);
+        }
+
+        private bool IsPathClear(Vector2Int from, Vector2Int dir, HashSet<BoardItem> ignore)
+        {
+            for (var cell = from + dir; InBounds(cell); cell += dir)
+                if (BlocksPathAt(cell, ignore)) return false;
+            return true;
+        }
+
+        private bool BlocksPathAt(Vector2Int cell, HashSet<BoardItem> ignore)
+        {
+            foreach (var item in ItemsAt(cell))
+                if (item.OnBoard && (item.BlocksCell || item.BlocksPath) && (ignore == null || !ignore.Contains(item))) return true;
+            return false;
         }
 
         /// <summary>Đàn cá cùng màu liền nhau (4 hướng), không tính cá bị khoá.</summary>

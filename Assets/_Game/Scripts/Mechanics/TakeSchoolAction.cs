@@ -4,11 +4,16 @@ using UnityEngine;
 namespace SunnyFishing
 {
     /// <summary>Chạm đàn cá: cá trong đàn cùng màu lần lượt ra (chỉ con có ô phía trước trống), tới khi hết chỗ trong xô cùng màu
-    /// hoặc không còn con nào ra được. Thiếu chỗ thì con gần ô được chạm đi trước (NearTapOrder, GAME_DESIGN luật 2).</summary>
+    /// hoặc không còn con nào ra được. Chỗ = xô cùng màu + ô đợi (FishQueue, luật 16). Thiếu chỗ thì con gần ô được chạm đi trước
+    /// (NearTapOrder, GAME_DESIGN luật 2).</summary>
     public class TakeSchoolAction : PlayerAction
     {
         private const float FillBonus = 100f;
         private const float UnlockWeight = 2f;
+        // Cá phải nằm đợi trong ô: bot tham lam tránh chiếm ô đợi khi còn nước khác.
+        private const float WaitPenalty = 50f;
+        // Làm hàng đợi kẹt = thua ngay (luật 16).
+        private const float StuckPenalty = 10000f;
 
         private readonly HashSet<BoardItem> _removed = new HashSet<BoardItem>();
         private readonly List<Fish> _taken = new List<Fish>();
@@ -51,16 +56,17 @@ namespace SunnyFishing
             return TryMake(fish, Ctx.Board.GetSchool(fish), out move);
         }
 
-        // Đàn không con nào ra được (GAME_DESIGN luật 2) → cả đàn lắc; cá bị băng phủ (đàn rỗng) → chỉ con được chạm.
-        // Đàn còn con ra được mà thiếu xô thì không lắc: không phải bị chặn.
+        // Đàn không con nào ra được, hoặc ra được mà không xô / ô đợi nào nhận màu (GAME_DESIGN luật 2) → cả đàn lắc;
+        // cá bị băng phủ (đàn rỗng) → chỉ con được chạm.
         public override void Reject(Component tapped)
         {
             var fish = tapped != null ? tapped.GetComponentInParent<Fish>() : null;
             if (fish == null || !fish.OnBoard) return;
             var school = Ctx.Board.GetSchool(fish);
             _removed.Clear();
+            bool accepts = Ctx.Queue.Room(Ctx.Boat, fish.Color) > 0;
             foreach (var f in school)
-                if (CanExit(f)) return;
+                if (accepts && CanExit(f)) return;
             if (school.Count == 0) fish.NotifyBlocked();
             foreach (var f in school) f.NotifyBlocked();
         }
@@ -69,7 +75,7 @@ namespace SunnyFishing
         {
             var fish = move.Target.GetComponent<Fish>();
             PlanTake(fish, Ctx.Board.GetSchool(fish));
-            Ctx.Boat.Deliver(new List<Fish>(_taken), fish.Color);
+            Ctx.Queue.Send(Ctx.Boat, new List<Fish>(_taken), fish.Color);
         }
 
         // Ưu tiên lấp đầy xô ngay, rồi mở khoá nhiều cá phía sau nhất (ARCHITECTURE mục 7).
@@ -79,7 +85,9 @@ namespace SunnyFishing
             int n = PlanTake(fish, Ctx.Board.GetSchool(fish));
             var receivers = Ctx.Boat.ReceiversFor(fish.Color);
             bool fills = receivers.Count > 0 && n >= receivers[0].SpaceFor(fish.Color);
-            return n + UnlockWeight * CountUnlocked() + (fills ? FillBonus : 0f);
+            bool waits = n > Ctx.Boat.SpaceFor(fish.Color);
+            float stuck = Ctx.Queue.WouldStick(Ctx.Boat, fish.Color, n - Ctx.Boat.SpaceFor(fish.Color)) ? StuckPenalty : 0f;
+            return n + UnlockWeight * CountUnlocked() + (fills ? FillBonus : 0f) - (waits ? WaitPenalty : 0f) - stuck;
         }
 
         // Số cá (không bị lấy) đứng ngay sau một ô vừa trống: lượt sau có thể thoát.
@@ -97,7 +105,7 @@ namespace SunnyFishing
         private bool TryMake(Fish fish, List<Fish> school, out Move move)
         {
             move = default;
-            if (school.Count == 0 || Ctx.Boat.SpaceFor(fish.Color) == 0) return false;
+            if (school.Count == 0 || Ctx.Queue.Room(Ctx.Boat, fish.Color) == 0) return false;
             foreach (var f in school)
             {
                 if (!CanExit(f)) continue;
@@ -146,7 +154,7 @@ namespace SunnyFishing
             _removed.Clear();
             _taken.Clear();
             var order = new NearTapOrder(tap.Origin, Ctx.Current.DirAt(tap.Origin));
-            int space = Ctx.Boat.SpaceFor(tap.Color);
+            int space = Ctx.Queue.Room(Ctx.Boat, tap.Color);
             var next = NearestExit(school, order);
             for (; space > 0 && next != null; space--, next = NearestExit(school, order))
             {

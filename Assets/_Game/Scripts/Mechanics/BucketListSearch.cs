@@ -9,15 +9,18 @@ namespace SunnyFishing
         public int Seed;
         /// <summary>Bot tham lam thắng khi chơi với bộ sinh (lúc ghi dãy xô).</summary>
         public bool GeneratorWon;
-        /// <summary>Bot tham lam thắng khi xô lấy từ danh sách.</summary>
-        public bool ListWon;
-        public int GreedyMoves;
+        /// <summary>Bot tham lam thắng khi xô lấy từ danh sách (được phép thua: bộ sinh khó thì tham lam không đủ).</summary>
+        public bool GreedyWon;
+        /// <summary>Bot RolloutSearch thắng khi xô lấy từ danh sách — điều kiện hợp lệ.</summary>
+        public bool SmartWon;
+        public int GreedyMoves, SmartMoves;
+        public long Ms;
         public int RandomWins, RandomRuns;
         /// <summary>null = tổng sức chứa từng màu khớp số cá.</summary>
         public string CapacityError;
         public List<BucketSpec> Buckets = new List<BucketSpec>();
 
-        public bool Valid => GeneratorWon && ListWon && CapacityError == null;
+        public bool Valid => GeneratorWon && SmartWon && CapacityError == null;
         public int RandomRate => RandomRuns == 0 ? 0 : Mathf.RoundToInt(100f * RandomWins / RandomRuns);
 
         /// <summary>Số xô sức chứa ≤ 2 (xô lẻ — dãy nhiều xô lẻ khó đọc, dễ vỡ).</summary>
@@ -33,7 +36,7 @@ namespace SunnyFishing
     }
 
     /// <summary>Tạo + kiểm danh sách xô cố định: bot tham lam chơi với bộ sinh (seed cho trước) → ghi dãy xô
-    /// → chơi lại bằng danh sách (bot tham lam phải thắng) → tỉ lệ thắng bot ngẫu nhiên. Chạy trong Play Mode
+    /// → chơi lại bằng danh sách (bot thông minh phải thắng) → tỉ lệ thắng bot ngẫu nhiên. Chạy trong Play Mode
     /// trên LevelSession của scene; dùng bản sao LevelData nên không sửa asset (ghi asset là việc của Editor).</summary>
     public class BucketListSearch
     {
@@ -42,27 +45,31 @@ namespace SunnyFishing
         public BucketListSearch(LevelSession session) => _session = session;
 
         /// <summary>Ghi dãy xô với seed `seed` rồi kiểm lại.</summary>
-        public BucketListResult Evaluate(LevelData data, int seed, int randomRuns)
+        public BucketListResult Evaluate(LevelData data, int seed, int randomRuns, bool smart = false)
         {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             var clone = Object.Instantiate(data);
             clone.SetGeneratorSeed(seed);
             clone.SetBuckets(null);
             var r = new BucketListResult { Seed = seed };
-            r.GeneratorWon = Record(clone, r.Buckets);
+            r.GeneratorWon = Record(clone, r.Buckets, smart);
             clone.SetBuckets(r.Buckets);
             Check(clone, randomRuns, r);
             Finish(data, clone);
+            r.Ms = watch.ElapsedMilliseconds;
             return r;
         }
 
         /// <summary>Kiểm danh sách xô đang lưu của màn (không ghi lại).</summary>
         public BucketListResult Verify(LevelData data, int randomRuns)
         {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             var clone = Object.Instantiate(data);
             var r = new BucketListResult { Seed = data.Generator.Seed, GeneratorWon = true };
             r.Buckets.AddRange(data.Buckets);
             Check(clone, randomRuns, r);
             Finish(data, clone);
+            r.Ms = watch.ElapsedMilliseconds;
             return r;
         }
 
@@ -82,11 +89,12 @@ namespace SunnyFishing
             return error;
         }
 
-        private bool Record(LevelData clone, List<BucketSpec> into)
+        private bool Record(LevelData clone, List<BucketSpec> into, bool smart)
         {
             _session.Play(clone);
             if (_session.Context == null) return false;
-            LevelBot.PlayGreedy(_session);
+            if (smart) LevelBot.PlaySmart(_session);
+            else LevelBot.PlayGreedy(_session);
             foreach (var e in _session.Context.Spawner.Planned)
                 into.Add(new BucketSpec(e.Color, e.Capacity));
             return _session.Status == LevelStatus.Won;
@@ -98,7 +106,10 @@ namespace SunnyFishing
             if (_session.Context == null) return;
             r.CapacityError = CheckCapacity(_session.Context, clone.Buckets);
             r.GreedyMoves = LevelBot.PlayGreedy(_session);
-            r.ListWon = _session.Status == LevelStatus.Won;
+            r.GreedyWon = _session.Status == LevelStatus.Won;
+            _session.Play(clone);
+            r.SmartMoves = LevelBot.PlaySmart(_session);
+            r.SmartWon = _session.Status == LevelStatus.Won;
             r.RandomRuns = randomRuns;
             for (int run = 0; run < randomRuns; run++)
             {
